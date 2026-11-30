@@ -7,8 +7,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A new first run: one night in five animated pixel scenes, from the vault at evening to dawn. Write your name on the sign, choose who answers (Better Vault AI, your own key, or a model on this computer), and drop a first source, or use the sample, which opens on a cited answer before any model is set up.
+- Nib, the better-vault character, keeps you company in Flashcards, Quiz and wherever there is nothing yet.
+- Data table: sort by any column, find rows, read it as cards or a chart, see totals, and open a row to ask about it in the chat.
+- The update alert: what is new, the download's size and progress, and a parcel that lands as it downloads.
+- Anatomy names the parts to watch in each step, beside the figure.
+- Mind map: every main branch keeps its own colour, closed branches show how many topics they hold, and small maps open whole.
 - Website: screenshots of the app in the docs, in light and dark, and a Plugins section on the home page.
 - Website: the home page shows the Studio, links every Studio tool and the main docs pages, and docs pages tell search engines when they last changed.
+
+### Changed
+
+- Report, Flashcards, Quiz, Mind map, Data table and Anatomy have new pages that use the whole tab, with one header.
+- Quiz results list the questions you missed with their answers.
 
 ### Fixed
 
