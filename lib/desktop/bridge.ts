@@ -1,5 +1,12 @@
 import type { BackendMethod, TableName } from "@/lib/db/backend";
 
+/** What a new version brings: its notes' first lines, and the download's size in bytes. */
+export interface UpdateInfo {
+  version: string;
+  notes?: string[];
+  size?: number;
+}
+
 /** Where the desktop app's updater is (desktop/src/updates.ts). */
 export type UpdateState =
   /** Not checked yet, or updates are off (a development build). */
@@ -7,10 +14,10 @@ export type UpdateState =
   | { status: "checking" }
   | { status: "upToDate"; checkedAt: number }
   /** A newer version is out; the person chooses to download it. */
-  | { status: "available"; version: string }
-  | { status: "downloading"; version: string; percent: number }
+  | ({ status: "available" } & UpdateInfo)
+  | ({ status: "downloading"; percent: number } & UpdateInfo)
   /** Downloaded; a restart installs it. */
-  | { status: "ready"; version: string }
+  | ({ status: "ready" } & UpdateInfo)
   | { status: "error"; message: string };
 
 /** One call an agent made through MCP, for Settings → MCP. */

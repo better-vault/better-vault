@@ -1,9 +1,10 @@
 import { app, BrowserWindow, ipcMain, powerMonitor, type WebFrameMain } from "electron";
-import { autoUpdater } from "electron-updater";
+import { autoUpdater, type UpdateInfo as ReleaseInfo } from "electron-updater";
 import { existsSync } from "node:fs";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import type { UpdateState } from "../../lib/desktop/bridge";
+import type { UpdateInfo, UpdateState } from "../../lib/desktop/bridge";
+import { highlights } from "../../lib/updates/notes";
 
 /**
  * Updates come from the project's GitHub releases (see `publish` in
@@ -25,6 +26,14 @@ const supported = () =>
   app.isPackaged && existsSync(path.join(process.resourcesPath, "app-update.yml"));
 
 let state: UpdateState = { status: "idle", supported: false };
+
+/** What the update dialog says about a release. */
+function describe(info: ReleaseInfo): UpdateInfo {
+  const notes = Array.isArray(info.releaseNotes)
+    ? info.releaseNotes.map((each) => each.note ?? "").join("\n")
+    : info.releaseNotes;
+  return { version: info.version, notes: highlights(notes), size: info.files[0]?.size };
+}
 let retry: NodeJS.Timeout | undefined;
 
 const logFile = () => path.join(app.getPath("userData"), "logs", "updates.log");
@@ -121,19 +130,20 @@ export function startUpdates(isTrusted: (frame: WebFrameMain | null) => boolean)
     debug: () => {},
   };
   autoUpdater.on("update-available", (info) =>
-    setState({ status: "available", version: info.version }),
+    setState({ status: "available", ...describe(info) }),
   );
   autoUpdater.on("update-not-available", () =>
     setState({ status: "upToDate", checkedAt: Date.now() }),
   );
   autoUpdater.on("download-progress", (progress) => {
-    const version =
-      state.status === "available" || state.status === "downloading" ? state.version : "";
-    setState({ status: "downloading", version, percent: Math.round(progress.percent) });
+    const { version, notes, size } =
+      state.status === "available" || state.status === "downloading"
+        ? state
+        : { version: "", notes: undefined, size: undefined };
+    const percent = Math.round(progress.percent);
+    setState({ status: "downloading", version, notes, size, percent });
   });
-  autoUpdater.on("update-downloaded", (info) =>
-    setState({ status: "ready", version: info.version }),
-  );
+  autoUpdater.on("update-downloaded", (info) => setState({ status: "ready", ...describe(info) }));
   autoUpdater.on("error", (error) => failed(error));
 
   void check();

@@ -357,6 +357,12 @@ html[data-window-controls]
     }
   }
 
+  /* The update dialog's progress, in cells. */
+  .update-cells {
+    background: repeating-linear-gradient(90deg, var(--bird) 0 10px, transparent 10px 13px);
+    transition: width 400ms steps(6);
+  }
+
   /* Vault tiles (components/home/vault-tiles.tsx). */
   .vault-frame {
     border-radius: 11% / 14.7%;

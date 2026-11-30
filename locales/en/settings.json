@@ -205,18 +205,22 @@
     "whatsNew": "What's new",
     "check": "Check now",
     "tryAgain": "Try again",
-    "toast": "better-vault {{version}} is available",
-    "view": "View",
-    "readyTitle": "Update ready",
-    "readyBody": "better-vault {{version}} has downloaded. Restart the app to finish installing it; it opens again on its own.",
     "later": "Later",
-    "restartNow": "Restart",
-    "updatedTitle": "better-vault was updated to {{version}}",
-    "updatedBody": "You're now on the newest version. Read the",
-    "releaseNotes": "release notes on GitHub",
     "gotIt": "Got it",
     "label": "Software update",
-    "upToDateAt": "Up to date · checked {{time}}"
+    "upToDateAt": "Up to date · checked {{time}}",
+    "dialog": {
+      "available": "A new version is here",
+      "downloading": "On its way, {{percent}}%",
+      "ready": "Ready to open",
+      "updated": "You're on {{version}}",
+      "downloadingBody": "Keep working. You can close this; it carries on.",
+      "readyBody": "Restart to finish. better-vault opens again on its own, where you left it.",
+      "from": "From version {{from}} to {{to}}",
+      "download": "Download",
+      "hide": "Hide",
+      "restart": "Restart"
+    }
   },
   "account": {
     "title": "Account",

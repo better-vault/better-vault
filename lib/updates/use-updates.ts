@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { desktopBridge, type UpdateState } from "@/lib/desktop/bridge";
 import { appVersion } from "@/lib/version";
+import { highlights } from "./notes";
 import { compareVersions } from "./version";
 
 /**
@@ -29,10 +30,14 @@ function checkOnWeb(again = false): Promise<UpdateState> {
         ? response.json()
         : Promise.reject(new Error(`GitHub answered ${response.status}.`)),
     )
-    .then((release: { tag_name?: string }): UpdateState => {
+    .then((release: { tag_name?: string; body?: string }): UpdateState => {
       const latest = release.tag_name ?? "";
       return latest && compareVersions(latest, appVersion) > 0
-        ? { status: "available", version: latest.replace(/^v/, "") }
+        ? {
+            status: "available",
+            version: latest.replace(/^v/, ""),
+            notes: highlights(release.body),
+          }
         : { status: "upToDate", checkedAt: Date.now() };
     })
     .catch((error: unknown): UpdateState => {
