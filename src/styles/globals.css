@@ -11,12 +11,18 @@
 @source not "../../site";
 @source not "../../desktop";
 
+@theme inline {
+  --font-pixel: var(--font-pixel-face), var(--font-geist-mono), ui-monospace, monospace;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* Geist, bundled with the app (@fontsource-variable, imported in src/main.tsx). */
 :root {
   --font-geist-sans: "Geist Variable";
   --font-geist-mono: "Geist Mono Variable";
+  /* Words that belong to a pixel scene (the sign over the vault's door). */
+  --font-pixel-face: "Pixelify Sans";
 }
 
 /*
@@ -137,6 +143,218 @@ html[data-window-controls]
     margin: 0.2rem 0.35rem;
     height: 1px;
     background: var(--border);
+  }
+
+  /* The first run (components/onboarding): pixel scenes as whole pages. */
+  .onboarding-scene {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: max(100vw, 171.43dvh);
+    aspect-ratio: 12 / 7;
+    translate: -50% 0;
+    container-type: inline-size;
+  }
+  .onboarding-title {
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .onboarding-next {
+    height: 4rem;
+    border-radius: 1.25rem;
+    background: white;
+    padding-inline: 2.125rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--on-pad);
+    cursor: pointer;
+    outline: none;
+    transition: background-color 150ms;
+  }
+  .onboarding-next:hover {
+    background: var(--pad);
+  }
+  .onboarding-later {
+    padding: 0.5rem;
+    font-size: 1.125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: 0.75rem;
+    outline: none;
+  }
+  .onboarding-later:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .onboarding :is(.onboarding-next, .onboarding-later, .onboarding-option):focus-visible {
+    box-shadow: 0 0 0 4px var(--bird-cyan);
+  }
+  .onboarding-foot {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0 2.75rem 1.75rem;
+  }
+  /* Drawn on the door scene: these boxes are the sign's and the frame's. */
+  .onboarding-sign {
+    position: absolute;
+    top: 52.9%;
+    left: 36%;
+    width: 28%;
+    height: 10.6%;
+    background: none;
+    text-align: center;
+    font: 400 5.4cqw/1 var(--font-pixel);
+    color: var(--sign-ink);
+    caret-color: var(--bird);
+    outline: none;
+  }
+  .onboarding-sign::placeholder {
+    color: color-mix(in srgb, var(--sign-ink) 45%, transparent);
+  }
+  .onboarding-frame {
+    position: absolute;
+    top: 69.7%;
+    left: 29.4%;
+    width: 6.7%;
+    height: 11.4%;
+  }
+  .onboarding-drop {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: min(34.75rem, 86%);
+    translate: -50% 0;
+    background: var(--night);
+    padding-block: 2.125rem;
+    text-align: center;
+    transition: background-color 150ms;
+  }
+  .onboarding-drop > i {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border: 0 solid var(--bird-cyan);
+  }
+  .onboarding-drop > i:nth-child(1) {
+    inset: -6px auto auto -6px;
+    border-width: 6px 0 0 6px;
+  }
+  .onboarding-drop > i:nth-child(2) {
+    inset: -6px -6px auto auto;
+    border-width: 6px 6px 0 0;
+  }
+  .onboarding-drop > i:nth-child(3) {
+    inset: auto auto -6px -6px;
+    border-width: 0 0 6px 6px;
+  }
+  .onboarding-drop > i:nth-child(4) {
+    inset: auto -6px -6px auto;
+    border-width: 0 6px 6px 0;
+  }
+  .onboarding-option {
+    height: 3.375rem;
+    border-radius: 1.0625rem;
+    background: color-mix(in srgb, var(--night) 85%, transparent);
+    padding-inline: 1.25rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    outline: none;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--night-line) 45%, transparent);
+  }
+  .onboarding-option[data-main] {
+    background: white;
+    color: var(--on-pad);
+    box-shadow: none;
+  }
+  .onboarding-option:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  .onboarding-window {
+    position: absolute;
+    top: 11%;
+    right: 0;
+    bottom: 15%;
+    left: 46%;
+    overflow: auto;
+    border-radius: 2rem 0 0 2rem;
+    background: var(--card);
+    color: var(--foreground);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .onboarding-drop > i {
+      animation: onboarding-corner 2.4s steps(4) infinite;
+    }
+    .onboarding[data-step="model"] .onboarding-scene {
+      transition: left 600ms steps(12);
+    }
+  }
+  @media (max-width: 639px) {
+    .onboarding[data-step="welcome"] .onboarding-scene {
+      left: -6%;
+    }
+    .onboarding:not([data-step="welcome"]) .onboarding-scene {
+      bottom: 5.375rem;
+    }
+    .onboarding[data-step="name"] .onboarding-scene {
+      width: 142dvh;
+    }
+    .onboarding[data-step="model"] .onboarding-scene {
+      left: calc(50% + 35.75dvh);
+      width: 130dvh;
+    }
+    .onboarding[data-step="model"][data-choice="key"] .onboarding-scene {
+      left: 50%;
+    }
+    .onboarding[data-step="model"][data-choice="local"] .onboarding-scene {
+      left: calc(50% - 35.75dvh);
+    }
+    .onboarding[data-step="ready"] .onboarding-scene {
+      left: 74%;
+    }
+    .onboarding-drop {
+      top: 33%;
+    }
+    .onboarding-window {
+      top: 33%;
+      bottom: 13%;
+      left: 1rem;
+    }
+    .onboarding-foot {
+      gap: 0.875rem;
+      background: var(--night);
+      padding: 0.875rem 1.25rem 1.375rem;
+    }
+    .onboarding-next {
+      height: 3.5rem;
+      padding-inline: 1.5rem;
+      font-size: 1.0625rem;
+    }
+    .onboarding-foot li {
+      width: 11px;
+      height: 11px;
+    }
+  }
+  @keyframes onboarding-corner {
+    0%,
+    60%,
+    100% {
+      transform: none;
+    }
+    80% {
+      transform: scale(1.5);
+    }
   }
 
   /* Vault tiles (components/home/vault-tiles.tsx). */

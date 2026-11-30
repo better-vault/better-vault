@@ -88,73 +88,79 @@
   "onboarding": {
     "label": "Welcome to better-vault",
     "next": "Continue",
-    "withoutAccount": "Use without an account",
+    "later": "Set up later",
+    "finish": "Start using it",
+    "progress": "Setup progress",
+    "stepOf": "Step {{step}} of {{total}}",
     "popupBlocked": "Allow pop-ups for this page to sign in.",
-    "account": {
-      "title": "Create an account",
-      "body": "An account is only for Better Vault AI and Cloud. Your notebooks and API keys never leave this device.",
-      "google": "Continue with Google",
-      "email": "Continue with email",
-      "keys": "Your notebooks and your own API keys never leave this device.",
-      "skip": "Skip for now",
-      "signedIn": "Signed in as {{email}}"
+    "welcome": {
+      "title": "Welcome home",
+      "body": "A vault for what you read, what you think, and what your agents learn. It lives on this computer.",
+      "open": "Open the vault"
+    },
+    "name": {
+      "title": "Whose vault is this?",
+      "label": "Your name, painted on the sign",
+      "placeholder": "Your name",
+      "picture": "Add a picture",
+      "pictureFailed": "That picture couldn't be used."
+    },
+    "model": {
+      "title": "Who should answer you?",
+      "account": {
+        "title": "Better Vault AI",
+        "body": "Nothing to set up. From $4.99 a month.",
+        "google": "Continue with Google",
+        "email": "Email",
+        "signedIn": "Signed in as {{email}}",
+        "pro": "Pro, $4.99 a month",
+        "max": "Max, $9.99 a month"
+      },
+      "key": {
+        "title": "My own key",
+        "body": "OpenAI, Claude, Gemini and more. It stays on this computer.",
+        "provider": "Provider",
+        "placeholder": "Paste your key",
+        "save": "Save",
+        "connected": "{{name}} is ready"
+      },
+      "local": {
+        "title": "This computer",
+        "body": "A model in Ollama or LM Studio. Works with no internet.",
+        "look": "Look for models",
+        "found_one": "{{name}}: {{count}} model",
+        "found_other": "{{name}}: {{count}} models",
+        "none": "Nothing found. Start Ollama or LM Studio with a model, then look again."
+      }
     },
     "username": {
-      "title": "Choose a username",
-      "body": "It's how you appear in better-vault.",
       "label": "Username",
+      "save": "Save",
       "hint": "3 to 30 letters, numbers, dots or underscores.",
       "invalid": "Use 3 to 30 letters, numbers, dots or underscores.",
       "taken": "That username is taken.",
       "free": "It's yours.",
       "checking": "Checking…"
     },
-    "plan": {
-      "title": "Choose a plan",
-      "body": "Better Vault AI answers your questions without an API key. Change or cancel any time.",
-      "free": {
-        "name": "Free",
-        "detail": "Everything, with your own API keys",
-        "price": "$0"
-      },
-      "pro": {
-        "name": "Pro",
-        "detail": "Better Vault AI with 1,250 AI credits a month, and 20 GB of cloud storage",
-        "price": "$4.99/mo"
-      },
-      "max": {
-        "name": "Max",
-        "detail": "Better Vault AI with 3,500 AI credits a month, and 50 GB of cloud storage",
-        "price": "$9.99/mo"
-      },
-      "later": "Maybe later",
-      "subscribe": "Continue to {{plan}}",
-      "needsAccount": "Go back a step and create an account to subscribe. You can also subscribe later in Settings → Subscription."
+    "source": {
+      "title": "Give Nib something to read",
+      "body": "Drop a file anywhere in the room.",
+      "reading": "Reading…",
+      "file": "Choose a file",
+      "link": "Paste a link",
+      "add": "Add",
+      "sample": "Use the sample",
+      "sampleTitle": "How cells make energy",
+      "notebook": "My first notebook",
+      "skip": "Skip"
     },
-    "stepOf": "Step {{step}} of {{total}}",
-    "back": "Back",
-    "finish": "Start using better-vault",
-    "profile": {
-      "title": "Welcome to better-vault",
-      "body": "Your notebooks, sources and notes stay on this device. Start with how you'd like to appear.",
-      "picture": "Add a picture",
-      "pictureHint": "Optional, kept on this device",
-      "pictureFailed": "That picture couldn't be used.",
-      "name": "Your name",
-      "nameHint": "Optional. Shown in the app, on this device only."
-    },
-    "preview": {
-      "you": "You",
-      "thisDevice": "On this device",
-      "ask": "Ask your sources…",
-      "betterVault": "Better Vault AI",
-      "ownKey": "Your own key",
-      "caption": {
-        "profile": "Your name and picture appear in the app.",
-        "account": "An account adds Better Vault AI and Cloud.",
-        "username": "Your username, for your account.",
-        "plan": "Pro and Max add Better Vault AI to the model picker."
-      }
+    "ready": {
+      "title": "Good morning, {{name}}",
+      "titleNoName": "Good morning",
+      "body": "Your vault is open.",
+      "bodyAnswer": "Your vault is open. Try a number to see where the answer came from.",
+      "bodySource": "Your vault is open, and your first source is in it.",
+      "sourceAdded": "Ask about it in the chat, or turn it into a report, flashcards or a podcast."
     }
   }
 }
