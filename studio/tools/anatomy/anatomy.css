@@ -400,35 +400,58 @@
 }
 .anatomy-leader {
   fill: none;
-  stroke: var(--info);
+  stroke: var(--foreground);
   stroke-width: 1.25px;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .anatomy-leader-dot {
-  fill: var(--info);
+  fill: var(--foreground);
   stroke: var(--card);
   stroke-width: 1.5px;
 }
-.anatomy-leader-pulse {
+.anatomy-leader[data-active] {
+  stroke: var(--info);
+}
+.anatomy-leader-dot[data-active] {
   fill: var(--info);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: anatomy-pulse 1.8s var(--anatomy-ease) infinite;
 }
-@keyframes anatomy-pulse {
-  0% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(3);
-  }
+/* A part's name in the margin. */
+.anatomy-tag {
+  position: absolute;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 0.6875rem;
+  background: var(--card);
+  padding: 0.25rem 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border);
 }
-@media (prefers-reduced-motion: reduce) {
-  .anatomy-leader-pulse {
-    animation: none;
+.anatomy-tag[data-active] {
+  background: var(--info);
+  color: var(--info-foreground);
+  box-shadow: none;
+}
+/* How long until the tour's next step. */
+.anatomy-tour {
+  position: absolute;
+  inset-inline: 1.25rem;
+  top: -1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--foreground);
+  transform-origin: left;
+  animation: anatomy-tour linear forwards;
+}
+[dir="rtl"] .anatomy-tour {
+  transform-origin: right;
+}
+@keyframes anatomy-tour {
+  from {
+    transform: scaleX(0);
   }
 }

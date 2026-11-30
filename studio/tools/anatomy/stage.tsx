@@ -24,7 +24,7 @@ interface StageProps {
   exploded: boolean;
   /** The parts drawn with the lit accent: the ones to watch in this step. */
   lit: ReadonlySet<string>;
-  /** The part pointed at or chosen: tinted, with a leader line to its name. */
+  /** The part pointed at or chosen: tinted, with its own name in blue. */
   active: string | null;
   label: string;
   onHover: (id: string | null) => void;
@@ -38,6 +38,8 @@ const EASE = 0.3;
 /** The leader line: out from the part, then along to the label, in CSS pixels. */
 const RISE = 30;
 const RUN = 18;
+/** The height a name takes in the margin, with the space to the next. */
+const TAG_HEIGHT = 40;
 
 const copyPose = (pose: Pose): Pose =>
   new Map(
@@ -66,9 +68,8 @@ export function AnatomyStage({
   const worldRef = useRef<SVGGElement>(null);
   const halosRef = useRef<SVGGElement>(null);
   const partsRef = useRef<SVGGElement>(null);
-  const leaderRef = useRef<SVGPathElement>(null);
-  const dotRef = useRef<SVGGElement>(null);
-  const tagRef = useRef<HTMLSpanElement>(null);
+  const linesRef = useRef<SVGGElement>(null);
+  const tagsRef = useRef<HTMLDivElement>(null);
   const figure = useMemo(
     () => ({
       projection: fitFigure(scene),
@@ -95,58 +96,78 @@ export function AnatomyStage({
   const litRef = useRef(lit);
   const activeRef = useRef(active);
 
-  /** Puts the leader line and the name on the active part, wherever it is now. */
+  /**
+   * Names the parts to watch and the one pointed at: a leader line from each
+   * to its name in the margin beside the figure. Names on one side are kept
+   * apart from one another, top to bottom.
+   */
   const placeLeader = useCallback(() => {
     const box = boxRef.current;
-    const svg = svgRef.current;
-    const leader = leaderRef.current;
-    const dot = dotRef.current;
-    const tag = tagRef.current;
+    const lines = linesRef.current;
+    const tags = tagsRef.current;
     const state = live.current;
-    if (!box || !svg || !leader || !dot || !tag) return;
-    const id = activeRef.current;
-    const part = id ? figure.byId.get(id) : undefined;
-    const at = id ? state?.current.get(id) : undefined;
     const matrix = partsRef.current?.getScreenCTM();
-    if (!part || !at || !matrix) {
-      leader.setAttribute("d", "");
-      dot.style.display = "none";
-      tag.style.display = "none";
-      return;
-    }
-    const [vx, vy] = k.iso(anchorOf(part, at), figure.projection);
-    const point = new DOMPoint(vx, vy).matrixTransform(matrix);
+    if (!box || !lines || !tags) return;
+    lines.replaceChildren();
+    tags.replaceChildren();
+    if (!state || !matrix) return;
     const frame = box.getBoundingClientRect();
-    const x = point.x - frame.left;
-    const y = point.y - frame.top;
-    // The figure's own extent on screen, so the name sits in the margin beside it.
     const drawing = partsRef.current?.getBoundingClientRect();
+    // The figure's own extent on screen, so the names sit in the margin beside it.
     const left = drawing ? drawing.left - frame.left : 0;
     const right = drawing ? drawing.right - frame.left : frame.width;
-    const toRight = x >= (left + right) / 2;
-    const up = y > frame.height * 0.25;
-    tag.textContent = part.name;
-    tag.style.display = "";
-    const width = tag.offsetWidth;
-    const elbow = { x: x + (toRight ? RISE : -RISE), y: y + (up ? -RISE : RISE) };
-    const end = toRight
-      ? {
-          x: Math.max(
-            elbow.x + 6,
-            Math.min(Math.max(elbow.x + RUN, right + 12), frame.width - width - 8),
-          ),
-          y: elbow.y,
+    const ids = new Set(litRef.current);
+    if (activeRef.current) ids.add(activeRef.current);
+
+    const labels = [...ids].flatMap((id) => {
+      const part = figure.byId.get(id);
+      const at = state.current.get(id);
+      if (!part || !at) return [];
+      const [vx, vy] = k.iso(anchorOf(part, at), figure.projection);
+      const point = new DOMPoint(vx, vy).matrixTransform(matrix);
+      const x = point.x - frame.left;
+      const y = point.y - frame.top;
+      const tag = document.createElement("span");
+      tag.className = "anatomy-tag";
+      tag.textContent = part.name;
+      if (id === activeRef.current) tag.dataset.active = "";
+      tags.append(tag);
+      const toRight = x >= (left + right) / 2;
+      return [{ id, x, y, toRight, tag, top: y + (y > frame.height * 0.25 ? -RISE : RISE) }];
+    });
+    for (const side of [true, false]) {
+      let free = TAG_HEIGHT / 2;
+      for (const label of labels
+        .filter((each) => each.toRight === side)
+        .sort((one, other) => one.top - other.top)) {
+        label.top = Math.max(label.top, free);
+        free = label.top + TAG_HEIGHT;
+        const width = label.tag.offsetWidth;
+        const elbow = label.x + (side ? RISE : -RISE);
+        const end = side
+          ? Math.max(
+              elbow + 6,
+              Math.min(Math.max(elbow + RUN, right + 12), frame.width - width - 8),
+            )
+          : Math.min(elbow - 6, Math.max(Math.min(elbow - RUN, left - 12), width + 8));
+        const line = document.createElementNS(SVG, "path");
+        line.setAttribute("class", "anatomy-leader");
+        line.setAttribute("d", `M${label.x} ${label.y}L${elbow} ${label.top}L${end} ${label.top}`);
+        const dot = document.createElementNS(SVG, "circle");
+        dot.setAttribute("class", "anatomy-leader-dot");
+        dot.setAttribute("r", "3.5");
+        dot.setAttribute("cx", String(label.x));
+        dot.setAttribute("cy", String(label.y));
+        if (label.id === activeRef.current) {
+          line.dataset.active = "";
+          dot.dataset.active = "";
         }
-      : {
-          x: Math.min(elbow.x - 6, Math.max(Math.min(elbow.x - RUN, left - 12), width + 8)),
-          y: elbow.y,
-        };
-    leader.setAttribute("d", `M${x} ${y}L${elbow.x} ${elbow.y}L${end.x} ${end.y}`);
-    dot.style.display = "";
-    dot.setAttribute("transform", `translate(${x} ${y})`);
-    tag.style.left = `${end.x + (toRight ? 4 : -4)}px`;
-    tag.style.top = `${end.y}px`;
-    tag.style.translate = toRight ? "0 -50%" : "-100% -50%";
+        lines.append(line, dot);
+        label.tag.style.left = `${end + (side ? 4 : -4)}px`;
+        label.tag.style.top = `${label.top}px`;
+        label.tag.style.translate = side ? "0 -50%" : "-100% -50%";
+      }
+    }
   }, [figure]);
 
   // Draw every part where the figure is now, whenever the scene changes.
@@ -284,9 +305,10 @@ export function AnatomyStage({
       if (lit.has(id)) node.setAttribute("data-lit", "");
       else node.removeAttribute("data-lit");
     }
-  }, [lit, figure]);
+    placeLeader();
+  }, [lit, figure, placeLeader]);
 
-  // The part pointed at or chosen, and its leader line.
+  // The part pointed at or chosen, and its name.
   useEffect(() => {
     activeRef.current = active;
     for (const [id, node] of live.current?.parts ?? []) {
@@ -328,18 +350,9 @@ export function AnatomyStage({
         </g>
       </svg>
       <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-        <path ref={leaderRef} className="anatomy-leader" />
-        <g ref={dotRef} style={{ display: "none" }}>
-          <circle className="anatomy-leader-pulse" r={4} />
-          <circle className="anatomy-leader-dot" r={3.5} />
-        </g>
+        <g ref={linesRef} />
       </svg>
-      <span
-        ref={tagRef}
-        aria-hidden
-        style={{ display: "none" }}
-        className="pointer-events-none absolute max-w-56 truncate rounded-full bg-info px-2.5 py-1 text-xs font-medium text-info-foreground shadow-sm"
-      />
+      <div ref={tagsRef} aria-hidden className="pointer-events-none absolute inset-0" />
     </div>
   );
 }

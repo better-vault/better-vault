@@ -108,12 +108,12 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
   };
 
   return (
-    <div className="anatomy flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
+    <div className="anatomy flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
       {/* The figure */}
-      <section className="relative flex h-[min(72vh,34rem)] min-w-0 flex-col rounded-3xl border bg-card lg:h-auto lg:min-h-[26rem] lg:flex-1">
-        <div className="pointer-events-none flex justify-between gap-4 px-5 pt-4 font-mono text-[0.6875rem] tracking-wide text-muted-foreground">
+      <section className="relative flex h-[min(72vh,34rem)] min-w-0 flex-col overflow-hidden rounded-3xl bg-muted/70 lg:h-auto lg:min-h-[26rem] lg:flex-1">
+        <div className="pointer-events-none flex justify-between gap-4 px-5 pt-4 font-mono text-[0.8125rem] text-muted-foreground">
           <span className="text-foreground/70">{t("anatomy.viewer.figure")}</span>
-          <span className="truncate tracking-[0.1em] uppercase">{scene.title}</span>
+          <span className="truncate">{scene.title}</span>
         </div>
         <div
           tabIndex={0}
@@ -132,15 +132,24 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
             onSelect={choose}
           />
         </div>
-        <div className="pointer-events-none flex items-end justify-between gap-4 px-5 pb-2 font-mono text-[0.6875rem] tracking-wide text-muted-foreground">
-          <span className="hidden truncate tracking-[0.1em] uppercase sm:inline">
-            {t("anatomy.viewer.hint")}
-          </span>
-          <span aria-live="polite" className="ms-auto truncate text-foreground/70 tabular-nums">
+        <div className="pointer-events-none flex items-end justify-between gap-4 px-5 pb-3 font-mono text-[0.8125rem] text-muted-foreground">
+          <span className="hidden truncate sm:inline">{t("anatomy.viewer.hint")}</span>
+          <span
+            aria-live="polite"
+            className="ms-auto truncate text-[0.9375rem] text-foreground tabular-nums"
+          >
             {current?.readout}
           </span>
         </div>
-        <div className="flex items-center gap-2 border-t px-3 py-2">
+        <div className="relative mx-2.5 mb-2.5 flex h-16 items-center gap-1.5 rounded-2xl bg-card px-3 ring-1 ring-border">
+          {playing && !hovered && !selected && steps.length > 1 ? (
+            <span
+              key={step}
+              aria-hidden
+              className="anatomy-tour"
+              style={{ animationDuration: `${TOUR}s` }}
+            />
+          ) : null}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -150,7 +159,7 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
           >
             <Icon icon={ArrowLeft01Icon} size={16} className="rtl:rotate-180" />
           </Button>
-          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+          <span className="shrink-0 font-mono text-sm text-muted-foreground tabular-nums">
             {t("anatomy.viewer.stepShort", { current: step + 1, total: steps.length })}
           </span>
           <Button
@@ -162,7 +171,7 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
           >
             <Icon icon={ArrowRight01Icon} size={16} className="rtl:rotate-180" />
           </Button>
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">{current?.title}</span>
+          <span className="min-w-0 flex-1 truncate ps-1.5 font-medium">{current?.title}</span>
           {steps.length > 1 ? (
             <Button
               variant="ghost"
@@ -174,9 +183,8 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
             </Button>
           ) : null}
           <Button
-            variant="outline"
-            shape="pill"
-            size="sm"
+            variant={exploded ? "default" : "outline"}
+            size="lg"
             aria-pressed={exploded}
             onClick={toggleApart}
           >
@@ -187,7 +195,7 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
       </section>
 
       {/* How it works, and the parts */}
-      <aside className="relative h-[32rem] shrink-0 rounded-3xl border bg-card lg:h-auto lg:w-[22rem]">
+      <aside className="relative h-[32rem] shrink-0 rounded-3xl ring-1 ring-border ring-inset lg:h-auto lg:w-[24.5rem]">
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(value as PanelTab)}
@@ -208,7 +216,7 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
                   text={scene.object}
                   passages={passages}
                   onCite={onOpenPassage}
-                  className="px-1 text-sm text-muted-foreground"
+                  className="px-2 text-base text-muted-foreground"
                 />
                 <ol className="flex flex-col gap-1">
                   {steps.map((item, index) => (
@@ -218,7 +226,7 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
                         onClick={() => goTo(index)}
                         aria-current={index === step ? "step" : undefined}
                         className={cn(
-                          "flex w-full cursor-pointer items-start gap-3 rounded-xl px-2.5 py-2 text-start text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-start text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           index === step
                             ? "bg-muted"
                             : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -226,8 +234,8 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
                       >
                         <span
                           className={cn(
-                            "mt-px flex size-5 shrink-0 items-center justify-center rounded-full border font-mono text-[0.6875rem] tabular-nums",
-                            index === step && "border-foreground bg-foreground text-background",
+                            "mt-px flex size-7 shrink-0 items-center justify-center rounded-[0.625rem] font-mono text-[0.8125rem] tabular-nums ring-1 ring-border ring-inset",
+                            index === step && "bg-foreground text-background ring-0",
                           )}
                         >
                           {index + 1}
@@ -239,14 +247,14 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
                           text={item.explanation}
                           passages={passages}
                           onCite={onOpenPassage}
-                          className="ps-10 pe-2 pt-1 pb-2 text-sm text-muted-foreground"
+                          className="ps-13 pe-3 pt-1 pb-3 text-base text-muted-foreground"
                         />
                       ) : null}
                     </li>
                   ))}
                 </ol>
                 {scene.caption ? (
-                  <div className="border-t px-1 pt-3 text-xs text-muted-foreground">
+                  <div className="border-t px-2 pt-3.5 text-[0.9375rem]">
                     <Markdown text={scene.caption} passages={passages} onCite={onOpenPassage} />
                   </div>
                 ) : null}
@@ -257,12 +265,12 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
           <Tabs.Content value="parts" className="min-h-0">
             <ScrollArea className="h-full">
               <div className="flex flex-col gap-4 p-2 pt-4">
-                <p className="px-1 text-xs text-muted-foreground">
+                <p className="px-2 text-base text-muted-foreground">
                   {t("anatomy.viewer.pointHint")}
                 </p>
                 {assemblies.map((assembly) => (
                   <div key={assembly.id}>
-                    <p className="mb-1 px-2.5 text-xs font-medium text-muted-foreground">
+                    <p className="mb-1 px-3 text-sm font-medium text-muted-foreground">
                       {assembly.name}
                     </p>
                     <ul className="flex flex-col">
@@ -285,7 +293,7 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
                               onFocus={() => setHovered(part.id)}
                               onBlur={() => setHovered(null)}
                               className={cn(
-                                "flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-start text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                "flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 text-start text-base transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                 open
                                   ? "bg-muted"
                                   : active === part.id
@@ -303,18 +311,20 @@ export function AnatomyViewer({ data, onOpenPassage }: ToolViewerProps<AnatomyDa
                                       : "border-muted-foreground/50",
                                 )}
                               />
-                              <span className="min-w-0 flex-1 truncate">{part.name}</span>
-                              <span className="shrink-0 text-xs text-muted-foreground">
+                              <span className="min-w-0 flex-1 truncate font-medium">
+                                {part.name}
+                              </span>
+                              <span className="shrink-0 text-sm text-muted-foreground">
                                 {t(`anatomy.viewer.roles.${part.role}`)}
                               </span>
                             </button>
                             {open ? (
-                              <div className="ps-7 pe-2.5 pt-1 pb-3">
+                              <div className="ps-8 pe-3 pt-1 pb-3">
                                 <Markdown
                                   text={part.explanation}
                                   passages={passages}
                                   onCite={onOpenPassage}
-                                  className="text-sm text-muted-foreground"
+                                  className="text-base text-muted-foreground"
                                 />
                               </div>
                             ) : null}

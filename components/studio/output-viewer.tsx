@@ -1,8 +1,6 @@
 import {
-  Alert02Icon,
   ArrowLeft01Icon,
   Delete02Icon,
-  Loading03Icon,
   MoreVerticalIcon,
   PencilEdit01Icon,
   RepeatIcon,
@@ -14,6 +12,7 @@ import { toast } from "sonner";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { Menu } from "@/components/panelui/menu";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 import { updateOutputData, useOutput } from "@/lib/db/outputs";
@@ -151,94 +150,110 @@ export function OutputViewer({ id }: { id: string }) {
     <ScrollArea className="h-full" viewportRef={scrollRef}>
       <div
         className={cn(
-          "flex min-h-full flex-col",
-          client?.bleed ? "px-3 pb-3" : "px-4 pb-6 sm:px-6",
+          "flex min-h-full flex-col px-3 pb-3",
+          // A viewer that scrolls inside itself gets exactly the tab's height.
+          client?.contained && "h-full",
         )}
       >
         <div
           className={cn(
-            "mx-auto flex w-full flex-1 flex-col pt-2",
-            client?.bleed
-              ? "max-w-none"
-              : client?.wideViewer
-                ? "max-w-7xl"
-                : client?.fill
-                  ? "max-w-6xl"
-                  : "max-w-4xl",
+            "flex min-h-0 w-full flex-1 flex-col",
+            client?.measured && "mx-auto max-w-6xl",
+            client?.ground && "theme-light rounded-3xl px-3 text-on-pad",
+            client?.ground === "sky" && "bg-sky",
+            client?.ground === "pad" && "bg-pad",
           )}
         >
           {immersive ? null : (
-            <header className="flex flex-wrap items-center gap-3 pb-5">
-              <Button variant="ghost" size="sm" className="-ms-2" onClick={closeOutput}>
-                <Icon icon={ArrowLeft01Icon} size={16} className="rtl:rotate-180" />
-                {t("viewer.back")}
+            <header className="flex items-center gap-2.5 py-2">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("viewer.back")}
+                title={t("viewer.back")}
+                onClick={closeOutput}
+              >
+                <Icon icon={ArrowLeft01Icon} size={18} className="rtl:rotate-180" />
               </Button>
-              <div className="flex min-w-0 basis-full items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-muted">
-                  <Icon icon={tool.icon} size={20} className={tool.tint} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-xl font-semibold tracking-tight">{output.title}</h2>
-                  <p className="truncate text-xs text-muted-foreground">{meta}</p>
-                </div>
-                {parsed?.success && definition?.exports?.length ? (
-                  <DownloadMenu
-                    title={output.title}
-                    data={parsed.data}
-                    options={definition.exports}
-                  />
-                ) : null}
-                <Menu>
-                  <Menu.Trigger
-                    aria-label={t("viewer.actions")}
-                    className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <Icon icon={MoreVerticalIcon} size={16} />
-                  </Menu.Trigger>
-                  <Menu.Content align="end">
-                    {annotate ? (
-                      <Menu.Item disabled={annotating} onClick={() => void annotate()}>
-                        <Icon icon={WhiteboardIcon} />
-                        {t("viewer.annotate")}
-                      </Menu.Item>
-                    ) : null}
-                    <Menu.Item onClick={() => requestOutputAction({ kind: "rename", output })}>
-                      <Icon icon={PencilEdit01Icon} />
-                      {tCommon("actions.rename")}
-                    </Menu.Item>
-                    <Menu.Item
-                      variant="destructive"
-                      onClick={() => requestOutputAction({ kind: "delete", output })}
-                    >
-                      <Icon icon={Delete02Icon} />
-                      {tCommon("actions.delete")}
-                    </Menu.Item>
-                  </Menu.Content>
-                </Menu>
+              <span
+                className={cn(
+                  "hidden size-10 shrink-0 items-center justify-center rounded-2xl sm:flex",
+                  client?.ground ? "bg-card" : "bg-muted",
+                )}
+              >
+                <Icon icon={tool.icon} size={20} className={tool.tint} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate text-[1.0625rem] font-semibold tracking-tight">
+                  {output.title}
+                </h2>
+                <p
+                  className={cn(
+                    "truncate text-sm",
+                    client?.ground ? "opacity-75" : "text-muted-foreground",
+                  )}
+                >
+                  {meta}
+                </p>
               </div>
+              {parsed?.success && definition?.exports?.length ? (
+                <DownloadMenu
+                  title={output.title}
+                  data={parsed.data}
+                  options={definition.exports}
+                />
+              ) : null}
+              <Menu>
+                <Menu.Trigger
+                  aria-label={t("viewer.actions")}
+                  className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Icon icon={MoreVerticalIcon} size={18} />
+                </Menu.Trigger>
+                <Menu.Content align="end">
+                  {annotate ? (
+                    <Menu.Item disabled={annotating} onClick={() => void annotate()}>
+                      <Icon icon={WhiteboardIcon} />
+                      {t("viewer.annotate")}
+                    </Menu.Item>
+                  ) : null}
+                  <Menu.Item onClick={() => requestOutputAction({ kind: "rename", output })}>
+                    <Icon icon={PencilEdit01Icon} />
+                    {tCommon("actions.rename")}
+                  </Menu.Item>
+                  <Menu.Item
+                    variant="destructive"
+                    onClick={() => requestOutputAction({ kind: "delete", output })}
+                  >
+                    <Icon icon={Delete02Icon} />
+                    {tCommon("actions.delete")}
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu>
             </header>
           )}
 
           {output.status === "generating" ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20 text-center">
-              <Icon icon={Loading03Icon} size={28} className="animate-spin text-muted-foreground" />
-              <p className="font-medium">{t("status.generating")}</p>
-              <p className="max-w-sm text-sm text-muted-foreground">{t("view.generatingBody")}</p>
-            </div>
+            <NibEmpty
+              pose="think"
+              className="flex-1 py-16"
+              title={t("status.generating")}
+              text={t("view.generatingBody")}
+            />
           ) : output.status === "error" || !parsed?.success || !client ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-3 py-20 text-center">
-              <Icon icon={Alert02Icon} size={28} className="text-destructive" />
-              <p className="font-medium">{t("view.failedTitle")}</p>
-              {output.error ? (
-                <p className="max-w-md text-sm text-muted-foreground">{output.error}</p>
-              ) : null}
+            <NibEmpty
+              pose="puzzled"
+              className="flex-1 py-16"
+              title={t("view.failedTitle")}
+              text={output.error}
+            >
               {local ? null : (
-                <Button shape="pill" className="mt-2" onClick={() => void runner.retry(output)}>
+                <Button size="lg" onClick={() => void runner.retry(output)}>
                   <Icon icon={RepeatIcon} size={16} />
                   {t("view.retry")}
                 </Button>
               )}
-            </div>
+            </NibEmpty>
           ) : (
             <client.Viewer
               outputId={output.id}

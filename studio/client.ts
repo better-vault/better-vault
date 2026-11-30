@@ -40,8 +40,12 @@ export interface ToolClient {
    * actions themselves (from `chrome`): the page has no header or back button.
    */
   immersive?: boolean;
-  /** Viewers that use a wider page, e.g. a document with its table of contents. */
-  wideViewer?: boolean;
+  /** Viewers that stay within the tab's height and scroll inside themselves. */
+  contained?: boolean;
+  /** Viewers kept to a readable width in the middle of the page. */
+  measured?: boolean;
+  /** The flat colour the whole page is on, header included. */
+  ground?: "sky" | "pad";
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
@@ -63,14 +67,13 @@ export const toolClients: Partial<Record<StudioToolId, ToolClient>> = {
     Form: ReportForm,
     Viewer: ReportViewer,
     wide: true,
-    wideViewer: true,
     // "Create your own" needs a description.
     canCreate: (options: { template: string; instructions: string }) =>
       options.template !== "custom" || options.instructions.trim() !== "",
   },
-  flashcards: { Form: FlashcardsForm, Viewer: FlashcardsViewer },
-  quiz: { Form: QuizForm, Viewer: QuizViewer },
-  "data-table": { Form: DataTableForm, Viewer: DataTableViewer },
+  flashcards: { Form: FlashcardsForm, Viewer: FlashcardsViewer, ground: "sky" },
+  quiz: { Form: QuizForm, Viewer: QuizViewer, ground: "pad" },
+  "data-table": { Form: DataTableForm, Viewer: DataTableViewer, contained: true },
   "mind-map": {
     Form: MindMapForm,
     Viewer: MindMapViewer,
@@ -80,12 +83,19 @@ export const toolClients: Partial<Record<StudioToolId, ToolClient>> = {
     immersive: true,
   },
   anatomy: { Form: AnatomyForm, Viewer: AnatomyViewer, fill: true },
-  "slide-deck": { Form: SlideDeckForm, Viewer: SlideDeckViewer, wide: true, fill: true },
+  "slide-deck": {
+    Form: SlideDeckForm,
+    Viewer: SlideDeckViewer,
+    wide: true,
+    fill: true,
+    measured: true,
+  },
   infographic: {
     Form: InfographicForm,
     Viewer: InfographicViewer,
     wide: true,
     fill: true,
+    measured: true,
     canCreate: (options: { imageModel: unknown }) => options.imageModel !== null,
   },
   whiteboard: { Viewer: WhiteboardViewer, fill: true, bleed: true, immersive: true },

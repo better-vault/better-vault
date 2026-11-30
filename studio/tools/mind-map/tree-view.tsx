@@ -1,6 +1,5 @@
 import {
   ArrowLeft01Icon,
-  ArrowRight01Icon,
   ArrowShrink02Icon,
   ArrowExpand01Icon,
   FitToScreenIcon,
@@ -19,13 +18,16 @@ import { useTextMeasurer } from "./measure";
 import { usePanZoom } from "@/studio/shared/pan-zoom";
 import { branchIds, layoutTree, NODE_HEIGHT, pathTo, TOGGLE, type MindNode } from "./tree";
 
-/** Each depth in its own colour from Panel's chart ramp, as NotebookLM tints its levels. */
-const DEPTH_STYLES = [
-  "bg-chart-5/20 ring-chart-5/40 font-semibold",
-  "bg-chart-2/15 ring-chart-2/35",
-  "bg-chart-3/15 ring-chart-3/35",
-  "bg-chart-4/15 ring-chart-4/35",
-];
+/** Each main branch keeps one colour of Panel's chart ramp, down to its last topic. */
+const BRANCHES = [
+  { fill: "bg-chart-2/20", ring: "ring-chart-2/60", line: "stroke-chart-2/70" },
+  { fill: "bg-chart-4/20", ring: "ring-chart-4/70", line: "stroke-chart-4/80" },
+  { fill: "bg-chart-3/20", ring: "ring-chart-3/60", line: "stroke-chart-3/70" },
+  { fill: "bg-chart-5/20", ring: "ring-chart-5/60", line: "stroke-chart-5/70" },
+] as const;
+
+/** The main branch a topic is on: the second number of its id ("0.2.1" is on branch 2). */
+const branchOf = (id: string) => BRANCHES[Number(id.split(".")[1] ?? 0) % BRANCHES.length];
 
 const MOTION = "duration-300 ease-[cubic-bezier(0.3,0.7,0.1,1)] motion-reduce:transition-none";
 
@@ -39,7 +41,11 @@ export function MindMapTree({ root }: { root: MindNode }) {
   const { setTab } = useWorkspace();
   const chat = useChatSession();
   const measure = useTextMeasurer();
-  const [expanded, setExpanded] = useState<Set<string>>(() => new Set(["0"]));
+  const [expanded, setExpanded] = useState<Set<string>>(() => {
+    // A small map opens whole; a large one opens a level at a time.
+    const all = branchIds(root);
+    return all.size <= 8 ? new Set(all) : new Set(["0"]);
+  });
   const layout = useMemo(() => layoutTree(root, expanded, measure), [root, expanded, measure]);
   const { frame, view, setView, zoomAt, fit, handlers } = usePanZoom();
   const allIds = useMemo(() => branchIds(root), [root]);
@@ -165,7 +171,8 @@ export function MindMapTree({ root }: { root: MindNode }) {
                   // animate where browsers support it (not Safari).
                   d={edge.d}
                   className={cn(
-                    "fill-none stroke-chart-5/55 [stroke-width:1.6] transition-[d]",
+                    "fill-none [stroke-width:2.5] transition-[d]",
+                    branchOf(edge.id).line,
                     MOTION,
                   )}
                   style={{ d: `path("${edge.d}")` } as CSSProperties}
@@ -188,9 +195,16 @@ export function MindMapTree({ root }: { root: MindNode }) {
                     title={t("mind-map.viewer.ask", { label: placed.node.label })}
                     onClick={() => ask(placed.node.id)}
                     className={cn(
-                      "cursor-pointer truncate rounded-xl px-4 text-start text-[15px] font-medium text-foreground ring-1 transition-[filter,box-shadow] outline-none",
-                      "hover:shadow-md hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring dark:hover:brightness-125",
-                      DEPTH_STYLES[placed.depth % DEPTH_STYLES.length],
+                      "cursor-pointer truncate rounded-2xl px-4 text-start text-[15px] transition-shadow outline-none",
+                      "hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
+                      placed.depth === 0
+                        ? "bg-foreground font-semibold text-background"
+                        : placed.depth === 1
+                          ? cn("font-semibold text-foreground", branchOf(placed.node.id).fill)
+                          : cn(
+                              "bg-card font-medium text-foreground ring-[1.5px]",
+                              branchOf(placed.node.id).ring,
+                            ),
                     )}
                     style={{ width: placed.width, height: NODE_HEIGHT }}
                   >
@@ -206,14 +220,14 @@ export function MindMapTree({ root }: { root: MindNode }) {
                           : t("mind-map.viewer.expand", { label: placed.node.label })
                       }
                       onClick={() => toggle(placed.node.id)}
-                      className="flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-muted text-foreground ring-1 ring-border transition-colors outline-none hover:bg-foreground/15 focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex shrink-0 cursor-pointer items-center justify-center rounded-[0.625rem] bg-card font-mono text-xs text-foreground ring-1 ring-border transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                       style={{ width: TOGGLE, height: TOGGLE }}
                     >
-                      <Icon
-                        icon={placed.expanded ? ArrowLeft01Icon : ArrowRight01Icon}
-                        size={13}
-                        strokeWidth={2.4}
-                      />
+                      {placed.expanded ? (
+                        <Icon icon={ArrowLeft01Icon} size={13} strokeWidth={2.4} />
+                      ) : (
+                        placed.node.children.length
+                      )}
                     </button>
                   ) : null}
                 </div>
@@ -222,7 +236,7 @@ export function MindMapTree({ root }: { root: MindNode }) {
           </div>
         </div>
 
-        <p className="pointer-events-none absolute bottom-4 left-4 text-xs text-muted-foreground">
+        <p className="pointer-events-none absolute bottom-4 left-5 text-[0.9375rem] text-muted-foreground">
           {t("mind-map.viewer.hint")}
         </p>
 

@@ -157,7 +157,8 @@
       "restart": "Start over",
       "finished": "Done! You knew {{known}} of {{total}}.",
       "practiceMissed_one": "Practise the card you missed",
-      "practiceMissed_other": "Practise the {{count}} you missed"
+      "practiceMissed_other": "Practise the {{count}} you missed",
+      "flipHint": "Click or press space to flip"
     }
   },
   "quiz": {
@@ -170,11 +171,13 @@
       "showHint": "Show a hint",
       "next": "Next question",
       "finish": "See results",
-      "correct": "Correct",
-      "incorrect": "Not quite",
+      "correct": "Right.",
+      "incorrect": "Not quite.",
       "score": "You got {{score}} of {{total}} right",
       "retry": "Try again",
-      "answer": "Answer: {{answer}}"
+      "answer": "Answer: {{answer}}",
+      "hintOffer": "Not sure? There is a hint.",
+      "pick": "Pick an answer."
     }
   },
   "data-table": {
@@ -183,7 +186,29 @@
     "viewer": {
       "rows_one": "{{count}} row",
       "rows_other": "{{count}} rows",
-      "copyMarkdown": "Copy as Markdown"
+      "copyMarkdown": "Copy as Markdown",
+      "view": "View",
+      "views": {
+        "table": "Table",
+        "cards": "Cards",
+        "chart": "Chart"
+      },
+      "noNumbers": "This table has no column of numbers to chart.",
+      "find_one": "Find in {{count}} row",
+      "find_other": "Find in {{count}} rows",
+      "findLabel": "Find in the table",
+      "noRows": "No row has that in it.",
+      "openRow": "Open {{name}}",
+      "sum": "Sum {{value}}",
+      "yes": "{{count}} of {{total}} yes",
+      "kinds_one": "{{count}} kind",
+      "kinds_other": "{{count}} kinds",
+      "chartOf": "{{column}} by {{name}}",
+      "rowOf": "Row {{row}} of {{total}}",
+      "previousRow": "Previous row",
+      "nextRow": "Next row",
+      "ask": "Ask about this row",
+      "question": "Tell me more about “{{name}}” from the sources. The table says: {{facts}}."
     }
   },
   "mind-map": {

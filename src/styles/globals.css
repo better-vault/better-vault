@@ -504,16 +504,20 @@ html[data-window-controls]
 
   /* A report read as a document: larger section headings and roomier text. */
   .markdown-document {
-    @apply text-base leading-7;
+    @apply text-lg leading-[1.7];
   }
   .markdown-document > * + * {
     @apply mt-4;
   }
   .markdown-document h2 {
-    @apply mt-12 scroll-mt-6 text-[1.625rem] leading-tight font-semibold tracking-tight first:mt-0;
+    @apply mt-13 scroll-mt-6 text-[2rem] leading-tight font-semibold tracking-tight first:mt-0;
   }
   .markdown-document h3 {
-    @apply mt-8 scroll-mt-6 text-lg font-semibold;
+    @apply mt-8 scroll-mt-6 text-[1.3125rem] font-semibold tracking-tight;
+  }
+  /* The opening paragraph reads as a lead. */
+  .markdown-document > p:first-child {
+    @apply text-[1.4375rem] leading-[1.55] tracking-tight;
   }
   .markdown-document li + li {
     @apply mt-2;
@@ -522,7 +526,7 @@ html[data-window-controls]
     @apply rounded-e-2xl border-s-4 border-chart-2/60 bg-muted/50 py-3 ps-5 pe-4 text-foreground/85 not-italic;
   }
   .markdown-document table {
-    @apply table w-full border-separate border-spacing-0 overflow-hidden rounded-xl border;
+    @apply table w-full border-separate border-spacing-0 overflow-hidden rounded-3xl border text-[1.0625rem];
   }
   .markdown-document tbody tr:last-child td {
     @apply border-b-0;

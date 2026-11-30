@@ -104,18 +104,18 @@ export function ReportContents({ items, containerRef, minutes, offset = 32 }: Re
   return (
     <nav
       aria-label={t("report.viewer.contents")}
-      className="flex flex-col overflow-hidden rounded-3xl bg-card p-2.5 ring-1 ring-border"
+      className="flex flex-col overflow-hidden rounded-3xl bg-muted p-3"
       style={{ maxHeight }}
     >
       <div className="px-3 pt-2 pb-3.5">
-        <div className="flex items-baseline justify-between gap-3 text-xs">
+        <div className="flex items-baseline justify-between gap-3 text-[0.9375rem]">
           <span className="font-medium">{t("report.viewer.contents")}</span>
-          <span className="text-muted-foreground tabular-nums">
+          <span className="font-mono text-sm text-muted-foreground tabular-nums">
             {t("report.viewer.progress", { percent: Math.round(progress * 100), count: minutes })}
           </span>
         </div>
         <div
-          className="mt-2 h-1 overflow-hidden rounded-full bg-muted"
+          className="mt-2 h-1 overflow-hidden rounded-full bg-foreground/10"
           role="progressbar"
           aria-label={t("report.viewer.progressLabel")}
           aria-valuemin={0}
@@ -144,19 +144,13 @@ export function ReportContents({ items, containerRef, minutes, offset = 32 }: Re
                   go(index);
                 }}
                 className={cn(
-                  "relative flex gap-3 rounded-xl py-2 pe-3 text-start leading-snug transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  item.depth === 0 ? "ps-3 text-sm" : "ps-11 text-[0.8125rem]",
+                  "relative flex gap-3 rounded-2xl py-2.5 pe-3 text-start leading-snug transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  item.depth === 0 ? "ps-3 text-base" : "ps-11 text-[0.9375rem]",
                   current
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                    ? "bg-card font-medium text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {current ? (
-                  <span
-                    aria-hidden
-                    className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-foreground"
-                  />
-                ) : null}
                 {item.depth === 0 ? (
                   <span
                     aria-hidden

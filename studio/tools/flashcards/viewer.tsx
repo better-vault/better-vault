@@ -1,14 +1,15 @@
 import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
-  CancelCircleIcon,
-  CheckmarkCircle02Icon,
-  RotateLeft01Icon,
+  RefreshIcon,
   ShuffleIcon,
+  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
+import { Nib } from "@/components/nib/nib";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Button } from "@/components/panelui/button";
 import { cn } from "@/lib/utils";
 import type { ToolViewerProps } from "@/studio/shared/form";
@@ -92,113 +93,150 @@ export function FlashcardsViewer({ data }: ToolViewerProps<FlashcardsData>) {
   if (finished) {
     const missedList = [...missed];
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-4 py-16 text-center">
-        <p className="text-xl font-semibold">
-          {t("flashcards.viewer.finished", { known: known.size, total: order.length })}
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {missedList.length > 0 ? (
-            <Button shape="pill" onClick={() => restart(missedList)}>
-              {t("flashcards.viewer.practiceMissed", { count: missedList.length })}
-            </Button>
-          ) : null}
-          <Button
-            shape="pill"
-            variant="secondary"
-            onClick={() => restart(range(data.cards.length))}
-          >
-            <Icon icon={RotateLeft01Icon} size={16} />
-            {t("flashcards.viewer.restart")}
+      <NibEmpty
+        pose="cheer"
+        className="flex-1 [&_p]:text-current"
+        title={t("flashcards.viewer.finished", { known: known.size, total: order.length })}
+      >
+        {missedList.length > 0 ? (
+          <Button size="lg" className="bg-bird text-white" onClick={() => restart(missedList)}>
+            {t("flashcards.viewer.practiceMissed", { count: missedList.length })}
           </Button>
-        </div>
-      </div>
+        ) : null}
+        <Button
+          size="lg"
+          variant="secondary"
+          className="bg-card"
+          onClick={() => restart(range(data.cards.length))}
+        >
+          <Icon icon={RefreshIcon} size={16} />
+          {t("flashcards.viewer.restart")}
+        </Button>
+      </NibEmpty>
     );
   }
 
+  const side =
+    "hidden size-16 shrink-0 cursor-pointer items-center justify-center rounded-3xl bg-card outline-none hover:bg-card/80 focus-visible:ring-4 focus-visible:ring-bird disabled:cursor-default disabled:opacity-45 sm:flex";
+  const answer =
+    "flex h-16 flex-1 cursor-pointer items-center justify-center gap-3 rounded-3xl bg-card px-4 text-base font-semibold outline-none hover:bg-card/80 focus-visible:ring-4 focus-visible:ring-bird sm:h-19 sm:text-xl";
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col items-center gap-5 pb-10">
-      <div className="flex w-full items-center justify-between text-sm text-muted-foreground">
+    <div className="flex flex-1 flex-col pb-4">
+      <ol
+        className="flex gap-1.5 px-1 pt-1"
+        aria-label={t("flashcards.viewer.progress", { current: position + 1, total: order.length })}
+      >
+        {order.map((index, at) => (
+          <li
+            key={index}
+            className={cn(
+              "h-2 flex-1 rounded-full",
+              at === position
+                ? "bg-bird"
+                : known.has(index)
+                  ? "bg-success"
+                  : missed.has(index)
+                    ? "bg-chart-4"
+                    : "bg-card",
+            )}
+          />
+        ))}
+      </ol>
+
+      <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-5 pt-24 pb-4">
+        <div className="flex items-center gap-8">
+          <button
+            type="button"
+            className={side}
+            aria-label={t("flashcards.viewer.previous")}
+            disabled={position === 0}
+            onClick={() => go(position - 1)}
+          >
+            <Icon icon={ArrowLeft01Icon} size={24} className="rtl:rotate-180" />
+          </button>
+          <div className="relative min-w-0 flex-1">
+            <Nib
+              pose="peek"
+              className={cn(
+                "absolute bottom-full left-1/2 -mb-7 w-40 -translate-x-1/2 transition-transform duration-300 motion-reduce:transition-none sm:w-48",
+                flipped && "-translate-y-3",
+              )}
+            />
+            <span
+              aria-hidden
+              className="absolute inset-0 translate-y-7 scale-[0.92] rounded-[2.25rem] bg-card/50"
+            />
+            <span
+              aria-hidden
+              className="absolute inset-0 translate-y-3.5 scale-[0.96] rounded-[2.25rem] bg-card/75"
+            />
+            <button
+              key={card === undefined ? "none" : order[position]}
+              type="button"
+              onClick={() => setFlipped((value) => !value)}
+              aria-label={flipped ? t("flashcards.viewer.flipBack") : t("flashcards.viewer.flip")}
+              className="group relative w-full cursor-pointer outline-none [perspective:1800px]"
+            >
+              <span
+                className={cn(
+                  "relative grid min-h-72 w-full transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] transform-3d motion-reduce:transition-none sm:aspect-[16/9]",
+                  flipped && "rotate-x-180",
+                )}
+              >
+                <span className="col-start-1 row-start-1 flex flex-col items-center justify-center rounded-[2.25rem] bg-card p-8 text-center text-2xl leading-tight font-semibold tracking-tight text-balance backface-hidden group-focus-visible:ring-4 group-focus-visible:ring-bird sm:p-14 sm:text-[2.5rem]">
+                  <span className="my-auto">{card.front}</span>
+                  <span className="text-base font-normal tracking-normal opacity-70">
+                    {t("flashcards.viewer.flipHint")}
+                  </span>
+                </span>
+                <span className="col-start-1 row-start-1 flex rotate-x-180 items-center justify-center rounded-[2.25rem] bg-on-pad p-8 text-center text-2xl leading-tight font-semibold tracking-tight text-balance text-white backface-hidden sm:p-14 sm:text-[2.5rem]">
+                  {card.back}
+                </span>
+              </span>
+            </button>
+          </div>
+          <button
+            type="button"
+            className={side}
+            aria-label={t("flashcards.viewer.next")}
+            onClick={() => go(position + 1)}
+          >
+            <Icon icon={ArrowRight01Icon} size={24} className="rtl:rotate-180" />
+          </button>
+        </div>
+
+        <div className="mx-auto mt-10 flex w-full max-w-[47.5rem] gap-3.5">
+          <button type="button" className={answer} onClick={() => mark(false)}>
+            <Icon icon={RefreshIcon} size={22} />
+            {t("flashcards.viewer.missed")}
+            <span className="font-mono text-base font-medium opacity-60">{missed.size}</span>
+          </button>
+          <button type="button" className={answer} onClick={() => mark(true)}>
+            <Icon icon={Tick02Icon} size={22} className="text-success" />
+            {t("flashcards.viewer.knew")}
+            <span className="font-mono text-base font-medium opacity-60">{known.size}</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="grid items-center gap-2 text-center sm:grid-cols-[1fr_auto_1fr] sm:px-2">
+        <span className="flex justify-center gap-1 sm:justify-start">
+          <Button variant="ghost" onClick={() => restart(shuffled(range(data.cards.length)))}>
+            <Icon icon={ShuffleIcon} size={18} />
+            {t("flashcards.viewer.shuffle")}
+          </Button>
+          <Button variant="ghost" onClick={() => restart(range(data.cards.length))}>
+            <Icon icon={RefreshIcon} size={18} />
+            {t("flashcards.viewer.restart")}
+          </Button>
+        </span>
         <span className="tabular-nums">
           {t("flashcards.viewer.progress", { current: position + 1, total: order.length })}
         </span>
-        <div className="flex gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => restart(shuffled(range(data.cards.length)))}
-          >
-            <Icon icon={ShuffleIcon} size={16} />
-            {t("flashcards.viewer.shuffle")}
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => restart(range(data.cards.length))}>
-            <Icon icon={RotateLeft01Icon} size={16} />
-            {t("flashcards.viewer.restart")}
-          </Button>
-        </div>
+        <span className="hidden text-end text-[0.9375rem] opacity-80 sm:block">
+          {t("flashcards.viewer.hint")}
+        </span>
       </div>
-
-      <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full rounded-full bg-chart-4 transition-[width]"
-          style={{ width: `${(position / order.length) * 100}%` }}
-        />
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setFlipped((value) => !value)}
-        aria-label={flipped ? t("flashcards.viewer.flipBack") : t("flashcards.viewer.flip")}
-        className="group w-full cursor-pointer outline-none [perspective:1600px]"
-      >
-        <div
-          className={cn(
-            "relative grid aspect-[16/10] w-full transition-transform duration-500 ease-[cubic-bezier(0.3,0.7,0.1,1)] transform-3d motion-reduce:transition-none",
-            flipped && "rotate-y-180",
-          )}
-        >
-          <div className="col-start-1 row-start-1 flex items-center justify-center rounded-3xl bg-card p-8 text-center text-xl leading-snug font-semibold text-card-foreground shadow-sm ring-1 ring-border backface-hidden group-focus-visible:ring-2 group-focus-visible:ring-ring sm:text-2xl">
-            {card.front}
-          </div>
-          <div className="col-start-1 row-start-1 flex rotate-y-180 items-center justify-center rounded-3xl bg-muted p-8 text-center text-lg leading-relaxed backface-hidden">
-            {card.back}
-          </div>
-        </div>
-      </button>
-
-      <div className="flex w-full items-center justify-between gap-2">
-        <Button
-          variant="outline"
-          shape="pill"
-          size="icon"
-          aria-label={t("flashcards.viewer.previous")}
-          disabled={position === 0}
-          onClick={() => go(position - 1)}
-        >
-          <Icon icon={ArrowLeft01Icon} className="rtl:rotate-180" />
-        </Button>
-        <div className="flex gap-2">
-          <Button variant="outline" shape="pill" onClick={() => mark(false)}>
-            <Icon icon={CancelCircleIcon} size={16} className="text-destructive" />
-            {t("flashcards.viewer.missed")}
-            <span className="text-muted-foreground tabular-nums">{missed.size}</span>
-          </Button>
-          <Button variant="outline" shape="pill" onClick={() => mark(true)}>
-            <Icon icon={CheckmarkCircle02Icon} size={16} className="text-success" />
-            {t("flashcards.viewer.knew")}
-            <span className="text-muted-foreground tabular-nums">{known.size}</span>
-          </Button>
-        </div>
-        <Button
-          variant="outline"
-          shape="pill"
-          size="icon"
-          aria-label={t("flashcards.viewer.next")}
-          onClick={() => go(position + 1)}
-        >
-          <Icon icon={ArrowRight01Icon} className="rtl:rotate-180" />
-        </Button>
-      </div>
-      <p className="text-xs text-muted-foreground">{t("flashcards.viewer.hint")}</p>
     </div>
   );
 }

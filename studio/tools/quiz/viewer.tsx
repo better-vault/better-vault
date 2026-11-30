@@ -1,12 +1,9 @@
-import {
-  BulbIcon,
-  CancelCircleIcon,
-  CheckmarkCircle02Icon,
-  RotateLeft01Icon,
-} from "@hugeicons/core-free-icons";
+import { BulbIcon, Cancel01Icon, RefreshIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
+import { Nib } from "@/components/nib/nib";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Button } from "@/components/panelui/button";
 import { cn } from "@/lib/utils";
 import type { ToolViewerProps } from "@/studio/shared/form";
@@ -26,22 +23,40 @@ export function QuizViewer({ data }: ToolViewerProps<QuizData>) {
   if (finished) {
     const score = answers.filter((answer, at) => answer === data.questions[at].answer).length;
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col items-center gap-4 py-16 text-center">
-        <p className="text-4xl font-semibold tabular-nums">
-          {score}/{total}
-        </p>
-        <p className="text-muted-foreground">{t("quiz.viewer.score", { score, total })}</p>
-        <Button
-          shape="pill"
-          onClick={() => {
-            setAnswers(data.questions.map(() => null));
-            setIndex(0);
-            setHint(false);
-          }}
+      <div className="flex flex-1 flex-col items-center gap-8 pb-8">
+        <NibEmpty
+          pose={score * 2 >= total ? "cheer" : "yes"}
+          className="pt-8 [&_p]:text-current"
+          title={t("quiz.viewer.score", { score, total })}
         >
-          <Icon icon={RotateLeft01Icon} size={16} />
-          {t("quiz.viewer.retry")}
-        </Button>
+          <Button
+            size="lg"
+            className="bg-bird text-white"
+            onClick={() => {
+              setAnswers(data.questions.map(() => null));
+              setIndex(0);
+              setHint(false);
+            }}
+          >
+            <Icon icon={RefreshIcon} size={16} />
+            {t("quiz.viewer.retry")}
+          </Button>
+        </NibEmpty>
+        {/* What to look at again. */}
+        <ol className="flex w-full max-w-3xl flex-col gap-2">
+          {data.questions.map((question, at) =>
+            answers[at] === question.answer ? null : (
+              <li key={at} className="rounded-3xl bg-card px-6 py-5">
+                <p className="text-lg font-semibold">{question.question}</p>
+                <p className="mt-1.5 flex gap-2.5 text-base">
+                  <Icon icon={Tick02Icon} size={20} className="mt-0.5 shrink-0 text-success" />
+                  {t("quiz.viewer.answer", { answer: question.options[question.answer] })}
+                </p>
+                <p className="mt-1.5 text-base opacity-80">{question.explanation}</p>
+              </li>
+            ),
+          )}
+        </ol>
       </div>
     );
   }
@@ -49,103 +64,135 @@ export function QuizViewer({ data }: ToolViewerProps<QuizData>) {
   const question = data.questions[index];
   const chosen = answers[index];
   const answered = chosen !== null;
+  const right = chosen === question.answer;
+  const next = () => {
+    setIndex(index + 1);
+    setHint(false);
+  };
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 pb-10">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {t("quiz.viewer.progress", { current: index + 1, total })}
-        </p>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            className="h-full rounded-full bg-chart-3 transition-[width]"
-            style={{ width: `${(index / total) * 100}%` }}
+    <div className="flex flex-1 flex-col pb-4">
+      <ol
+        className="flex gap-1.5 px-1 pt-1"
+        aria-label={t("quiz.viewer.progress", { current: index + 1, total })}
+      >
+        {data.questions.map((each, at) => (
+          <li
+            key={at}
+            className={cn(
+              "h-2 flex-1 rounded-full",
+              answers[at] !== null
+                ? answers[at] === each.answer
+                  ? "bg-success"
+                  : "bg-chart-4"
+                : at === index
+                  ? "bg-bird"
+                  : "bg-card",
+            )}
+          />
+        ))}
+      </ol>
+
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-2 py-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-14 lg:px-8">
+        <div className="hidden min-h-0 items-end justify-center lg:flex">
+          <Nib
+            pose={answered ? (right ? "yes" : "puzzled") : "think"}
+            className="max-h-[32rem] max-w-full object-contain object-bottom"
           />
         </div>
-      </div>
+        <div className="flex flex-col justify-center">
+          <p className="text-[1.0625rem] tabular-nums">
+            {t("quiz.viewer.progress", { current: index + 1, total })}
+          </p>
+          <h3 className="mt-2.5 text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-[2.75rem]">
+            {question.question}
+          </h3>
+          <div
+            role="radiogroup"
+            aria-label={question.question}
+            className="mt-7 grid gap-3.5 sm:grid-cols-2"
+          >
+            {question.options.map((option, at) => {
+              const correct = at === question.answer;
+              const picked = at === chosen;
+              return (
+                <button
+                  key={at}
+                  type="button"
+                  role="radio"
+                  aria-checked={picked}
+                  disabled={answered}
+                  onClick={() =>
+                    setAnswers((list) => list.map((value, i) => (i === index ? at : value)))
+                  }
+                  className={cn(
+                    "flex min-h-24 cursor-pointer items-center gap-4 rounded-[1.625rem] bg-card px-6 py-5 text-start text-lg leading-snug font-semibold transition-[background-color,color,opacity,translate] outline-none sm:min-h-31 sm:text-[1.3125rem]",
+                    "not-disabled:hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-bird disabled:cursor-default motion-reduce:transition-none",
+                    answered && correct && "bg-on-pad text-white",
+                    answered && picked && !correct && "bg-peach",
+                    answered && !picked && !correct && "opacity-55",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex size-11 shrink-0 items-center justify-center rounded-2xl bg-pad text-lg",
+                      answered && correct && "bg-success text-white",
+                      answered && picked && !correct && "bg-chart-4 text-on-pad",
+                    )}
+                  >
+                    {answered && correct ? (
+                      <Icon icon={Tick02Icon} size={22} />
+                    ) : answered && picked ? (
+                      <Icon icon={Cancel01Icon} size={22} />
+                    ) : (
+                      LETTERS[at]
+                    )}
+                  </span>
+                  {option}
+                </button>
+              );
+            })}
+          </div>
 
-      <h3 className="text-xl leading-snug font-semibold">{question.question}</h3>
-
-      <div role="radiogroup" aria-label={question.question} className="flex flex-col gap-2">
-        {question.options.map((option, at) => {
-          const right = at === question.answer;
-          const picked = at === chosen;
-          return (
-            <button
-              key={at}
-              type="button"
-              role="radio"
-              aria-checked={picked}
-              disabled={answered}
-              onClick={() =>
-                setAnswers((list) => list.map((value, i) => (i === index ? at : value)))
-              }
-              className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 text-start transition-colors outline-none",
-                "hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:hover:bg-transparent",
-                answered && right && "border-success bg-success/10 disabled:hover:bg-success/10",
-                answered &&
-                  picked &&
-                  !right &&
-                  "border-destructive bg-destructive/10 disabled:hover:bg-destructive/10",
-              )}
-            >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold">
-                {LETTERS[at]}
-              </span>
-              <span className="min-w-0 flex-1 pt-0.5 text-[0.9375rem] leading-6">{option}</span>
-              {answered && right ? (
-                <Icon icon={CheckmarkCircle02Icon} size={18} className="mt-0.5 text-success" />
-              ) : null}
-              {answered && picked && !right ? (
-                <Icon icon={CancelCircleIcon} size={18} className="mt-0.5 text-destructive" />
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
-
-      {answered ? (
-        <div className="rounded-2xl bg-muted/60 px-4 py-3 text-sm leading-6">
-          <p
-            className={cn(
-              "font-semibold",
-              chosen === question.answer ? "text-success" : "text-destructive",
+          <div
+            aria-live="polite"
+            className="mt-4 flex min-h-32 flex-wrap items-center gap-x-7 gap-y-4 rounded-[1.625rem] bg-card px-7 py-6"
+          >
+            {answered ? (
+              <>
+                <div className="min-w-60 flex-1">
+                  <p className="text-xl font-semibold">
+                    {right ? t("quiz.viewer.correct") : t("quiz.viewer.incorrect")}
+                  </p>
+                  <p className="mt-1 text-lg leading-normal">{question.explanation}</p>
+                </div>
+                <Button
+                  size="lg"
+                  autoFocus
+                  className="h-14 rounded-2xl bg-bird px-6 text-base text-white"
+                  onClick={next}
+                >
+                  {index + 1 === total ? t("quiz.viewer.finish") : t("quiz.viewer.next")}
+                </Button>
+              </>
+            ) : hint ? (
+              <p className="flex items-start gap-3 text-lg leading-normal">
+                <Icon icon={BulbIcon} size={22} className="mt-0.5 shrink-0" />
+                {question.hint}
+              </p>
+            ) : question.hint ? (
+              <>
+                <p className="flex-1 text-lg">{t("quiz.viewer.hintOffer")}</p>
+                <Button variant="ghost" size="lg" onClick={() => setHint(true)}>
+                  <Icon icon={BulbIcon} size={18} />
+                  {t("quiz.viewer.showHint")}
+                </Button>
+              </>
+            ) : (
+              <p className="text-lg">{t("quiz.viewer.pick")}</p>
             )}
-          >
-            {chosen === question.answer ? t("quiz.viewer.correct") : t("quiz.viewer.incorrect")}
-          </p>
-          <p className="mt-1">{question.explanation}</p>
+          </div>
         </div>
-      ) : question.hint ? (
-        hint ? (
-          <p className="flex items-start gap-2 rounded-2xl bg-warning/10 px-4 py-3 text-sm leading-6">
-            <Icon icon={BulbIcon} size={16} className="mt-1 shrink-0 text-warning" />
-            {question.hint}
-          </p>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setHint(true)}
-            className="inline-flex w-fit cursor-pointer items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            <Icon icon={BulbIcon} size={16} />
-            {t("quiz.viewer.showHint")}
-          </button>
-        )
-      ) : null}
-
-      <div className="flex justify-end">
-        <Button
-          shape="pill"
-          disabled={!answered}
-          onClick={() => {
-            setIndex(index + 1);
-            setHint(false);
-          }}
-        >
-          {index + 1 === total ? t("quiz.viewer.finish") : t("quiz.viewer.next")}
-        </Button>
       </div>
     </div>
   );
