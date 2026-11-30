@@ -10,3 +10,6 @@ better-vault works with that provider; it implies no endorsement.
 
 `openrouter-light.svg` and `openrouter-dark.svg` are theSVG's light and dark
 variants of the OpenRouter mark; `kimi.svg` is its full-colour Kimi mark.
+
+The marks in `marketing/` are the SVGs supplied by the approved design, from
+Iconify's Simple Icons and Logos collections.

@@ -50,3 +50,11 @@ export const site = {
 export function absoluteUrl(path = "/"): string {
   return new URL(path, site.url).toString();
 }
+
+export const siteNavigation = [
+  { label: "Docs", href: "/docs" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "Roadmap", href: "/docs/roadmap" },
+  { label: "Download", href: "/download" },
+  { label: "Plugins", href: "/plugins" },
+] as const;

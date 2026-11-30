@@ -1,42 +1,54 @@
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
+import type { Artwork } from "@/lib/site/art";
+import { SceneArt } from "./scene-art";
 
-/**
- * A plain legal page (privacy policy, terms): a title, the date it last
- * changed, and sections of short paragraphs. Readable width, no decoration.
- */
-export function LegalPage({
-  title,
-  updated,
-  intro,
-  children,
-}: {
+function sectionId(title: string) {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+}
+
+export function LegalPage({ title, updated, intro, summary, art, children }: {
   title: string;
-  /** "November 3, 2026" */
   updated: string;
   intro: ReactNode;
+  summary: readonly (readonly [string, string])[];
+  art: { name: Artwork; alt: string; tone: "pad" | "sky" };
   children: ReactNode;
 }) {
+  const headings = Children.toArray(children).flatMap((child) =>
+    isValidElement<{ title: string }>(child) && child.type === LegalSection ? [child.props.title] : [],
+  );
+
   return (
-    <main className="px-6 pt-16 pb-24">
-      <article className="mx-auto flex max-w-2xl flex-col gap-10">
-        <header className="flex flex-col gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-          <p className="font-mono text-xs text-muted-foreground">Last updated {updated}</p>
-          <div className="text-base leading-7 text-muted-foreground">{intro}</div>
-        </header>
-        {children}
-      </article>
+    <main className="legal-page">
+      <header className="legal-hero" data-tone={art.tone}>
+        <div>
+          <h1 className="site-display">{title}</h1>
+          <div className="legal-intro">{intro}</div>
+          <p className="legal-date">Last updated {updated}</p>
+        </div>
+        <SceneArt name={art.name} alt={art.alt} preload />
+      </header>
+      <section className="legal-summary" aria-labelledby="legal-summary-title">
+        <h2 id="legal-summary-title" className="site-display">In short</h2>
+        <dl>
+          {summary.map(([term, text]) => <div key={term}><dt>{term}</dt><dd>{text}</dd></div>)}
+        </dl>
+      </section>
+      <div className="legal-body">
+        <nav className="legal-contents" aria-label="On this page">
+          {headings.map((heading) => <a key={heading} href={`#${sectionId(heading)}`}>{heading}</a>)}
+        </nav>
+        <article className="legal-text">{children}</article>
+      </div>
     </main>
   );
 }
 
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <div className="flex flex-col gap-3 text-[0.9375rem] leading-7 text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4 [&_strong]:font-medium [&_strong]:text-foreground">
-        {children}
-      </div>
+    <section id={sectionId(title)}>
+      <h2 className="site-display">{title}</h2>
+      <div>{children}</div>
     </section>
   );
 }

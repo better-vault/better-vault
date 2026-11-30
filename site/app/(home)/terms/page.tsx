@@ -16,6 +16,14 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of service"
       updated={UPDATED}
+      art={{ name: "nib-terms", alt: "Nib perched with one wing raised", tone: "sky" }}
+      summary={[
+        ["The code", "MIT. Use it, change it, share it."],
+        ["What you add and make", "Yours."],
+        ["Your providers' bills", "Yours too."],
+        ["What AI writes", "Can be wrong. Check it."],
+        ["Warranty", "None. It comes as it is."],
+      ]}
       intro={
         <p>
           These terms apply when you use better-vault: the web app, the desktop app and this

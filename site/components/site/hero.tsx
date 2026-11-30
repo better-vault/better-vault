@@ -1,131 +1,78 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight01Icon, GithubIcon } from "@hugeicons/core-free-icons";
+import { StarIcon, UserIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { DissolveText } from "@/components/dithercn/dissolve-text";
-import { DitherGlow } from "@/components/dithercn/dither-glow";
-import { buttonVariants } from "@/components/panelui/button";
-import { CopyCommand } from "@/components/site/copy-command";
-import { usePrefersReducedMotion } from "@/lib/dither";
 import { site } from "@/lib/site/config";
+import { landing } from "@/lib/site/copy";
+import { BrandLogo } from "./brand-logo";
+import { StarCount } from "./github-stars";
+import { HeroFlight } from "./hero-flight";
+import { SceneArt } from "./scene-art";
 
-/** The glow on each side of the hero: the ink colour, a third of full strength. */
-const GLOW = {
-  intensity: 0.35,
-  radius: 0.4,
-  palette: ["transparent", "--dither-ink"],
-} as const;
+const notes = ["Shipping on Fridays", "Release checklist", "What users asked for", "Pricing ideas", "Reading list"];
+const activity = [
+  { name: "Claude Code", detail: "read 3 notes, edited 1", icon: <BrandLogo name="claude-color" size={26} /> },
+  { name: "Juniper", detail: "added 2 events", icon: <SceneArt name="bot-juniper" alt="" /> },
+  { name: "Codex", detail: "saved a skill", icon: <BrandLogo name="openai" size={26} /> },
+  { name: "You", detail: "added a PDF", icon: <HugeiconsIcon icon={UserIcon} size={26} /> },
+];
 
-/** What the headline says your sources become, in turn. */
-const WORDS = ["reports", "flashcards", "quizzes", "mind maps", "slide decks"];
-const HOLD = 2400;
-const EXIT = 520;
-
-/** Holds a word, dissolves it out, swaps in the next; still under reduced motion. */
-function useWordCycle() {
-  const reduced = usePrefersReducedMotion();
-  const [index, setIndex] = useState(0);
-  const [show, setShow] = useState(true);
-
-  useEffect(() => {
-    if (reduced) return;
-    const timer = setTimeout(
-      () => {
-        if (show) {
-          setShow(false);
-        } else {
-          setIndex((value) => (value + 1) % WORDS.length);
-          setShow(true);
-        }
-      },
-      show ? HOLD : EXIT,
-    );
-    return () => clearTimeout(timer);
-  }, [show, reduced]);
-
-  return { word: reduced ? WORDS[0] : WORDS[index], index: reduced ? 0 : index, show: reduced || show };
+function NotePreview() {
+  return (
+    <section className="note-stage" aria-label="A note written by Claude" data-scroll-motion="grow">
+      <div className="note-window" data-scroll-motion="slide">
+        <div className="note-sidebar">
+          <b>Notes</b>
+          {notes.map((note) => <span key={note}>{note}</span>)}
+        </div>
+        <div className="note-example">
+          <span className="note-author"><BrandLogo name="claude-color" size={18} />By Claude</span>
+          <h2>Shipping on Fridays</h2>
+          <p>We stopped after the <em>November outage</em>. Small fixes are fine before noon; anything that touches <em>the database</em> waits for Monday.</p>
+          <p>Nora wants a <em>Release checklist</em> every agent reads first. It is linked from each project now, so nobody has to ask again.</p>
+          <p className="note-extra">Open question: do preview builds count?</p>
+        </div>
+        <div className="note-activity">
+          <b>Today in this vault</b>
+          {activity.map(({ name, detail, icon }) => (
+            <div key={name}>
+              <span aria-hidden="true">{icon}</span>
+              <span>{name}<small>{detail}</small></span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <SceneArt name="nib-notes" alt="Nib, a blue crow" className="note-nib" />
+      <SceneArt name="nib-peeking" alt="Nib looking over the note" className="note-peek" />
+      <div className="note-bots" aria-hidden="true">
+        <SceneArt name="bot-juniper" alt="" />
+        <SceneArt name="bot-scholar" alt="" />
+        <SceneArt name="bot-narrator" alt="" />
+      </div>
+    </section>
+  );
 }
 
 export function Hero() {
-  const { word, index, show } = useWordCycle();
-
   return (
-    <section className="relative isolate flex flex-col items-center px-6 pt-36 pb-20 text-center sm:pt-48">
-      {/* Light above the text, and on wide screens beside it, each box fading
-          out before it reaches a word. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 [mask-image:linear-gradient(to_bottom,#000_55%,transparent)] sm:h-44"
-      >
-        <DitherGlow position="top" {...GLOW} className="absolute inset-0" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 start-0 -z-10 hidden w-[calc(50%-31rem)] [mask-image:linear-gradient(to_right,#000_55%,transparent)] xl:block"
-      >
-        <DitherGlow position="left" {...GLOW} className="absolute inset-0" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 end-0 -z-10 hidden w-[calc(50%-31rem)] [mask-image:linear-gradient(to_left,#000_55%,transparent)] xl:block"
-      >
-        <DitherGlow position="right" {...GLOW} className="absolute inset-0" />
-      </div>
-
-      <div className="flex w-full max-w-4xl flex-col items-center gap-6">
-        <p className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">
-          Open source · MIT · No account
-        </p>
-        {/* Readers and crawlers get the whole sentence; the cycling word is
-            drawn for the eye only. */}
-        <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-          <span className="sr-only">
-            The open-source NotebookLM alternative: turn your sources into reports, flashcards,
-            quizzes, mind maps and slide decks
-          </span>
-          <span aria-hidden="true" className="block">
-            <span className="text-muted-foreground">Turn your sources into</span>
-            <br />
-            <DissolveText
-              key={index}
-              show={show}
-              trigger="mount"
-              duration={440}
-              stagger={22}
-              direction="random"
-              color="ink"
-              accent="--foreground"
-            >
-              {word}
-            </DissolveText>
-          </span>
-        </h1>
-
-        <p className="max-w-2xl text-lg text-balance text-muted-foreground">
-          The open-source NotebookLM alternative. Cited answers from your PDFs and notes, with
-          your own AI key or a local model.
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link href="/download" className={buttonVariants({ size: "lg" })}>
-            Get started
-            <HugeiconsIcon icon={ArrowRight01Icon} aria-hidden="true" />
-          </Link>
-          <a
-            href={site.repo}
-            target="_blank"
-            rel="noreferrer noopener"
-            className={buttonVariants({ size: "lg", variant: "outline" })}
-          >
-            <HugeiconsIcon icon={GithubIcon} aria-hidden="true" />
-            View on GitHub
-          </a>
+    <>
+      <section className="landing-hero" aria-labelledby="landing-title">
+        <SceneArt name="scene-hero" alt="A blue pixel-art night sky over Nib and the vault" className="hero-sky" preload />
+        <HeroFlight />
+        <div className="hero-copy">
+          <h1 id="landing-title" className="site-display"><span>{landing.hero.title[0]}</span>{" "}<span>{landing.hero.title[1]}</span></h1>
+          <p className="hero-description">{landing.hero.description}</p>
+          <div className="hero-actions">
+            <Link href="/download" className="site-button site-button-large site-button-white">Download for macOS</Link>
+            <a href={site.repo} className="hero-github">
+              <HugeiconsIcon icon={StarIcon} size={20} aria-hidden="true" />
+              Star us on GitHub
+              <StarCount className="hero-stars" />
+            </a>
+          </div>
+          <p className="hero-tagline">{landing.hero.tagline}</p>
         </div>
-
-        <CopyCommand command="git clone https://github.com/better-vault/better-vault && cd better-vault && npm i && npm run dev" />
-      </div>
-    </section>
+      </section>
+      <NotePreview />
+    </>
   );
 }

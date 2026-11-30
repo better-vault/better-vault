@@ -41,7 +41,7 @@ export default async function PluginPage({ params }: Props) {
     : null;
 
   return (
-    <main className="flex flex-1 flex-col px-6 pt-28 pb-20 sm:pt-36">
+    <main className="flex flex-1 flex-col px-6 pt-12 pb-20 sm:pt-20">
       <article className="mx-auto flex w-full max-w-3xl flex-col gap-8">
         <Link
           href="/plugins"
@@ -55,7 +55,10 @@ export default async function PluginPage({ params }: Props) {
           // eslint-disable-next-line @next/next/no-img-element -- pictures from the plugins repo
           <img
             src={rawUrl(plugin.cover)}
-            alt=""
+            alt={`${plugin.name} plugin preview`}
+            width={1200}
+            height={630}
+            loading="lazy"
             className="aspect-[1200/630] w-full rounded-2xl border object-cover object-top"
           />
         ) : null}
@@ -66,6 +69,9 @@ export default async function PluginPage({ params }: Props) {
             <img
               src={avatarUrl(plugin.owner, 128)}
               alt=""
+              width={56}
+              height={56}
+              loading="lazy"
               className="size-14 shrink-0 rounded-xl bg-muted"
             />
           ) : (
@@ -74,7 +80,7 @@ export default async function PluginPage({ params }: Props) {
             </span>
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight">{plugin.name}</h1>
+            <h1 className="site-display text-3xl">{plugin.name}</h1>
             <p className="text-sm text-muted-foreground">
               by {plugin.owner ?? (plugin.author || "an unknown author")} · version {plugin.version}
               {updated ? ` · updated ${updated}` : ""}
@@ -90,9 +96,9 @@ export default async function PluginPage({ params }: Props) {
 
         {plugin.screenshots.length ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            {plugin.screenshots.map((path) => (
+            {plugin.screenshots.map((path, index) => (
               // eslint-disable-next-line @next/next/no-img-element -- pictures from the plugins repo
-              <img key={path} src={rawUrl(path)} alt="" className="rounded-xl border" />
+              <img key={path} src={rawUrl(path)} alt={`${plugin.name} screenshot ${index + 1}`} width={1200} height={750} loading="lazy" className="aspect-[8/5] w-full rounded-xl border bg-surface object-contain" />
             ))}
           </div>
         ) : null}

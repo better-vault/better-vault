@@ -16,6 +16,14 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       updated={UPDATED}
+      art={{ name: "nib-guarding-key", alt: "Nib guarding a golden key", tone: "pad" }}
+      summary={[
+        ["Notebooks, notes, chats", "On your device. We never receive them."],
+        ["API keys", "On your device. Sent only to the provider you chose."],
+        ["Without an account", "We collect nothing. No analytics."],
+        ["With a plan", "Your email, name, username, plan and credits. Questions to Better Vault AI, the files you put in the cloud and, with sync on, your skills and plugins."],
+        ["Google Drive", "Only the files you pick, and the ones better-vault makes."],
+      ]}
       intro={
         <p>
           better-vault is open-source software that runs on your own device: in your browser, or as

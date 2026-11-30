@@ -1,9 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download04Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { buttonVariants } from "@/components/panelui/button";
 import { formatSize, type Installer, type Platform } from "@/lib/site/installers";
 
 const PLATFORM_NAMES: Record<Platform, string> = {
@@ -57,8 +54,8 @@ function pick(installers: Installer[], detected: Detected): Installer | undefine
 
 /**
  * The large button at the top of the download page. It offers the installer
- * for the visitor's system; until the system is known, or when there is no
- * installer for it, it points at the list of all downloads.
+ * for the visitor's system. macOS is the initial selection, and unknown
+ * systems can choose from the complete list below.
  */
 export function DownloadButton({
   installers,
@@ -67,7 +64,7 @@ export function DownloadButton({
   installers: Installer[];
   version: string;
 }) {
-  const [detected, setDetected] = useState<Detected | null>(null);
+  const [detected, setDetected] = useState<Detected | null>({ platform: "mac", arch: "arm64" });
 
   useEffect(() => {
     let live = true;
@@ -81,32 +78,14 @@ export function DownloadButton({
 
   const installer = detected ? pick(installers, detected) : undefined;
 
-  if (!installer)
-    return (
-      <a href="#all-downloads" className={buttonVariants({ size: "lg" })}>
-        <HugeiconsIcon icon={Download04Icon} aria-hidden="true" />
-        Choose your system
-      </a>
-    );
-
-  const system =
-    installer.platform === "mac"
-      ? `macOS (${installer.label})`
-      : installer.platform === "linux"
-        ? `Linux (${installer.kind})`
-        : PLATFORM_NAMES[installer.platform];
-
   return (
-    <div className="flex flex-col items-center gap-2">
-      <a href={installer.url} className={buttonVariants({ size: "lg" })}>
-        <HugeiconsIcon icon={Download04Icon} aria-hidden="true" />
-        Download for {system}
+    <div className="download-hero-action">
+      <a href={installer?.url ?? "#all-downloads"} className="site-button site-button-large">
+        {installer ? `Download for ${PLATFORM_NAMES[installer.platform]}` : "Choose your system"}
       </a>
-      <p className="text-xs text-muted-foreground">
-        Version {version} · {formatSize(installer.bytes)} ·{" "}
-        <a href="#all-downloads" className="underline underline-offset-4 hover:text-foreground">
-          Other systems
-        </a>
+      <p>
+        {installer && `${installer.label}, ${formatSize(installer.bytes)}. `}
+        {version && `Version ${version}, `}free and open source.
       </p>
     </div>
   );

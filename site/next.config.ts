@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/opengraph-image/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      {
         // Points agents at the plain-text index of the site and docs.
         source: "/((?!api|_next).*)",
         headers: [{ key: "Link", value: '</llms.txt>; rel="alternate"; type="text/plain"' }],

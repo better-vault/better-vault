@@ -1,8 +1,5 @@
 /*
- * Design tokens: the Panel palette, copied from the app (app/tokens.css at
- * the repository root). Keep the two files in step so the site and the app
- * look like one product.
- *
+ * Design tokens shared by the app (globals.css) and the site (site.css):
  * the Panel palette. Components only use semantic tokens (bg-card,
  * text-muted-foreground, …), never raw colours, so light/dark and future
  * themes restyle everything. Import after tailwindcss.
@@ -11,7 +8,8 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   /* The whiteboard's hand-drawn font; other scripts fall back to the sans font. */
-  --font-hand: "Excalifont", "Aref Ruqaa", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-hand:
+    "Excalifont", "Aref Ruqaa", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
 
   --color-background: var(--background);
@@ -41,6 +39,21 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
+  /* Nib's palette: flat grounds, and the pixel night (onboarding, updates, empty states). */
+  --color-pad: var(--pad);
+  --color-pad-deep: var(--pad-deep);
+  --color-on-pad: var(--on-pad);
+  --color-sky: var(--sky);
+  --color-ice: var(--ice);
+  --color-peach: var(--peach);
+  --color-night: var(--night);
+  --color-night-edge: var(--night-edge);
+  --color-night-line: var(--night-line);
+  --color-bird: var(--bird);
+  --color-bird-cyan: var(--bird-cyan);
+  --color-lamp: var(--lamp);
+  --color-sign-ink: var(--sign-ink);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -73,6 +86,20 @@
   --vault-glass-deep: 78%;
   --vault-front-from: oklch(0.8 0 0 / 0.74);
   --vault-front-to: oklch(0.62 0 0 / 0.86);
+  /* Nib's palette. The grounds keep their dark ink in both themes. */
+  --pad: #e3e0ff;
+  --pad-deep: #cfcbff;
+  --on-pad: #17115c;
+  --sky: #cfebff;
+  --ice: #e6f8ff;
+  --peach: #ffe1d6;
+  --night: #0e0a47;
+  --night-edge: #150f66;
+  --night-line: #7c8cff;
+  --bird: #2b3cff;
+  --bird-cyan: #34d6ff;
+  --lamp: #ffc23d;
+  --sign-ink: #4a2f06;
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);

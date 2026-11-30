@@ -12,8 +12,14 @@ export interface Plan {
   tagline: string;
   features: string[];
   cta: { label: string; href: string };
-  featured?: boolean;
 }
+
+export const pricingUsage = {
+  proCredits: "1,250",
+  maxCredits: "3,500",
+  extraPrice: "$2",
+  extraCredits: "1,000",
+} as const;
 
 export const plans: Plan[] = [
   {
@@ -23,10 +29,9 @@ export const plans: Plan[] = [
     per: "forever",
     tagline: "Everything in better-vault, with your own API keys.",
     features: [
-      "Notebooks, chat with citations and every Studio tool",
+      "Notebooks, cited answers and every Studio tool",
       "Notes with links, graph and canvas",
-      "Bring your own key: OpenAI, Anthropic, Google, OpenRouter, Kimi and more",
-      "Local models with Ollama and LM Studio",
+      "Any provider with your own key, or a local model",
       "Your data stays on your device",
     ],
     cta: { label: "Download", href: "/download" },
@@ -39,13 +44,12 @@ export const plans: Plan[] = [
     tagline: "Better Vault AI, without an API key.",
     features: [
       "Everything in Free",
-      "Better Vault AI with 1,250 AI credits a month",
+      `${pricingUsage.proCredits} AI credits a month`,
       "20 GB of Better Vault Cloud for backups and exports",
-      "Your skills and plugins on every device",
+      "Skills and plugins on every device",
       "Extra usage when you want it, capped by you",
     ],
     cta: { label: "Get Pro", href: "/download" },
-    featured: true,
   },
   {
     id: "max",
@@ -55,7 +59,7 @@ export const plans: Plan[] = [
     tagline: "For heavy use and big libraries.",
     features: [
       "Everything in Pro",
-      "Better Vault AI with 3,500 AI credits a month",
+      `${pricingUsage.maxCredits} AI credits a month`,
       "50 GB of Better Vault Cloud",
     ],
     cta: { label: "Get Max", href: "/download" },
@@ -74,12 +78,12 @@ export const comparisonGroups: {
       { label: "Your own API keys", free: true, pro: true, max: true },
       { label: "Local models (Ollama, LM Studio)", free: true, pro: true, max: true },
       { label: "Better Vault AI, no key needed", free: false, pro: true, max: true },
-      { label: "AI credits a month", free: "—", pro: "1,250", max: "3,500" },
+      { label: "AI credits a month", free: "—", pro: pricingUsage.proCredits, max: pricingUsage.maxCredits },
       {
-        label: "Extra usage past the credits",
+        label: `Extra usage, per ${pricingUsage.extraCredits} credits`,
         free: "—",
-        pro: "$2 per 1,000 credits",
-        max: "$2 per 1,000 credits",
+        pro: pricingUsage.extraPrice,
+        max: pricingUsage.extraPrice,
       },
     ],
   },
@@ -118,7 +122,7 @@ export const comparisonGroups: {
     title: "Privacy",
     rows: [
       { label: "Open source (MIT)", free: true, pro: true, max: true },
-      { label: "Your API keys never leave your device", free: true, pro: true, max: true },
+      { label: "API keys stored on your device", free: true, pro: true, max: true },
       { label: "No account needed", free: true, pro: false, max: false },
     ],
   },
@@ -128,7 +132,7 @@ export const pricingFaq: { question: string; answer: string }[] = [
   {
     question: "Do I need a plan to use better-vault?",
     answer:
-      "No. better-vault is free and open source. With your own API key, or a local model, every feature works without an account. A plan adds Better Vault AI, so you can ask without a key, and Better Vault Cloud.",
+      "No. better-vault is free and open source. With your own API key, or a local model, every feature works without an account.",
   },
   {
     question: "What is an AI credit?",

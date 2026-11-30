@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
       "Content-Type": "image/png",
       "Content-Length": String(body.byteLength),
       "Cache-Control": CACHE,
+      "X-Robots-Tag": "noindex",
       ETag: `"${createHash("sha1").update(Buffer.from(body)).digest("hex")}"`,
     },
   });

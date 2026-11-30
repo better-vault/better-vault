@@ -11,10 +11,14 @@
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
 @import "./tokens.css";
+@import "./marketing-tokens.css";
+@import "../components/site/site.css";
+@import "../components/site/landing.css";
+@import "../components/site/pages.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tokens only the site needs: the docs sidebar, and the hero's dither glow. */
+/* Tokens for the docs sidebar. */
 :root {
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -24,11 +28,6 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-
-  --dither-ink: var(--primary);
-  --dither-paper: var(--background);
-  --dither-cell: 3px;
-  --dither-bloom: 0.6;
 }
 
 .dark {
@@ -40,8 +39,6 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-
-  --dither-bloom: 1;
 }
 
 @layer base {
@@ -87,112 +84,5 @@
     background-color: var(--secondary);
     color: var(--foreground);
     font-weight: 500;
-  }
-}
-
-/*
- * The landing page's provider diagram: a short dash runs down each line to the
- * hub and fades as it arrives. The line has pathLength 1000, so the dash is
- * 9% of any line whatever its real length. Hidden under reduced motion.
- */
-@keyframes model-hub-pulse {
-  0% {
-    stroke-dashoffset: 1090;
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 0;
-  }
-}
-
-.model-hub-pulse {
-  stroke-dasharray: 90 1000;
-  stroke-dashoffset: 1090;
-  filter: drop-shadow(0 0 4px currentColor);
-  animation: model-hub-pulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .model-hub-pulse {
-    display: none;
-  }
-}
-
-/*
- * The Studio stage on the landing page (components/site/studio-stage).
- * Excalifont (SIL Open Font License 1.1, public/fonts/excalifont/OFL.txt)
- * writes the walkthrough's notes; a note's line draws itself, then its
- * arrowhead appears; the cursor's click leaves a ring.
- */
-@font-face {
-  font-family: "Excalifont";
-  src: url("/fonts/excalifont/excalifont-latin.woff2") format("woff2");
-  font-display: swap;
-}
-
-@keyframes stage-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes stage-appear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes stage-ring {
-  from {
-    opacity: 0.6;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
-
-.stage-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: stage-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.15s forwards;
-}
-
-.stage-arrowhead,
-.stage-note {
-  opacity: 0;
-  animation: stage-appear 0.35s ease-out forwards;
-}
-
-.stage-arrowhead {
-  animation-delay: 0.8s;
-}
-
-.stage-ring {
-  animation: stage-ring 0.55s ease-out forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stage-line,
-  .stage-arrowhead,
-  .stage-note,
-  .stage-ring {
-    animation: none;
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  .stage-ring {
-    display: none;
   }
 }

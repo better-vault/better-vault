@@ -1,0 +1,30 @@
+@theme {
+  --color-pad: #e3e0ff;
+  --color-pad-deep: #cfcbff;
+  --color-on-pad: #17115c;
+  --color-sky: #cfebff;
+  --color-ice: #e6f8ff;
+  --color-peach: #ffe1d6;
+  --color-lilac: #e3e0ff;
+  --color-bird-indigo: #17115c;
+  --color-bird-blue: #2b3cff;
+  --color-bird-azure: #2f8bff;
+  --color-bird-cyan: #34d6ff;
+  --color-bird-ice: #cdf6ff;
+  --color-night: #150f66;
+  --color-night-deep: #0e0a47;
+  --color-night-label: #b9b4ff;
+  --color-night-line: #6a66e0;
+  --color-ground: #fdfdfd;
+  --color-surface: #f7f7f7;
+  --color-line: #e5e5e5;
+  --color-ink: #111111;
+  --color-site-muted: #666666;
+  --color-site-success: #0e9f6e;
+  --color-host-green: #0b8a5f;
+  --color-host-violet: #6d3fe0;
+}
+
+@theme inline {
+  --font-display: var(--font-gabarito), var(--font-sans);
+}
