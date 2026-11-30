@@ -7,7 +7,7 @@ import {
   HierarchySquare02Icon,
   News01Icon,
   Presentation01Icon,
-  Table02Icon,
+  GridTableIcon,
   WhiteboardIcon,
   DashboardSquare02Icon,
   Note01Icon,
@@ -59,7 +59,7 @@ export const studioTools: Record<StudioToolId, StudioToolMeta> = {
     tint: "text-chart-5",
     available: true,
   },
-  "data-table": { id: "data-table", icon: Table02Icon, tint: "text-chart-2", available: true },
+  "data-table": { id: "data-table", icon: GridTableIcon, tint: "text-chart-2", available: true },
   anatomy: { id: "anatomy", icon: CubeIcon, tint: "text-chart-3", available: true, isNew: true },
   "slide-deck": {
     id: "slide-deck",

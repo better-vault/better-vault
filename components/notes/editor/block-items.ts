@@ -18,7 +18,7 @@ import {
   SolidLine01Icon,
   SourceCodeIcon,
   SquareRootSquareIcon,
-  Table01Icon,
+  GridTableIcon,
   Tag01Icon,
   TextIcon,
 } from "@hugeicons/core-free-icons";
@@ -151,7 +151,7 @@ export const blockItems: BlockItem[] = [
   {
     id: "table",
     group: "basic",
-    icon: Table01Icon,
+    icon: GridTableIcon,
     text: `| ${C} |  |\n| --- | --- |\n|  |  |`,
     keywords: "grid columns rows",
   },
