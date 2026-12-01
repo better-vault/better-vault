@@ -103,7 +103,7 @@ export function AskAiBar({
       ) : null}
       <div
         className={cn(
-          "flex h-11 w-full items-center gap-1 rounded-full bg-popover ps-3.5 pe-1.5 shadow-lg ring-1 ring-border transition-shadow",
+          "flex h-11 w-full items-center gap-1 rounded-2xl bg-card ps-3.5 pe-1.5 shadow-lg ring-1 ring-border transition-shadow",
           !mic.recording && "focus-within:ring-ring/60",
         )}
       >
@@ -235,21 +235,6 @@ function Wave({ levels }: { levels: number[] }) {
           style={{ height: `${Math.max(3, Math.round(value * 22))}px` }}
         />
       ))}
-    </span>
-  );
-}
-
-/** The pen: a small dot with a soft halo, where the AI is writing. */
-export function PenCursor({ at }: { at: [number, number] | null }) {
-  if (!at) return null;
-  return (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-75 ease-out"
-      style={{ left: at[0], top: at[1] }}
-    >
-      <span className="absolute inset-0 -m-3 animate-pulse rounded-full bg-chart-5/25 motion-reduce:animate-none" />
-      <span className="relative block size-2.5 rounded-full bg-chart-5 shadow-[0_0_0_3px_var(--background)]" />
     </span>
   );
 }

@@ -1,0 +1,177 @@
+.audio-hosts-art {
+  --art-ratio: 1200 / 755;
+  position: relative;
+  width: min(100%, 35rem, 38svh);
+  aspect-ratio: var(--art-ratio);
+  direction: ltr;
+}
+
+.audio-hosts-art[data-solo="true"] {
+  --art-ratio: 1200 / 849;
+  width: min(100%, 32rem, 37svh);
+}
+
+@media (min-width: 64rem) {
+  .audio-hosts-well {
+    container-type: size;
+  }
+
+  .audio-hosts-art,
+  .audio-hosts-art[data-solo="true"] {
+    width: min(100%, 35rem, 100cqh * var(--art-ratio));
+  }
+}
+
+.audio-hosts-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.audio-host-mouth,
+.audio-host-eye {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+}
+
+.audio-host-mouth {
+  --level: 0;
+  inline-size: calc(var(--mouth-width, 4.2%) + var(--level) * 0.8%);
+  block-size: calc(1.1% + var(--level) * var(--mouth-open, 6%));
+  transform: translate(-50%, -30%) rotate(var(--tilt));
+  border-radius: 30% 30% 50% 50% / 24% 24% 100% 100%;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--mouth-color, var(--success)) 74%, var(--night));
+}
+
+.audio-host-mouth::after {
+  position: absolute;
+  content: "";
+  inset-inline: 20%;
+  inset-block-end: -24%;
+  block-size: 58%;
+  border-radius: 50%;
+  background: var(--peach);
+  opacity: calc(var(--level) * 1.2);
+}
+
+.audio-host-mouth-a {
+  --x: 21%;
+  --y: 58.6%;
+  --tilt: -2deg;
+}
+.audio-host-mouth-b {
+  --x: 79.9%;
+  --y: 58.7%;
+  --tilt: 2deg;
+  --mouth-color: var(--bird);
+}
+[data-solo="true"] .audio-host-mouth-a {
+  --x: 33.7%;
+  --y: 54.2%;
+  --tilt: -1deg;
+  --mouth-width: 4.6%;
+  --mouth-open: 5.4%;
+}
+
+.audio-host-eye {
+  inline-size: var(--eye-width, 4.4%);
+  block-size: 12.5%;
+  transform: translate(-50%, -50%);
+  background: var(--ice);
+  opacity: 0;
+}
+
+.audio-host-eye::after {
+  position: absolute;
+  content: "";
+  inset-inline: 12%;
+  inset-block-start: 56%;
+  block-size: 6%;
+  border-radius: 1rem;
+  background: var(--eye-color, var(--success));
+}
+
+.audio-host-eye-a {
+  --x: 17.3%;
+  --y: 53.8%;
+}
+.audio-host-eye-b {
+  --x: 24.2%;
+  --y: 52.4%;
+  --eye-width: 3.6%;
+}
+.audio-host-eye-c {
+  --x: 76.7%;
+  --y: 52.4%;
+  --eye-width: 3.6%;
+  --eye-color: var(--bird);
+}
+.audio-host-eye-d {
+  --x: 83.6%;
+  --y: 53.8%;
+  --eye-color: var(--bird);
+}
+[data-solo="true"] .audio-host-eye-a {
+  --x: 29.6%;
+  --y: 50.5%;
+  --eye-width: 5%;
+}
+[data-solo="true"] .audio-host-eye-b {
+  --x: 37.75%;
+  --y: 49.8%;
+  --eye-width: 4.4%;
+}
+
+.audio-host-wave > span {
+  inline-size: 3px;
+  block-size: 4px;
+  border-radius: 1rem;
+  background: currentColor;
+}
+
+@keyframes audio-host-blink {
+  0%,
+  95.6%,
+  98.6%,
+  100% {
+    opacity: 0;
+  }
+  96%,
+  98.2% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-speaker="0"] .audio-host-mouth-a,
+  [data-speaker="1"] .audio-host-mouth-b {
+    --level: var(--voice-level, 0);
+  }
+
+  [data-active="true"] > .audio-host-wave > span {
+    block-size: calc(4px + var(--voice-level, 0) * var(--bar-height) * 23px);
+  }
+
+  .audio-host-eye {
+    animation: audio-host-blink 4.6s linear infinite;
+  }
+  .audio-host-eye-c,
+  .audio-host-eye-d {
+    animation-duration: 5.7s;
+    animation-delay: -2s;
+  }
+}
+
+.audio-speaker-a {
+  color: color-mix(in oklab, var(--chart-3) 66%, var(--foreground));
+}
+
+.audio-speaker-b {
+  color: color-mix(in oklab, var(--chart-5) 76%, var(--foreground));
+}
+
+.audio-overview-wave path {
+  stroke: var(--audio-ink, currentColor);
+}

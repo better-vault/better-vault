@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { cn } from "@/lib/utils";
 import type { OutputChrome } from "./form";
 
 const floating =
@@ -13,17 +14,23 @@ const floating =
  * back to the Studio list, and the output's icon, which shows its name and
  * details when pointed at or tapped.
  */
-export function OutputInfo({ chrome }: { chrome: OutputChrome }) {
+export function OutputInfo({ chrome, showTitle }: { chrome: OutputChrome; showTitle?: boolean }) {
   const { t } = useTranslation("studio");
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex items-center gap-2">
+    <div
+      className={cn(
+        "flex items-center gap-2",
+        showTitle &&
+          "max-w-[min(75vw,28rem)] gap-0 rounded-2xl bg-card px-1 shadow-sm ring-1 ring-border",
+      )}
+    >
       <button
         type="button"
         onClick={chrome.onClose}
         aria-label={t("viewer.back")}
         title={t("viewer.back")}
-        className={floating}
+        className={cn(floating, showTitle && "border-transparent bg-transparent shadow-none")}
       >
         <Icon icon={ArrowLeft01Icon} size={18} className="rtl:rotate-180" />
       </button>
@@ -36,11 +43,19 @@ export function OutputInfo({ chrome }: { chrome: OutputChrome }) {
               type="button"
               aria-label={`${chrome.title} · ${chrome.meta}`}
               onClick={() => setOpen(true)}
-              className={floating}
+              className={cn(
+                floating,
+                showTitle &&
+                  "w-auto min-w-0 gap-2 border-transparent bg-transparent pe-3 shadow-none",
+              )}
             />
           }
         >
-          <Icon icon={chrome.icon} size={18} className={chrome.tint} />
+          {showTitle ? (
+            <span className="truncate text-sm font-semibold">{chrome.title}</span>
+          ) : (
+            <Icon icon={chrome.icon} size={18} className={chrome.tint} />
+          )}
         </HoverCardTrigger>
         <HoverCardContent
           side="bottom"

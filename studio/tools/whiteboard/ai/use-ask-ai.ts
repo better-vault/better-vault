@@ -10,7 +10,6 @@ import {
 import { getChunks, listSources } from "@/lib/db/sources";
 import { selectPassages, type Passage } from "@/lib/grounding/passages";
 import type { Size } from "../actions";
-import type { Point } from "../geometry";
 import { newId } from "../scene";
 import { emptyBoard, type BoardElement, type BoardFile } from "../schema";
 import { boardSvg } from "../export";
@@ -19,6 +18,7 @@ import { svgToPng } from "@/studio/exports/image";
 import type { BoardModel } from "../use-board";
 import { toScreen, toWorld } from "../viewport";
 import { createAnimator, type Animator } from "./animator";
+import type { BrushPose } from "./drawing-nib";
 import { answerOrigin, BoardLayout } from "./layout";
 import { boardItem } from "./schema";
 
@@ -63,7 +63,7 @@ export function useAskAi(board: BoardModel, size: () => Size, notebookId?: strin
   const settings = useSettings();
   const model = settings ? activeModel(settings) : null;
   const [status, setStatus] = useState<AskStatus>("idle");
-  const [pen, setPen] = useState<Point | null>(null);
+  const [pen, setPen] = useState<BrushPose | null>(null);
   const [error, setError] = useState<string | null>(null);
   const run = useRef<{ animator: Animator; abort: AbortController } | null>(null);
   const boardRef = useRef(board);
@@ -73,12 +73,12 @@ export function useAskAi(board: BoardModel, size: () => Size, notebookId?: strin
 
   // Follow the pen: when it nears the bottom or the end of the view, the view glides on.
   useEffect(() => {
-    if (!pen) return;
+    if (!pen || pen.finished) return;
     const { view, setView } = boardRef.current;
     if (!view) return;
     const { width, height } = size();
-    const [sx, sy] = toScreen(pen, view);
-    // Below the toolbar at the top, above the Ask field at the foot.
+    const [sx, sy] = toScreen(pen.at, view);
+    // Below the output header and above the board controls.
     const dy = sy > height - 130 ? sy - (height - 130) : sy < 150 ? sy - 150 : 0;
     const dx = sx > width - 80 ? sx - (width - 80) : sx < 60 ? sx - 60 : 0;
     if (dx || dy) setView({ ...view, x: view.x - dx * 0.2, y: view.y - dy * 0.2 });
@@ -88,6 +88,7 @@ export function useAskAi(board: BoardModel, size: () => Size, notebookId?: strin
     run.current?.abort.abort();
     run.current?.animator.stop();
     run.current = null;
+    setPen(null);
   }, []);
 
   useEffect(() => stop, [stop]);
@@ -127,7 +128,8 @@ export function useAskAi(board: BoardModel, size: () => Size, notebookId?: strin
             next[at] = element;
             return next;
           }),
-        pen: setPen,
+        pen: (at, travelling = false) => setPen(at ? { at, travelling, finished: false } : null),
+        celebrate: (at) => setPen({ at, travelling: false, finished: true }),
         done: (written) => {
           if (written.length) boardRef.current.record(before);
           setStatus("idle");

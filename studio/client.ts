@@ -55,7 +55,8 @@ export const toolClients: Partial<Record<StudioToolId, ToolClient>> = {
     Form: AudioOverviewForm,
     Viewer: AudioOverviewViewer,
     wide: true,
-    // The player and transcript fill the tab, side by side, with nothing to scroll past.
+    // The player and transcript fill the tab, with scrolling inside the transcript.
+    contained: true,
     fill: true,
     bleed: true,
     immersive: true,

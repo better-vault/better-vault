@@ -6,6 +6,10 @@ import { BoardButton } from "./board-button";
 import { toolMeta, type BoardTool } from "./tools-meta";
 import type { BoardModel } from "./use-board";
 
+const track = "shrink-0 rounded-none! bg-transparent! p-0! max-sm:gap-0! [&>button]:before:hidden";
+const toolButton =
+  "size-7 sm:size-9 aria-pressed:bg-foreground! aria-pressed:text-background! dark:aria-pressed:bg-foreground!";
+
 const groups: { id: "navigate" | "shapes" | "draw"; tools: BoardTool[] }[] = [
   { id: "navigate", tools: ["hand", "selection"] },
   { id: "shapes", tools: ["rectangle", "diamond", "ellipse", "arrow", "line"] },
@@ -29,12 +33,13 @@ export function Toolbar({
   return (
     <ButtonGroup
       aria-label={t("whiteboard.toolbar")}
-      className="pointer-events-auto max-w-full [scrollbar-width:none] overflow-x-auto rounded-2xl border bg-background/95 p-1.5 shadow-sm backdrop-blur"
+      className="pointer-events-auto max-w-full gap-2 rounded-2xl border bg-card p-1 shadow-lg max-sm:gap-1! max-sm:overflow-x-auto"
     >
-      <ButtonGroup aria-label={t("whiteboard.toolLock")}>
+      <ButtonGroup aria-label={t("whiteboard.toolLock")} className={track}>
         <BoardButton
           label={t("whiteboard.toolLock")}
           hint={t("whiteboard.keyHint", { tool: t("whiteboard.toolLock"), keys: "Q" })}
+          className={toolButton}
           pressed={board.toolLocked}
           onClick={() => board.setToolLocked((locked) => !locked)}
         >
@@ -42,7 +47,11 @@ export function Toolbar({
         </BoardButton>
       </ButtonGroup>
       {groups.map((group) => (
-        <ButtonGroup key={group.id} aria-label={t(`whiteboard.groups.${group.id}`)}>
+        <ButtonGroup
+          key={group.id}
+          aria-label={t(`whiteboard.groups.${group.id}`)}
+          className={`${track} border-s border-border ps-1! sm:ps-1.5!`}
+        >
           {group.tools.map((tool) => (
             <BoardButton
               key={tool}
@@ -51,6 +60,7 @@ export function Toolbar({
                 tool: t(`whiteboard.tools.${tool}`),
                 keys: keys(tool),
               })}
+              className={toolButton}
               pressed={board.tool === tool}
               onClick={() => onChoose(tool)}
             >

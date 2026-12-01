@@ -595,8 +595,8 @@
       "none": "Plain"
     },
     "empty": {
-      "title": "Draw anything",
-      "body": "Pick a tool, or press a key: R for a rectangle, P for the pen, T for text. Drop or paste a picture to draw on it."
+      "title": "What shall we draw?",
+      "body": "Pick a tool, or choose Ask AI from the board menu to draw from your sources."
     },
     "imageError": "That file can't go on the board. Use a PNG, JPEG or WebP picture.",
     "textLabel": "Text",
@@ -749,6 +749,7 @@
       "idle": "Not playing",
       "hosts": "With {{a}} and {{b}}",
       "seek": "Position in the recording",
+      "download": "Download recording",
       "back15": "Back 15 seconds",
       "forward15": "Forward 15 seconds",
       "play": "Play",

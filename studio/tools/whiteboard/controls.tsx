@@ -29,7 +29,7 @@ import { backgrounds, type Background } from "./schema";
 import { boardTools, toolMeta } from "./tools-meta";
 import type { BoardModel } from "./use-board";
 
-const bar = "pointer-events-auto rounded-2xl border bg-background/95 p-1 shadow-sm backdrop-blur";
+const bar = "pointer-events-auto rounded-2xl border bg-card p-1 shadow-sm";
 
 /** Zoom and undo, bottom start. */
 export function ViewControls({ board, size }: { board: BoardModel; size: () => Size }) {
@@ -121,7 +121,7 @@ export function BoardMenu({
               size="icon"
               shape="pill"
               aria-label={t("whiteboard.actions.menu")}
-              className="pointer-events-auto bg-background/95 shadow-sm backdrop-blur"
+              className="pointer-events-auto rounded-2xl bg-card shadow-sm"
             />
           }
         >

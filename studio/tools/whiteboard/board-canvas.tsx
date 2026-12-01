@@ -564,7 +564,8 @@ export function BoardCanvas({ board, panning, onPlaceImage, onCreated }: BoardCa
       {board.background !== "none" ? (
         <Canvas.Pattern
           variant={board.background === "grid" ? "grid" : "dots"}
-          gap={gridGap(view.zoom)}
+          gap={gridGap(view.zoom, board.background === "dots" ? 22 : undefined)}
+          strength={board.background === "dots" ? "18%" : undefined}
           // The pattern scales with the view: divide, so marks keep their size on screen.
           size={1 / view.zoom}
         />

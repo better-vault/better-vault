@@ -20,6 +20,7 @@ import {
   type Size,
 } from "./actions";
 import { BoardCanvas } from "./board-canvas";
+import { BoardHello } from "./board-hello";
 import type { OutputChrome } from "@/studio/shared/form";
 import { OutputInfo } from "@/studio/shared/output-info";
 import { BoardContextMenu } from "./board-menu";
@@ -34,7 +35,8 @@ import { Toolbar } from "./toolbar";
 import { toolForKey, type BoardTool } from "./tools-meta";
 import { useBoard } from "./use-board";
 import { toScreen, toWorld } from "./viewport";
-import { AskAiBar, PenCursor } from "./ai/ask-ai-bar";
+import { AskAiBar } from "./ai/ask-ai-bar";
+import { DrawingNib } from "./ai/drawing-nib";
 import { useAskAi } from "./ai/use-ask-ai";
 
 const SAVE_DELAY = 800;
@@ -72,13 +74,18 @@ export function Board({
   const [announcement, setAnnouncement] = useState("");
   const size = useCallback(() => sizeRef.current, []);
   const [asking, setAsking] = useState(false);
+  const [welcoming, setWelcoming] = useState(initial.elements.length === 0);
+  const openAsk = () => {
+    setWelcoming(false);
+    setAsking(true);
+  };
   // What the Ask AI field asks about: a selection, or the whole board.
   const [about, setAbout] = useState<BoardElement[] | null>(null);
   const ai = useAskAi(board, size, notebookId);
   useEffect(() => {
     if (ai.error) toast.error(t("whiteboard.ai.error", { error: ai.error }));
   }, [ai.error, t]);
-  const pen = ai.pen && board.view ? toScreen(ai.pen, board.view) : null;
+  const brush = ai.pen && board.view ? { ...ai.pen, at: toScreen(ai.pen.at, board.view) } : null;
 
   // ---- Size, and a first view that shows everything.
   const { setView } = board;
@@ -150,6 +157,7 @@ export function Board({
   // ---- Tools and pictures.
   const chooseTool = useCallback(
     (tool: BoardTool) => {
+      setWelcoming(false);
       if (tool === "image") {
         placeAt.current = null;
         fileInput.current?.click();
@@ -190,6 +198,7 @@ export function Board({
         locked: false,
       };
       board.addFile(fileId, prepared);
+      setWelcoming(false);
       board.change((list) => [...list, element]);
       board.setTool("selection");
       board.setSelected(new Set([element.id]));
@@ -314,7 +323,11 @@ export function Board({
         const picture = [...data.files].find((file) => file.type.startsWith("image/"));
         event.preventDefault();
         if (picture) void insertImage(picture, pointerWorld());
-        else pasteText(board, data.getData("text/plain"), pointerWorld());
+        else {
+          const text = data.getData("text/plain");
+          if (text.trim()) setWelcoming(false);
+          pasteText(board, text, pointerWorld());
+        }
       },
     };
   });
@@ -412,11 +425,11 @@ export function Board({
         size={size}
         onAsk={(selection) => {
           setAbout(selection);
-          setAsking(true);
+          openAsk();
         }}
         onAskAbout={(question, selection) => {
           setAbout(selection);
-          setAsking(true);
+          openAsk();
           void ai.ask(question, selection);
         }}
       >
@@ -428,6 +441,7 @@ export function Board({
             fileInput.current?.click();
           }}
           onCreated={() => {
+            setWelcoming(false);
             if (!board.toolLocked) board.setTool("selection");
           }}
         />
@@ -439,6 +453,7 @@ export function Board({
           board={board}
           element={editing}
           onDone={() => {
+            setWelcoming(false);
             board.endEdit();
             if (!board.toolLocked) board.setTool("selection");
             root.current?.focus({ preventScroll: true });
@@ -446,41 +461,10 @@ export function Board({
         />
       ) : null}
 
-      {empty && !editing ? (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
-          <div className="max-w-sm text-center">
-            <p className="font-hand text-2xl text-muted-foreground">
-              {t("whiteboard.empty.title")}
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground/80">{t("whiteboard.empty.body")}</p>
-          </div>
-        </div>
-      ) : null}
+      {empty && !editing && welcoming ? <BoardHello /> : null}
 
-      <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-center max-sm:top-auto max-sm:bottom-16">
-        <Toolbar board={board} onChoose={chooseTool} />
-      </div>
-
-      {chrome ? (
-        <div className="pointer-events-none absolute start-3 top-3">
-          <OutputInfo chrome={chrome} />
-        </div>
-      ) : null}
-
-      <div className="pointer-events-none absolute start-3 top-18 bottom-18 flex flex-col items-start max-sm:bottom-32">
-        <PropertiesPanel board={board} />
-      </div>
-
-      <div className="pointer-events-none absolute start-3 bottom-3">
-        <ViewControls board={board} size={size} />
-      </div>
-      <div className="pointer-events-none absolute end-3 bottom-3">
-        <BoardMenu board={board} chrome={chrome} onAskAi={() => setAsking(true)} />
-      </div>
-
-      <PenCursor at={pen} />
-      {asking ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center max-sm:bottom-16">
+      <div className="pointer-events-none absolute inset-x-3 bottom-16 z-20 flex flex-col items-center gap-2 lg:bottom-4">
+        {asking ? (
           <AskAiBar
             status={ai.status}
             ready={ai.ready}
@@ -495,8 +479,28 @@ export function Board({
               root.current?.focus({ preventScroll: true });
             }}
           />
+        ) : null}
+        <Toolbar board={board} onChoose={chooseTool} />
+      </div>
+
+      {chrome ? (
+        <div className="pointer-events-none absolute start-3 top-3">
+          <OutputInfo chrome={chrome} showTitle />
         </div>
       ) : null}
+
+      <div className="pointer-events-none absolute start-3 top-16 bottom-18 flex flex-col items-start max-sm:bottom-32">
+        <PropertiesPanel board={board} />
+      </div>
+
+      <div className="pointer-events-none absolute start-3 bottom-3">
+        <ViewControls board={board} size={size} />
+      </div>
+      <div className="pointer-events-none absolute end-3 bottom-3">
+        <BoardMenu board={board} chrome={chrome} onAskAi={openAsk} />
+      </div>
+
+      {brush ? <DrawingNib pose={brush} /> : null}
 
       <input
         ref={fileInput}
