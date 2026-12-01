@@ -393,7 +393,7 @@ export function NotebookHome() {
               <Icon icon={ArrowRight01Icon} size={18} className="rtl:rotate-180" />
             </ToolButton>
           </Pill>
-          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight md:text-xl">
+          <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight sm:text-lg md:text-xl">
             {title}
           </h1>
 
@@ -405,7 +405,7 @@ export function NotebookHome() {
                 className="flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
               >
                 <Icon icon={view === "grid" ? GridViewIcon : Menu01Icon} size={18} />
-                <Icon icon={ArrowDown01Icon} size={14} />
+                <Icon icon={ArrowDown01Icon} size={14} className="max-sm:hidden" />
               </Menu.Trigger>
               <Menu.Content align="end">
                 <Menu.Group>
@@ -439,9 +439,12 @@ export function NotebookHome() {
                 </Menu.Group>
               </Menu.Content>
             </Menu>
-            <ToolButton label={t("folders.new")} onClick={() => setCreatingFolder(true)}>
-              <Icon icon={FolderAddIcon} size={18} />
-            </ToolButton>
+            {/* On a phone a new folder is made from the menu, so the title has room. */}
+            <span className="hidden sm:contents">
+              <ToolButton label={t("folders.new")} onClick={() => setCreatingFolder(true)}>
+                <Icon icon={FolderAddIcon} size={18} />
+              </ToolButton>
+            </span>
             <Menu>
               <Menu.Trigger
                 aria-label={t("toolbar.more")}
@@ -451,6 +454,10 @@ export function NotebookHome() {
                 <Icon icon={MoreHorizontalIcon} size={18} />
               </Menu.Trigger>
               <Menu.Content align="end">
+                <Menu.Item className="sm:hidden" onClick={() => setCreatingFolder(true)}>
+                  <Icon icon={FolderAddIcon} />
+                  {t("folders.new")}
+                </Menu.Item>
                 <Menu.Item onClick={() => importInput.current?.click()}>
                   <Icon icon={FileImportIcon} />
                   {t("vaults.importFiles")}

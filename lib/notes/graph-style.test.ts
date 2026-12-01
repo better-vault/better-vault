@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { GraphNode } from "./graph";
 import { builtInGraphStyles, graphStyleSchema, radialLayout } from "./graph-style";
 
-const node = (id: string, degree = 1): GraphNode => ({ id, kind: "note", label: id, vaultId: "v", degree });
+const node = (id: string, degree = 1): GraphNode => ({
+  id,
+  kind: "note",
+  label: id,
+  vaultId: "v",
+  degree,
+});
 
 describe("graph styles", () => {
   it("fills in a partial style, and refuses colours that could escape", () => {

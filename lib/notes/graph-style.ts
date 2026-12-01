@@ -14,7 +14,7 @@ export { graphStyleSchema, type GraphStyle };
  */
 export const builtInGraphStyles = {
   classic: graphStyleSchema.parse({
-    link: { color: "bird", opacity: 0.5 },
+    link: { color: "night-line", opacity: 0.8 },
     label: { size: 14 },
   }),
   constellation: graphStyleSchema.parse({

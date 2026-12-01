@@ -81,16 +81,16 @@ export default function BotView() {
   if (!bots) return null;
 
   const empty = (
-            <NibEmpty
-              pose="team"
-              title={t("roster.emptyTitle")}
-              text={t("roster.emptyBody")}
-              className="min-h-full"
-            >
-              <Button size="lg" onClick={() => setEditing({ mode: "create" })}>
-                {t("roster.newBot")}
-              </Button>
-            </NibEmpty>
+    <NibEmpty
+      pose="team"
+      title={t("roster.emptyTitle")}
+      text={t("roster.emptyBody")}
+      className="min-h-full"
+    >
+      <Button size="lg" onClick={() => setEditing({ mode: "create" })}>
+        {t("roster.newBot")}
+      </Button>
+    </NibEmpty>
   );
 
   return (

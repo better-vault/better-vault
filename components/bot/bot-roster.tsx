@@ -84,7 +84,7 @@ export function BotRoster({
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <nav aria-label={t("roster.label")} className="flex flex-col min-h-full gap-1 px-2 py-3">
+        <nav aria-label={t("roster.label")} className="flex min-h-full flex-col gap-1 px-2 py-3">
           {pinned.length > 0 ? (
             <div className="grid grid-cols-3 gap-1 pb-2">
               {pinned.map((bot) => (

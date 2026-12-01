@@ -76,7 +76,7 @@ export function SubscriptionPanel() {
             ? t("subscription.planName", { plan: t(`subscription.plans.${plan}`) })
             : t("subscription.title")
         }
-        className="bg-pad text-on-pad"
+        className="theme-light bg-pad text-on-pad"
       >
         <div className="-me-8 grid min-h-36 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-2 sm:min-h-44">
           {plan ? (

@@ -76,7 +76,12 @@ export function BoardHello() {
       const to = rtl ? left : right;
       const direction = rtl ? -1 : 1;
       const lineY = y + 22;
-      const restX = to + direction * (phone ? -28 : 26);
+      // On a phone the whole bird (about 190 wide) has to fit in the 610 of the drawing.
+      const restX = !phone
+        ? to + direction * 26
+        : rtl
+          ? Math.max(to + 28, 190)
+          : Math.min(to - 28, 420);
       const restY = phone ? y - 71 : lineY + 15;
       const scale = phone ? 0.57 : 1.13;
       const writeX = (progress: number) => from + (to - from) * progress;

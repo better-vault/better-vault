@@ -88,11 +88,13 @@ function EmptyWeek() {
   const { dayStartMin, dayEndMin, displayZone } = useKloqSettings();
   const isWeek = ready && viewSetting === "week";
   const hasEvents = useMemo(
-    () => isWeek && projectEvents(filterVisibleEvents(events, sources), view, {
-      dayStartMin,
-      dayEndMin,
-      timeZone: displayZone,
-    }).all.length > 0,
+    () =>
+      isWeek &&
+      projectEvents(filterVisibleEvents(events, sources), view, {
+        dayStartMin,
+        dayEndMin,
+        timeZone: displayZone,
+      }).all.length > 0,
     [isWeek, events, sources, view, dayStartMin, dayEndMin, displayZone],
   );
   if (!isWeek || hasEvents) return null;
