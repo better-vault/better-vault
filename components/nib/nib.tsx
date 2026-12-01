@@ -19,7 +19,6 @@ export type NibPose =
   | "shelf"
   | "shy"
   | "sleep"
-  | "teach"
   | "team"
   | "think"
   | "thread"

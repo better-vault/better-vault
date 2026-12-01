@@ -224,7 +224,7 @@ function AddSourceForm({
             {busy ? (
               <div role="status">
                 <NibEmpty
-                  pose="teach"
+                  pose="read"
                   size="s"
                   title={t("addDialog.adding")}
                   className="p-0"

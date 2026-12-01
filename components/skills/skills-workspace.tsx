@@ -147,7 +147,7 @@ export default function SkillsWorkspace() {
         ) : (
           <ScrollArea className="min-h-0 flex-1">
             <NibEmpty
-              pose="teach"
+              pose="read"
               title={mine.length ? t("skillsTitle") : t("skills.empty")}
               text={t("skills.emptyBody")}
               className="min-h-full"

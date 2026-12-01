@@ -35,15 +35,20 @@ export function SourcesView() {
 
         {sources.length === 0 ? (
           <NibEmpty
-            pose="read"
+            pose="shelf"
             title={t("empty.title")}
             text={t("empty.body")}
-            className="flex-1 rounded-[1.75rem] bg-pad text-on-pad"
+            className="theme-light flex-1 rounded-[1.75rem] bg-pad text-on-pad"
           >
             <Button size="lg" onClick={() => openAddSource("file")}>
               {t("addDialog.choose")}
             </Button>
-            <Button size="lg" variant="outline" onClick={() => openAddSource("url")}>
+            <Button
+              size="lg"
+              variant="outline"
+              className="dark:bg-card dark:hover:bg-card/80"
+              onClick={() => openAddSource("url")}
+            >
               {t("empty.pasteLink")}
             </Button>
           </NibEmpty>
