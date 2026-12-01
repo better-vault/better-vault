@@ -22,12 +22,15 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
 import { MenuActions, type MenuAction } from "@/components/common/action-menu";
 import { ContextMenu, ContextMenuTrigger } from "@/components/common/context-menu";
 import { Icon } from "@/components/icon";
+import { NibEmpty } from "@/components/nib/nib-empty";
+import { Button } from "@/components/panelui/button";
+import { Card } from "@/components/panelui/card";
 import { Menu } from "@/components/panelui/menu";
 import { SettingsSheet } from "@/components/settings/settings-sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -50,6 +53,7 @@ import {
   useVaults,
   vaultOf,
 } from "@/lib/db/vaults";
+import { formatRelativeTime } from "@/lib/format";
 import { itemColor } from "@/lib/notebooks/colors";
 import { notebookIcon } from "@/lib/notebooks/icons";
 import { shortcutKeys } from "@/lib/platform";
@@ -101,7 +105,7 @@ const saved = <T extends string>(key: string, values: readonly T[], fallback: T)
  * a notebook with them.
  */
 export function NotebookHome() {
-  const { t } = useTranslation("home");
+  const { t, i18n } = useTranslation("home");
   const { t: tCommon } = useTranslation();
   const { t: tNotes } = useTranslation("notes");
   const tSources = useTranslation("sources").t;
@@ -247,9 +251,11 @@ export function NotebookHome() {
           folders.filter((folder) => (folder.parentId ?? null) === current),
           (folder) => folder.name,
         );
+  const recent = [...(notebooks ?? [])].sort((a, b) => b.updatedAt - a.updatedAt);
+  const showRecent = listing && !current && view === "grid" && recent.length > 0;
   const shownNotebooks = notebooks
     ? section === "recents"
-      ? [...notebooks].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 24)
+      ? recent.slice(0, 24)
       : order(
           notebooks.filter((notebook) => (notebook.folderId ?? null) === current),
           (notebook) => notebook.title,
@@ -263,6 +269,8 @@ export function NotebookHome() {
     section === "recents" ? [] : files.filter((file) => (file.folderId ?? null) === current);
   const empty =
     shownNotebooks !== undefined &&
+    everyFolder !== undefined &&
+    allFiles !== undefined &&
     shownNotebooks.length === 0 &&
     shownFolders.length === 0 &&
     shownFiles.length === 0;
@@ -368,7 +376,7 @@ export function NotebookHome() {
           data-window-bar
           data-bv="vault-toolbar"
           className={cn(
-            "flex h-16 shrink-0 items-center gap-3 px-4 sm:px-6",
+            "flex h-16 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8",
             fullPage && "md:hidden",
           )}
         >
@@ -384,7 +392,9 @@ export function NotebookHome() {
               <Icon icon={ArrowRight01Icon} size={18} className="rtl:rotate-180" />
             </ToolButton>
           </Pill>
-          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">{title}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight md:text-xl">
+            {title}
+          </h1>
 
           <Pill className={cn(fullPage && "hidden")}>
             <Menu>
@@ -428,12 +438,6 @@ export function NotebookHome() {
                 </Menu.Group>
               </Menu.Content>
             </Menu>
-          </Pill>
-
-          <Pill className={cn(fullPage && "hidden")}>
-            <ToolButton label={t("newNotebook")} onClick={() => setCreating({ files: [] })}>
-              <Icon icon={Add01Icon} size={18} />
-            </ToolButton>
             <ToolButton label={t("folders.new")} onClick={() => setCreatingFolder(true)}>
               <Icon icon={FolderAddIcon} size={18} />
             </ToolButton>
@@ -454,13 +458,22 @@ export function NotebookHome() {
             </Menu>
           </Pill>
 
+          <Button
+            size="lg"
+            aria-label={t("newNotebook")}
+            title={t("newNotebook")}
+            className={cn("h-10 px-2.5 md:px-4", fullPage && "hidden")}
+            onClick={() => setCreating({ files: [] })}
+          >
+            <Icon icon={Add01Icon} size={18} />
+            <span className="hidden md:inline">{t("newNotebook")}</span>
+          </Button>
           <button
             type="button"
-            hidden={fullPage}
             onClick={openCommandPalette}
             aria-label={t("vaults.search")}
             title={`${t("vaults.search")} (${shortcutKeys("k").join(" ")})`}
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-card text-muted-foreground ring-1 ring-border outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-card text-muted-foreground ring-1 ring-border outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden"
           >
             <Icon icon={Search01Icon} size={18} />
           </button>
@@ -508,76 +521,112 @@ export function NotebookHome() {
           <ContextMenu>
             <ContextMenuTrigger render={<div className="flex min-h-0 flex-1 flex-col" />}>
               <ScrollArea className="min-h-0 flex-1">
-                <main className="min-h-full px-4 pt-2 pb-10 sm:px-6">
+                <main
+                  className={cn(
+                    "min-h-full px-4 sm:px-6 lg:px-8",
+                    empty ? "flex flex-col" : "pt-4 pb-10",
+                  )}
+                >
                   {empty ? (
-                    <div className="flex flex-col items-center gap-3 py-20 text-center">
-                      <span
-                        className={cn(
-                          "flex size-16 items-center justify-center rounded-[1.25rem]",
-                          itemColor(vault?.color).tile,
-                        )}
-                      >
-                        <Icon icon={notebookIcon(vault?.icon ?? "notebook")} size={28} />
-                      </span>
-                      <p className="font-semibold">
-                        {section === "recents" || current
+                    <NibEmpty
+                      pose="shelf"
+                      title={
+                        section === "recents" || current
                           ? t("vaults.emptyFolder")
-                          : t("vaults.emptyTitle")}
-                      </p>
-                      <p className="max-w-sm text-sm text-muted-foreground">
-                        {t("vaults.emptyBody")}
-                      </p>
-                      <div className="mt-2 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setCreating({ files: [] })}
-                          className="flex h-9 cursor-pointer items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <Icon icon={Add01Icon} size={16} />
-                          {t("newNotebook")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => importInput.current?.click()}
-                          className="flex h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-medium ring-1 ring-border outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                          <Icon icon={FileImportIcon} size={16} />
-                          {t("vaults.importFiles")}
-                        </button>
-                      </div>
-                    </div>
-                  ) : view === "grid" ? (
-                    <div
-                      data-bv="vault-grid"
-                      className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-4 gap-y-3"
+                          : t("vaults.emptyTitle")
+                      }
+                      text={t("vaults.emptyBody")}
+                      className="flex-1"
                     >
-                      {shownFolders.map((folder) => (
-                        <FolderItem
-                          key={folder.id}
-                          folder={folder}
-                          folders={folders}
-                          size={sizeOf(folder.id)}
-                          kinds={folderKinds(folder.id)}
-                          view="grid"
-                          onOpen={() => openFolder(folder.id)}
-                          onDropCards={(event) => void dropCards(event, folder.id)}
-                        />
-                      ))}
-                      {shownNotebooks?.map((notebook) => (
-                        <NotebookItem
-                          key={notebook.id}
-                          notebook={notebook}
-                          folders={folders}
-                          vaults={vaults ?? []}
-                          sources={counts?.get(notebook.id)?.sources ?? 0}
-                          kinds={notebookKinds(notebook.id)}
-                          view="grid"
-                        />
-                      ))}
-                      {shownFiles.map((file) => (
-                        <FileItem key={file.id} file={file} folders={folders} view="grid" />
-                      ))}
-                    </div>
+                      <Button size="lg" onClick={() => setCreating({ files: [] })}>
+                        <Icon icon={Add01Icon} size={16} />
+                        {t("newNotebook")}
+                      </Button>
+                      <Button
+                        size="lg"
+                        variant="outline"
+                        onClick={() => importInput.current?.click()}
+                      >
+                        <Icon icon={FileImportIcon} size={16} />
+                        {t("vaults.importFiles")}
+                      </Button>
+                    </NibEmpty>
+                  ) : view === "grid" ? (
+                    <>
+                      {showRecent ? (
+                        <section className="mb-8">
+                          <h2 className="mb-3 text-sm font-semibold">{t("vaults.pickUp")}</h2>
+                          <div className="grid gap-3 lg:grid-cols-3">
+                            {recent.slice(0, 3).map((notebook) => (
+                              <Card key={notebook.id} className="overflow-hidden">
+                                <Link
+                                  to={routes.notebook(notebook.id)}
+                                  className="block outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                                >
+                                  <div
+                                    aria-hidden
+                                    className={cn(
+                                      "hidden h-28 items-center justify-center lg:flex",
+                                      itemColor(notebook.color).tile,
+                                    )}
+                                  >
+                                    <Icon icon={notebookIcon(notebook.icon)} size={46} />
+                                  </div>
+                                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3 text-sm">
+                                    <span className="min-w-0 font-medium wrap-anywhere">
+                                      {notebook.title}
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                      {t("updated", {
+                                        time: formatRelativeTime(notebook.updatedAt, i18n.language),
+                                      })}
+                                    </span>
+                                  </div>
+                                </Link>
+                              </Card>
+                            ))}
+                          </div>
+                        </section>
+                      ) : null}
+                      {listing &&
+                      !current &&
+                      shownNotebooks?.length &&
+                      !shownFolders.length &&
+                      !shownFiles.length ? (
+                        <h2 className="mb-3 text-sm font-semibold">{t("vaults.all")}</h2>
+                      ) : null}
+                      <div
+                        data-bv="vault-grid"
+                        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-x-4 gap-y-3 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]"
+                      >
+                        {shownFolders.map((folder) => (
+                          <FolderItem
+                            key={folder.id}
+                            folder={folder}
+                            folders={folders}
+                            size={sizeOf(folder.id)}
+                            kinds={folderKinds(folder.id)}
+                            view="grid"
+                            onOpen={() => openFolder(folder.id)}
+                            onDropCards={(event) => void dropCards(event, folder.id)}
+                          />
+                        ))}
+                        {shownNotebooks?.map((notebook) => (
+                          <NotebookItem
+                            key={notebook.id}
+                            notebook={notebook}
+                            folders={folders}
+                            vaults={vaults ?? []}
+                            sources={counts?.get(notebook.id)?.sources ?? 0}
+                            kinds={notebookKinds(notebook.id)}
+                            view="grid"
+                          />
+                        ))}
+                        {shownFiles.map((file) => (
+                          <FileItem key={file.id} file={file} folders={folders} view="grid" />
+                        ))}
+                      </div>
+                    </>
                   ) : (
                     <div className="flex flex-col gap-0.5">
                       <ListHeader>
@@ -627,7 +676,7 @@ export function NotebookHome() {
         <nav
           aria-label={t("breadcrumbs")}
           className={cn(
-            "flex h-10 shrink-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-t px-4 text-sm text-muted-foreground sm:px-6",
+            "flex h-10 shrink-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-t px-4 text-sm text-muted-foreground sm:px-6 lg:px-8",
             fullPage && "hidden",
           )}
         >
@@ -660,7 +709,7 @@ export function NotebookHome() {
           )}
           <span className="ms-auto shrink-0 ps-4 text-xs">
             {t("vaults.itemCount", {
-              count: shownFolders.length + (shownNotebooks?.length ?? 0),
+              count: shownFolders.length + (shownNotebooks?.length ?? 0) + shownFiles.length,
             })}
           </span>
         </nav>

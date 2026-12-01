@@ -1,5 +1,6 @@
-import { Add01Icon, Book02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { SourceRow } from "@/components/sources/source-row";
@@ -11,7 +12,7 @@ import { useWorkspace } from "./workspace-context";
 /** The Sources tab: everything in the notebook, and which of it is used. */
 export function SourcesView() {
   const { t } = useTranslation("sources");
-  const { notebook, setAddSourceOpen, readSource } = useWorkspace();
+  const { notebook, setAddSourceOpen, openAddSource, readSource } = useWorkspace();
   const sources = useSources(notebook.id);
   if (!sources) return null;
 
@@ -20,8 +21,8 @@ export function SourcesView() {
 
   return (
     <ScrollArea className="h-full">
-      <div className="mx-auto max-w-2xl px-4 pt-4 pb-10 sm:px-6">
-        <div className="flex items-end justify-between gap-4 px-1">
+      <div className="flex min-h-full flex-col gap-4 px-3 pt-4 pb-3">
+        <div className="mx-auto flex w-full max-w-2xl items-end justify-between gap-4 px-1 sm:px-6">
           <div className="min-w-0">
             <h2 className="text-xl font-semibold tracking-tight">{t("title")}</h2>
             <p className="mt-0.5 text-sm text-muted-foreground">{t("description")}</p>
@@ -33,19 +34,21 @@ export function SourcesView() {
         </div>
 
         {sources.length === 0 ? (
-          <button
-            type="button"
-            onClick={() => setAddSourceOpen(true)}
-            className="mt-8 flex w-full cursor-pointer flex-col items-center gap-3 rounded-3xl border border-dashed px-6 py-14 text-center transition-colors outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+          <NibEmpty
+            pose="read"
+            title={t("empty.title")}
+            text={t("empty.body")}
+            className="flex-1 rounded-[1.75rem] bg-pad text-on-pad"
           >
-            <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-              <Icon icon={Book02Icon} size={22} />
-            </span>
-            <span className="font-medium">{t("empty.title")}</span>
-            <span className="max-w-sm text-sm text-muted-foreground">{t("empty.body")}</span>
-          </button>
+            <Button size="lg" onClick={() => openAddSource("file")}>
+              {t("addDialog.choose")}
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => openAddSource("url")}>
+              {t("empty.pasteLink")}
+            </Button>
+          </NibEmpty>
         ) : (
-          <>
+          <div className="mx-auto w-full max-w-2xl px-1 pb-7 sm:px-6">
             <label className="mt-6 flex cursor-pointer items-center gap-3 px-3 py-2 text-sm">
               <Checkbox
                 checked={all}
@@ -64,7 +67,7 @@ export function SourcesView() {
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         )}
       </div>
     </ScrollArea>

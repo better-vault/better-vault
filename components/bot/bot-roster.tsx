@@ -1,6 +1,7 @@
 import { Add01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { Input } from "@/components/panelui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -29,11 +30,13 @@ export function BotRoster({
   selected,
   onSelect,
   onCreate,
+  empty,
 }: {
   bots: Bot[];
   selected: string | null;
   onSelect: (id: string) => void;
   onCreate: () => void;
+  empty: ReactNode;
 }) {
   const { t } = useTranslation("bot");
   const [query, setQuery] = useState("");
@@ -81,7 +84,7 @@ export function BotRoster({
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <nav aria-label={t("roster.label")} className="flex flex-col gap-1 px-2 py-3">
+        <nav aria-label={t("roster.label")} className="flex flex-col min-h-full gap-1 px-2 py-3">
           {pinned.length > 0 ? (
             <div className="grid grid-cols-3 gap-1 pb-2">
               {pinned.map((bot) => (
@@ -103,9 +106,16 @@ export function BotRoster({
             />
           ))}
           {shown.length === 0 ? (
-            <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-              {words.length ? t("roster.noMatch") : t("roster.empty")}
-            </p>
+            words.length ? (
+              <NibEmpty pose="puzzled" size="s" heading="h3" title={t("roster.noMatch")} />
+            ) : (
+              <>
+                <div className="my-auto md:hidden">{empty}</div>
+                <p className="hidden px-2 py-6 text-center text-sm text-muted-foreground md:block">
+                  {t("roster.empty")}
+                </p>
+              </>
+            )
           ) : null}
         </nav>
       </ScrollArea>

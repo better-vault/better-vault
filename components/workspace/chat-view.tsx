@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { AssistantMessage } from "@/components/chat/assistant-message";
 import { useChatSession } from "@/components/chat/chat-provider";
+import { NibEmpty } from "@/components/nib/nib-empty";
+import { Button } from "@/components/panelui/button";
 import { Icon } from "@/components/icon";
 import { Message } from "@/components/panelui/message";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,6 +18,7 @@ const SUGGESTIONS = ["summary", "questions", "terms", "plan"] as const;
 /** The conversation with the notebook. */
 export function ChatView() {
   const { t } = useTranslation("chat");
+  const { t: tCommon } = useTranslation();
   const chat = useChatSession();
   const settings = useSettings();
   const { readSource } = useWorkspace();
@@ -77,18 +80,17 @@ export function ChatView() {
           </Message>
         ) : null}
         {chat.status === "error" && chat.error ? (
-          <div
-            role="alert"
-            className="flex items-center gap-3 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive"
-          >
-            <span className="min-w-0 flex-1">{t("error", { error: chat.error.message })}</span>
-            <button
-              type="button"
-              onClick={retry}
-              className="shrink-0 cursor-pointer font-medium underline-offset-4 hover:underline"
+          <div role="alert" className="rounded-2xl bg-muted/60">
+            <NibEmpty
+              pose={navigator.onLine ? "puzzled" : "sleep"}
+              size="s"
+              title={tCommon(navigator.onLine ? "status.error" : "status.offline")}
+              text={t("error", { error: chat.error.message })}
             >
-              {t("actions.retry")}
-            </button>
+              <Button size="sm" variant="outline" onClick={retry}>
+                {t("actions.retry")}
+              </Button>
+            </NibEmpty>
           </div>
         ) : null}
       </div>
@@ -103,50 +105,41 @@ function EmptyChat() {
   const sources = useSources(notebook.id);
   const selected = sources?.filter((source) => source.selected).length ?? 0;
 
+  if (!sources) return null;
   return (
     <ScrollArea className="h-full">
-      <div className="flex min-h-full flex-col items-center justify-center px-4 pt-6 pb-48 text-center">
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("empty.title")}</h2>
-        {sources && selected === 0 ? (
-          <>
-            <p className="mt-2 max-w-md text-muted-foreground">{t("empty.noSources")}</p>
-            <button
-              type="button"
-              onClick={() => setAddSourceOpen(true)}
-              className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm font-medium transition-colors outline-none hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Icon icon={Book02Icon} size={16} />
-              {t("addSource")}
-            </button>
-          </>
+      <NibEmpty
+        pose="fetch"
+        title={t("empty.title")}
+        text={selected === 0 ? t("empty.noSources") : t("empty.body", { count: selected })}
+        className="min-h-full pb-48"
+      >
+        {selected === 0 ? (
+          <Button size="lg" onClick={() => setAddSourceOpen(true)}>
+            <Icon icon={Book02Icon} />
+            {t("addSource")}
+          </Button>
         ) : (
-          <>
-            <p className="mt-2 max-w-md text-muted-foreground">
-              {t("empty.body", { count: selected })}
-            </p>
-            <div className="mt-8 flex max-w-xl flex-wrap justify-center gap-2">
-              {SUGGESTIONS.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  disabled={chat.status === "submitted" || chat.status === "streaming"}
-                  onClick={() =>
-                    chat
-                      .send(t(`empty.suggestions.${key}`))
-                      .catch((error: unknown) =>
-                        toast.error(error instanceof Error ? error.message : String(error)),
-                      )
-                  }
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                >
-                  <Icon icon={Idea01Icon} size={16} className="text-chart-4" />
-                  {t(`empty.suggestions.${key}`)}
-                </button>
-              ))}
-            </div>
-          </>
+          SUGGESTIONS.map((key) => (
+            <Button
+              key={key}
+              shape="pill"
+              variant="outline"
+              disabled={chat.status === "submitted" || chat.status === "streaming"}
+              onClick={() =>
+                chat
+                  .send(t(`empty.suggestions.${key}`))
+                  .catch((error: unknown) =>
+                    toast.error(error instanceof Error ? error.message : String(error)),
+                  )
+              }
+            >
+              <Icon icon={Idea01Icon} size={16} className="text-chart-4" />
+              {t(`empty.suggestions.${key}`)}
+            </Button>
+          ))
         )}
-      </div>
+      </NibEmpty>
     </ScrollArea>
   );
 }

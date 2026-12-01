@@ -9,6 +9,7 @@ import { Tabs } from "@/components/panelui/tabs";
 import { OutputActionDialogs } from "@/components/studio/output-action-dialogs";
 import { StudioRunnerProvider } from "@/components/studio/studio-runner";
 import { ToolDialog } from "@/components/studio/tool-dialog";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { AddSourceDialog } from "@/components/sources/add-source-dialog";
 import { SourceReader } from "@/components/sources/source-reader";
 import { useNotebook } from "@/lib/db/notebooks";
@@ -41,6 +42,7 @@ function WorkspaceLayout() {
     tab,
     setTab,
     addSourceOpen,
+    addSourceMode,
     setAddSourceOpen,
     reading,
     closeReader,
@@ -95,6 +97,7 @@ function WorkspaceLayout() {
       <AddSourceDialog
         notebookId={notebook.id}
         open={addSourceOpen}
+        initialMode={addSourceMode}
         onOpenChange={setAddSourceOpen}
       />
       <SourceReader reading={reading} onClose={closeReader} />
@@ -109,13 +112,11 @@ function NotebookNotFound() {
   const { t } = useTranslation("workspace");
   return (
     <main className="grid h-full place-items-center p-6">
-      <div className="max-w-sm text-center">
-        <h1 className="text-xl font-semibold">{t("notFound.title")}</h1>
-        <p className="mt-2 text-muted-foreground">{t("notFound.body")}</p>
-        <Link to={routes.home} className={buttonVariants({ className: "mt-6" })}>
+      <NibEmpty pose="puzzled" heading="h1" title={t("notFound.title")} text={t("notFound.body")}>
+        <Link to={routes.home} className={buttonVariants({ size: "lg" })}>
           {t("notFound.action")}
         </Link>
-      </div>
+      </NibEmpty>
     </main>
   );
 }

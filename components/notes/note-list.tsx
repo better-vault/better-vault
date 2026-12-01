@@ -9,10 +9,11 @@ import {
   Search01Icon,
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MenuActions } from "@/components/common/action-menu";
 import { ContextMenu, ContextMenuTrigger } from "@/components/common/context-menu";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { Input } from "@/components/panelui/input";
 import { Menu } from "@/components/panelui/menu";
@@ -34,6 +35,7 @@ interface NoteListProps {
   onOpen: (id: string, newTab?: boolean) => void;
   onCreate: () => void;
   onImport: (files: File[]) => void;
+  importInput: React.RefObject<HTMLInputElement | null>;
   onDeleted: (id: string) => void;
   /** The search field, focused by ⇧⌘F. */
   searchRef?: React.Ref<HTMLInputElement>;
@@ -62,11 +64,11 @@ export function NoteList({
   onOpen,
   onCreate,
   onImport,
+  importInput,
   onDeleted,
   searchRef,
 }: NoteListProps) {
   const { t } = useTranslation("notes");
-  const importInput = useRef<HTMLInputElement>(null);
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const shown = useMemo(() => matchNotes(notes, query), [notes, query]);
   const pinned = shown.filter((note) => note.pinned);
@@ -158,9 +160,7 @@ export function NoteList({
           {notes.length === 0 ? (
             <p className="px-2 py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
           ) : shown.length === 0 ? (
-            <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-              {t("noMatches", { query })}
-            </p>
+            <NibEmpty pose="puzzled" size="s" heading="h3" title={t("noMatches", { query })} />
           ) : null}
           {pinned.length > 0 ? (
             <section className="flex flex-col gap-0.5">

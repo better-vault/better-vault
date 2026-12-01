@@ -1,5 +1,6 @@
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { useTranslation } from "react-i18next";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { OutputList } from "@/components/studio/output-list";
@@ -20,16 +21,19 @@ export function StudioView() {
 
   if (outputs && outputs.length === 0) {
     return (
-      <div className="grid h-full place-items-center p-6">
-        <div className="max-w-sm text-center">
-          <h2 className="text-xl font-semibold tracking-tight">{t("view.emptyTitle")}</h2>
-          <p className="mt-2 text-muted-foreground">{t("view.emptyBody")}</p>
-          <Button className="mt-6" shape="pill" onClick={() => setStudioOpen(true)}>
+      <ScrollArea className="h-full">
+        <NibEmpty
+          pose="make"
+          title={t("view.emptyTitle")}
+          text={t("view.emptyBody")}
+          className="min-h-full"
+        >
+          <Button size="lg" onClick={() => setStudioOpen(true)}>
             <Icon icon={Add01Icon} />
             {t("view.openStudio")}
           </Button>
-        </div>
-      </div>
+        </NibEmpty>
+      </ScrollArea>
     );
   }
 

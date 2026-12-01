@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Segmented } from "@/components/common/segmented";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { StorageLogo } from "@/components/settings/storage-panel";
@@ -225,9 +226,13 @@ function ServiceFiles({
               {t("storage.browser.loading")}
             </p>
           ) : files.filter(allowed).length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-              {mode === "backups" ? t("storage.browser.noBackups") : t("storage.browser.empty")}
-            </p>
+            <NibEmpty
+              pose="tidy"
+              size="s"
+              title={
+                mode === "backups" ? t("storage.browser.noBackups") : t("storage.browser.empty")
+              }
+            />
           ) : (
             <ul className="flex flex-col gap-0.5">
               {files.filter(allowed).map((file) => {

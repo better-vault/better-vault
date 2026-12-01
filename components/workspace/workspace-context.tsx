@@ -1,4 +1,5 @@
-import { useContext, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import type { AddSourceMode } from "@/components/sources/add-source-dialog";
 import { stableContext } from "@/lib/context";
 import type { Conversation, Notebook, StudioOutput } from "@/lib/db/database";
 import type { StudioToolId } from "@/studio/tools";
@@ -35,6 +36,8 @@ interface WorkspaceState {
   settingsOpen: boolean;
   setSettingsOpen: (open: boolean) => void;
   addSourceOpen: boolean;
+  addSourceMode: AddSourceMode;
+  openAddSource: (mode: AddSourceMode) => void;
   setAddSourceOpen: (open: boolean) => void;
   /** The History sheet: the notebook's chats. */
   historyOpen: boolean;
@@ -76,7 +79,11 @@ export function WorkspaceProvider({
   const [openPanel, setOpenPanel] = useState<WorkspaceState["openPanel"]>(null);
   const [studioOpen, setStudioOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [addSourceOpen, setAddSourceOpen] = useState(false);
+  const [addSourceMode, setAddSourceMode] = useState<AddSourceMode | null>(null);
+  const setAddSourceOpen = useCallback(
+    (open: boolean) => setAddSourceMode(open ? "file" : null),
+    [],
+  );
   const [historyOpen, setHistoryOpen] = useState(false);
   const [conversationAction, setConversationAction] = useState<ConversationAction | null>(null);
   const [activeTool, setActiveTool] = useState<StudioToolId | null>(null);
@@ -108,7 +115,9 @@ export function WorkspaceProvider({
       setStudioOpen,
       settingsOpen,
       setSettingsOpen,
-      addSourceOpen,
+      addSourceOpen: addSourceMode !== null,
+      addSourceMode: addSourceMode ?? "file",
+      openAddSource: setAddSourceMode,
       setAddSourceOpen,
       historyOpen,
       setHistoryOpen,
@@ -141,7 +150,8 @@ export function WorkspaceProvider({
       openPanel,
       studioOpen,
       settingsOpen,
-      addSourceOpen,
+      addSourceMode,
+      setAddSourceOpen,
       historyOpen,
       conversationAction,
       activeTool,

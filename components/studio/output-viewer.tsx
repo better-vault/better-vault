@@ -235,7 +235,7 @@ export function OutputViewer({ id }: { id: string }) {
 
           {output.status === "generating" ? (
             <NibEmpty
-              pose="think"
+              pose="make"
               className="flex-1 py-16"
               title={t("status.generating")}
               text={t("view.generatingBody")}

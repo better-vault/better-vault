@@ -3,16 +3,18 @@ import {
   ArrowRight01Icon,
   BookOpen01Icon,
   Cancel01Icon,
+  Note01Icon,
   Edit02Icon,
   HierarchyCircle01Icon,
   KeyboardIcon,
-  Note01Icon,
   SidebarRightIcon,
 } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { NibEmpty } from "@/components/nib/nib-empty";
+import { Button } from "@/components/panelui/button";
 import { Icon } from "@/components/icon";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { openCommandPalette } from "@/lib/command";
@@ -83,6 +85,7 @@ export default function NotesWorkspace() {
   const [freshNote, setFreshNote] = useState<string | null>(null);
   const history = useRef<{ back: string[]; forward: string[] }>({ back: [], forward: [] });
   const editor = useRef<NoteEditorHandle>(null);
+  const importInput = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const pendingReveal = useRef<string | null>(null);
 
@@ -378,6 +381,7 @@ export default function NotesWorkspace() {
           }
           onDeleted={(id) => closeTab(id)}
           searchRef={searchRef}
+          importInput={importInput}
         />
       </div>
 
@@ -552,15 +556,15 @@ export default function NotesWorkspace() {
               </div>
             ) : null}
           </div>
-        ) : (
+        ) : listNotes.length ? (
           <div className="m-auto flex max-w-sm flex-col items-center gap-3 p-6 text-center">
             <span className="flex size-14 items-center justify-center rounded-2xl bg-muted">
               <Icon icon={Note01Icon} size={26} />
             </span>
             <h2 className="text-base font-semibold">
-              {listNotes.length ? t("title") : t("empty")}
+              {t("title")}
             </h2>
-            <p className="text-sm text-muted-foreground">{t("emptyBody")}</p>
+            <p className="text-sm text-muted-foreground">{t("writingHint")}</p>
             <div className="flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
               <span>
                 {t("shortcuts.items.newNote")} <kbd dir="ltr">{keyLabel("Mod+N")}</kbd>
@@ -580,6 +584,35 @@ export default function NotesWorkspace() {
               {t("new")}
             </button>
           </div>
+        ) : (
+          <ScrollArea className="min-h-0 flex-1">
+            <NibEmpty
+              pose="thread"
+              title={t("empty")}
+              text={t("emptyBody")}
+              className="min-h-full"
+              detail={
+                <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
+                  <span>
+                    {t("shortcuts.items.newNote")} <kbd dir="ltr">{keyLabel("Mod+N")}</kbd>
+                  </span>
+                  <span>
+                    {t("shortcuts.items.quickSwitcher")} <kbd dir="ltr">{keyLabel("Mod+O")}</kbd>
+                  </span>
+                  <span>
+                    {t("shortcuts.items.graph")} <kbd dir="ltr">{keyLabel("Mod+G")}</kbd>
+                  </span>
+                </div>
+              }
+            >
+              <Button size="lg" onClick={() => void newNote()}>
+                {t("new")}
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => importInput.current?.click()}>
+                {t("actions.import")}
+              </Button>
+            </NibEmpty>
+          </ScrollArea>
         )}
       </div>
 

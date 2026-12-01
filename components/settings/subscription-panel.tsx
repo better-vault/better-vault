@@ -8,7 +8,9 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Logo } from "@/components/brand/logo";
+import { Segmented } from "@/components/common/segmented";
+import { Nib } from "@/components/nib/nib";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon, type IconSvgElement } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { Select } from "@/components/panelui/select";
@@ -63,61 +65,67 @@ export function SubscriptionPanel() {
 
   if (account === undefined) return null;
   const plan = account?.account.plan ?? null;
+  const credits = account?.account.credits;
+  const remaining = credits ? Math.max(0, Math.floor(credits.included - credits.used)) : 0;
 
   return (
     <>
-      <Sheet.Header title={t("subscription.title")} description={t("subscription.description")} />
+      <Sheet.Header
+        title={
+          plan
+            ? t("subscription.planName", { plan: t(`subscription.plans.${plan}`) })
+            : t("subscription.title")
+        }
+        className="bg-pad text-on-pad"
+      >
+        <div className="-me-8 grid min-h-36 grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-2 sm:min-h-44">
+          {plan ? (
+            <Sheet.Description className="pb-2 text-on-pad">
+              <span className="block text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl">
+                {remaining.toLocaleString(i18n.language)}
+              </span>
+              <span className="mt-1 block">{t("subscription.remainingLabel")}</span>
+            </Sheet.Description>
+          ) : (
+            <Sheet.Description className="max-w-44 pb-2 text-sm text-on-pad">
+              {t("subscription.description")}
+            </Sheet.Description>
+          )}
+          <Nib pose="bottle" className="h-36 w-full object-contain object-bottom sm:h-44" />
+        </div>
+      </Sheet.Header>
       <Sheet.Body>
-        <div className="flex flex-col gap-5 pb-4">
+        <div className="flex flex-col gap-5 pt-5 pb-4">
           {plan && account ? (
             <CurrentPlan account={account} plan={plan} busy={busy} run={run} />
           ) : (
             <>
-              <div className="flex items-center gap-3">
-                <Logo size={40} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold">{t("subscription.heroTitle")}</p>
-                  <p className="text-xs text-muted-foreground">{t("subscription.heroBody")}</p>
-                </div>
-              </div>
-
-              <div
-                role="radiogroup"
+              <Segmented<Plan>
                 aria-label={t("subscription.choose")}
-                className="grid grid-cols-2 gap-2"
-              >
-                {(["pro", "max"] as const).map((each) => (
-                  <button
-                    key={each}
-                    type="button"
-                    role="radio"
-                    aria-checked={chosen === each}
-                    onClick={() => setChosen(each)}
-                    className={cn(
-                      "flex cursor-pointer flex-col items-start gap-0.5 rounded-2xl p-3.5 text-start ring-1 transition outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      chosen === each
-                        ? "bg-card shadow-xs ring-2 ring-foreground"
-                        : "ring-border hover:bg-muted/60",
-                    )}
-                  >
-                    <span className="text-sm font-medium">{t(`subscription.plans.${each}`)}</span>
-                    <span className="flex items-baseline gap-0.5">
-                      <span className="text-xl font-semibold tracking-tight tabular-nums">
-                        {t(`subscription.amount.${each}`)}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {t("subscription.perMonth")}
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
+                value={chosen}
+                onValueChange={setChosen}
+                options={[
+                  { value: "pro", label: t("subscription.plans.pro") },
+                  { value: "max", label: t("subscription.plans.max") },
+                ]}
+                className="w-full *:flex-1"
+              />
 
-              <div className="flex flex-col gap-4 rounded-2xl bg-muted/50 p-4">
-                <p className="text-xs text-muted-foreground">
-                  {t(`subscription.tagline.${chosen}`)}
-                </p>
-                <ul className="flex flex-col gap-3">
+              <div className="flex flex-col gap-4">
+                <div>
+                  <p className="flex items-baseline gap-1">
+                    <span className="text-4xl font-semibold tracking-tight tabular-nums">
+                      {t(`subscription.amount.${chosen}`)}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {t("subscription.perMonth")}
+                    </span>
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {t(`subscription.tagline.${chosen}`)}
+                  </p>
+                </div>
+                <ul className="divide-y border-y">
                   <Feature icon={SparklesIcon} text={t("subscription.features.haiku")} />
                   <Feature
                     icon={FlashIcon}
@@ -200,53 +208,60 @@ function CurrentPlan({
 
   return (
     <>
-      <div className="flex items-center gap-3">
-        <Logo size={40} />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">
-            {t("subscription.planName", { plan: t(`subscription.plans.${plan}`) })}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {cancelAtPeriodEnd
-              ? t("subscription.cancels", { date: date(periodEnd) })
-              : t("subscription.renews", { date: date(periodEnd) })}
-          </p>
-        </div>
-        <span className="shrink-0 text-sm font-semibold tabular-nums">
-          {t(`subscription.amount.${plan}`)}
-          <span className="text-xs font-normal text-muted-foreground">
-            {t("subscription.perMonth")}
-          </span>
-        </span>
-      </div>
-
-      <div className="flex flex-col gap-4 rounded-2xl bg-muted/50 p-4">
+      <div className="flex flex-col gap-4">
         <Meter
           label={t("subscription.credits")}
-          used={credits.used}
+          used={Math.max(0, credits.included - credits.used)}
           total={credits.included}
-          detail={t("subscription.creditsLeft", {
-            left: Math.max(0, Math.floor(credits.included - credits.used)).toLocaleString(
-              i18n.language,
-            ),
+          detail={t("subscription.creditsOf", {
             total: credits.included.toLocaleString(i18n.language),
-            date: date(periodEnd),
           })}
+          remaining
         />
-        <Meter
-          label={t("subscription.storage")}
-          used={storage.used}
-          total={storage.included}
-          detail={t("subscription.storageUsed", {
-            used: gb(storage.used),
-            total: gb(storage.included),
-          })}
-        />
+        {credits.included > 0 && credits.used >= credits.included && !overage.enabled ? (
+          <NibEmpty
+            pose="ink"
+            size="s"
+            layout="inline"
+            title={
+              periodEnd && !cancelAtPeriodEnd
+                ? t("subscription.outOfInkUntil", { date: date(periodEnd) })
+                : t("subscription.outOfInk")
+            }
+            text={t("subscription.features.keys")}
+            className="rounded-2xl bg-muted/60"
+            imageClassName="h-20 max-w-24"
+          />
+        ) : null}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {periodEnd ? (
+            <span>
+              {cancelAtPeriodEnd
+                ? t("subscription.cancels", { date: date(periodEnd) })
+                : t("subscription.renews", { date: date(periodEnd) })}
+            </span>
+          ) : null}
+          <span className="ms-auto font-medium tabular-nums">
+            {t(`subscription.amount.${plan}`)}
+            {t("subscription.perMonth")}
+          </span>
+        </div>
+        <div className="border-t pt-4">
+          <Meter
+            label={t("subscription.storage")}
+            used={storage.used}
+            total={storage.included}
+            detail={t("subscription.storageUsed", {
+              used: gb(storage.used),
+              total: gb(storage.included),
+            })}
+          />
+        </div>
       </div>
 
       <SyncRow />
 
-      <section className="flex flex-col gap-2">
+      <section className="flex flex-col gap-2 border-y py-3">
         <label className="flex cursor-pointer items-center gap-3">
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-medium">{t("subscription.overage")}</span>
@@ -289,7 +304,7 @@ function CurrentPlan({
       <div className="flex gap-2">
         <Button
           className="flex-1"
-          variant="secondary"
+          variant="outline"
           disabled={busy !== null}
           onClick={() => void run("portal", openPortal)}
         >
@@ -320,7 +335,7 @@ function SyncRow() {
       ? t("subscription.syncedAt", { when: formatRelativeTime(sync.syncedAt, i18n.language) })
       : t("subscription.syncNever");
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-2xl bg-muted/50 p-3">
+    <label className="flex cursor-pointer items-center gap-3 border-t pt-4">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background ring-1 ring-foreground/[0.06]">
         <Icon icon={RefreshIcon} size={16} />
       </span>
@@ -344,8 +359,8 @@ function SyncRow() {
 
 function Feature({ icon, text }: { icon: IconSvgElement; text: string }) {
   return (
-    <li className="flex items-center gap-3 text-sm">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-background text-foreground">
+    <li className="flex items-center gap-3 py-2.5 text-sm">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
         <Icon icon={icon} size={15} />
       </span>
       {text}
@@ -358,11 +373,13 @@ function Meter({
   used,
   total,
   detail,
+  remaining = false,
 }: {
   label: string;
   used: number;
   total: number;
   detail: string;
+  remaining?: boolean;
 }) {
   const share = total > 0 ? Math.min(1, used / total) : 0;
   return (
@@ -379,10 +396,13 @@ function Meter({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(share * 100)}
-        className="h-2 overflow-hidden rounded-full bg-background"
+        className="h-2 overflow-hidden rounded-full bg-muted"
       >
         <div
-          className={cn("h-full rounded-full", share >= 0.9 ? "bg-warning" : "bg-primary")}
+          className={cn(
+            "h-full rounded-full",
+            remaining ? "bg-bird dark:bg-bird-cyan" : share >= 0.9 ? "bg-warning" : "bg-primary",
+          )}
           style={{ width: `${share * 100}%` }}
         />
       </div>

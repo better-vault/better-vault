@@ -7,7 +7,9 @@
     "newBot": "New bot",
     "noMatch": "No bot matches",
     "empty": "No bots yet.",
-    "noMessages": "No messages yet"
+    "noMessages": "No messages yet",
+    "emptyTitle": "Who lives here?",
+    "emptyBody": "Give a bot a job and a hat. It can read your vault and asks before it changes anything."
   },
   "activity": {
     "thinking": "Working…",

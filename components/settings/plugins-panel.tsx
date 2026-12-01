@@ -2,6 +2,7 @@ import { FileImportIcon, Loading03Icon, Search01Icon } from "@hugeicons/core-fre
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { openPluginDialog } from "@/components/plugins/plugin-dialog";
 import { PluginCard } from "@/components/plugins/plugin-card";
@@ -68,7 +69,11 @@ export function PluginsPanel() {
             />
           </label>
 
-          {tab === "installed" ? <Installed query={query} /> : <Browse query={query} />}
+          {tab === "installed" ? (
+            <Installed query={query} onBrowse={() => setTab("browse")} />
+          ) : (
+            <Browse query={query} />
+          )}
 
           <p className="px-1 text-xs text-muted-foreground">{t("plugins.safety")}</p>
         </div>
@@ -77,7 +82,7 @@ export function PluginsPanel() {
   );
 }
 
-function Installed({ query }: { query: string }) {
+function Installed({ query, onBrowse }: { query: string; onBrowse: () => void }) {
   const { t } = useTranslation("settings");
   const plugins = usePlugins();
   // The directory's covers, for plugins that came from it.
@@ -112,12 +117,19 @@ function Installed({ query }: { query: string }) {
           {t("plugins.loading")}
         </p>
       ) : plugins.length === 0 ? (
-        <div className="rounded-2xl border border-dashed px-4 py-6 text-center">
-          <p className="text-sm font-medium">{t("plugins.emptyTitle")}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t("plugins.emptyBody")}</p>
-        </div>
+        <NibEmpty
+          pose="build"
+          size="s"
+          title={t("plugins.emptyTitle")}
+          text={t("plugins.emptyBody")}
+          className="rounded-2xl bg-muted/50"
+        >
+          <Button variant="outline" size="sm" onClick={onBrowse}>
+            {t("plugins.tabs.browse")}
+          </Button>
+        </NibEmpty>
       ) : shown.length === 0 ? (
-        <p className="px-1 py-4 text-sm text-muted-foreground">{t("plugins.noMatches")}</p>
+        <NibEmpty pose="puzzled" size="s" title={t("plugins.noMatches")} />
       ) : (
         <div className="flex flex-col gap-3">
           {shown.map((plugin) => {
@@ -211,7 +223,7 @@ function Browse({ query }: { query: string }) {
   return (
     <div className="flex flex-col gap-3">
       {shown.length === 0 ? (
-        <p className="px-1 py-4 text-sm text-muted-foreground">{t("plugins.noMatches")}</p>
+        <NibEmpty pose="puzzled" size="s" title={t("plugins.noMatches")} />
       ) : (
         <div className="flex flex-col gap-3">
           {shown.map((entry) => {

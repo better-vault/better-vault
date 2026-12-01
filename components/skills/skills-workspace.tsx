@@ -3,7 +3,6 @@ import {
   Delete02Icon,
   Download04Icon,
   FileImportIcon,
-  MagicWand01Icon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -11,6 +10,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Field } from "@/components/common/field";
+import { NibEmpty } from "@/components/nib/nib-empty";
+import { Button } from "@/components/panelui/button";
 import { Icon } from "@/components/icon";
 import { NoteEditor } from "@/components/notes/editor/note-editor";
 import { Input } from "@/components/panelui/input";
@@ -109,21 +110,12 @@ export default function SkillsWorkspace() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </Input.Group>
-          <input
-            ref={importInput}
-            type="file"
-            multiple
-            accept=".md,.markdown,text/markdown"
-            className="hidden"
-            onChange={(event) => {
-              const files = [...(event.target.files ?? [])];
-              event.target.value = "";
-              if (files.length) void importFiles(files);
-            }}
-          />
         </div>
         <ScrollArea className="min-h-0 flex-1">
           <nav aria-label={t("skillsTitle")} className="flex flex-col gap-0.5 px-2 py-3">
+            {mine.length > 0 && shown.length === 0 ? (
+              <NibEmpty pose="puzzled" size="s" heading="h3" title={t("noMatches", { query })} />
+            ) : null}
             {shown.map((skill) => (
               <button
                 key={skill.id}
@@ -153,24 +145,35 @@ export default function SkillsWorkspace() {
         {active ? (
           <SkillEditor key={active.id} skill={active} onDeleted={() => setActiveId(null)} />
         ) : (
-          <div className="m-auto flex max-w-sm flex-col items-center gap-3 p-6 text-center">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-muted">
-              <Icon icon={MagicWand01Icon} size={26} />
-            </span>
-            <h2 className="text-base font-semibold">
-              {mine.length ? t("skillsTitle") : t("skills.empty")}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("skills.emptyBody")}</p>
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              className="mt-1 cursor-pointer rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
+          <ScrollArea className="min-h-0 flex-1">
+            <NibEmpty
+              pose="teach"
+              title={mine.length ? t("skillsTitle") : t("skills.empty")}
+              text={t("skills.emptyBody")}
+              className="min-h-full"
             >
-              {t("skills.new")}
-            </button>
-          </div>
+              <Button size="lg" onClick={() => setCreating(true)}>
+                {t("skills.new")}
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => importInput.current?.click()}>
+                {t("skills.import")}
+              </Button>
+            </NibEmpty>
+          </ScrollArea>
         )}
       </div>
+      <input
+        ref={importInput}
+        type="file"
+        multiple
+        accept=".md,.markdown,text/markdown"
+        className="hidden"
+        onChange={(event) => {
+          const files = [...(event.target.files ?? [])];
+          event.target.value = "";
+          if (files.length) void importFiles(files);
+        }}
+      />
       <NewSkillDialog
         open={creating}
         onOpenChange={setCreating}

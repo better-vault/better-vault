@@ -209,6 +209,9 @@ function paint(now: number) {
     gl.uniform4fv(at.place, player.place);
     gl.uniform4fv(at.swing, player.swing);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // The picture may be moved or turned by its own styles.
+    const { translate, rotate, scale, transform, zIndex } = getComputedStyle(player.image);
+    Object.assign(player.canvas.style, { translate, rotate, scale, transform, zIndex });
     player.context.clearRect(0, 0, width, height);
     player.context.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
     if (player.rig.mouths) drawMouths(player, now, time);
@@ -275,7 +278,8 @@ export async function bringToLife(image: HTMLImageElement, rig: Rig): Promise<()
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { position: "absolute", pointerEvents: "none", maxWidth: "none" });
   if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
-  parent.append(canvas);
+  // Right after the picture, so it stays behind whatever the picture is behind.
+  image.after(canvas);
   fit(player);
   stage.players.add(player);
 

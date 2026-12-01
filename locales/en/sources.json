@@ -5,8 +5,9 @@
   "selectAll": "Select all sources",
   "add": "Add source",
   "empty": {
-    "title": "Add your first source",
-    "body": "Upload a document, spreadsheet, PDF or text file, add a web page or a YouTube video, or paste text."
+    "title": "Bring Nib something to read",
+    "body": "Choose a file, paste a link or add text. Nib can read PDFs, documents, spreadsheets, EPUBs, web pages and YouTube transcripts.",
+    "pasteLink": "Paste a link"
   },
   "formats": {
     "text": "Text",

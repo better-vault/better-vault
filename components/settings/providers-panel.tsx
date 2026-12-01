@@ -10,6 +10,7 @@ import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { Field } from "@/components/common/field";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { ProviderIcon } from "@/components/provider-icon";
 import { Button, buttonVariants } from "@/components/panelui/button";
@@ -143,6 +144,7 @@ function ProviderForm({
   const { t: tCommon } = useTranslation();
   const info = providers[id];
   const keyId = useId();
+  const keyHintId = useId();
   const urlId = useId();
   const contextId = useId();
   const modelId = useId();
@@ -153,7 +155,10 @@ function ProviderForm({
   const [showKey, setShowKey] = useState(false);
   const [newModel, setNewModel] = useState("");
   const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<{
+    text: string;
+    kind: "offline" | "key" | "other";
+  } | null>(null);
 
   const save = (patch: Partial<ProviderSettings>) => void updateProvider(id, patch);
   const openCodePlan = baseURL === openCodeAddress.go ? "go" : "zen";
@@ -184,7 +189,13 @@ function ProviderForm({
       if (!response.ok || !body.models) throw new Error(body.error ?? response.statusText);
       await updateProvider(id, { models: body.models, contextTokens: body.contextTokens ?? {} });
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : String(error));
+      const text = error instanceof Error ? error.message : String(error);
+      const kind = !navigator.onLine
+        ? "offline"
+        : info.needsKey && !saved.chatgpt && /^40[13](?=[:\s])/.test(text)
+          ? "key"
+          : "other";
+      setLoadError({ text, kind });
     } finally {
       setLoading(false);
     }
@@ -267,6 +278,8 @@ function ProviderForm({
               <Input.Group>
                 <Input
                   id={keyId}
+                  aria-label={t("providers.apiKey")}
+                  aria-describedby={!apiKey.trim() ? keyHintId : undefined}
                   type={showKey ? "text" : "password"}
                   autoComplete="off"
                   spellCheck={false}
@@ -295,6 +308,19 @@ function ProviderForm({
                   </button>
                 </Input.Addon>
               </Input.Group>
+              {!apiKey.trim() ? (
+                <div id={keyHintId}>
+                  <NibEmpty
+                    pose="key"
+                    size="s"
+                    layout="inline"
+                    heading="h3"
+                    title={t("providers.keyHint")}
+                    className="w-fit px-0 py-0.5 [&_h3]:text-xs [&_h3]:font-normal [&_h3]:text-muted-foreground"
+                    imageClassName="h-10 max-w-14"
+                  />
+                </div>
+              ) : null}
             </Field>
           ) : (
             <Field label={t("providers.baseURL")} htmlFor={urlId}>
@@ -328,6 +354,7 @@ function ProviderForm({
                 action={
                   <button
                     type="button"
+                    aria-label={loading ? t("providers.refreshing") : t("providers.refresh")}
                     disabled={!canLoad || loading}
                     onClick={loadModels}
                     className="inline-flex cursor-pointer items-center gap-1 text-foreground underline-offset-4 hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-50"
@@ -340,7 +367,7 @@ function ProviderForm({
                 }
                 hint={
                   loadError
-                    ? t("providers.loadFailed", { error: loadError })
+                    ? undefined
                     : saved.models.length > 0
                       ? t("providers.modelsLoaded", { count: saved.models.length })
                       : info.local
@@ -348,6 +375,37 @@ function ProviderForm({
                         : t("providers.modelsSuggested", { name: info.name })
                 }
               >
+                {loadError ? (
+                  <div role="alert">
+                    {loadError.kind === "other" ? (
+                      <p className="text-xs text-destructive">
+                        {t("providers.loadFailed", { error: loadError.text })}
+                      </p>
+                    ) : (
+                      <NibEmpty
+                        pose={loadError.kind === "offline" ? "sleep" : "puzzled"}
+                        size="s"
+                        title={
+                          loadError.kind === "offline"
+                            ? tCommon("status.offline")
+                            : t("providers.keyRefused")
+                        }
+                        text={t("providers.loadFailed", { error: loadError.text })}
+                        className="rounded-2xl bg-muted/50"
+                      >
+                        {loadError.kind === "key" ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => document.getElementById(keyId)?.focus()}
+                          >
+                            {t("providers.checkKey")}
+                          </Button>
+                        ) : null}
+                      </NibEmpty>
+                    )}
+                  </div>
+                ) : null}
                 {models.length > 0 ? (
                   <ScrollArea className="rounded-xl border" viewportClassName="max-h-48">
                     <ul className="flex flex-wrap gap-1.5 p-2">

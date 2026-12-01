@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { useVaultName } from "@/components/home/vault-name";
+import { NibEmpty } from "@/components/nib/nib-empty";
+import { Button } from "@/components/panelui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { SettingsSheet } from "@/components/settings/settings-sheet";
 import { botAccess, canCreateBots, fullAccess } from "@/lib/bot/access";
 import { starterBots } from "@/lib/bot/starters";
@@ -77,6 +80,19 @@ export default function BotView() {
 
   if (!bots) return null;
 
+  const empty = (
+            <NibEmpty
+              pose="team"
+              title={t("roster.emptyTitle")}
+              text={t("roster.emptyBody")}
+              className="min-h-full"
+            >
+              <Button size="lg" onClick={() => setEditing({ mode: "create" })}>
+                {t("roster.newBot")}
+              </Button>
+            </NibEmpty>
+  );
+
   return (
     // Two cards, like the Skills page: the roster, and the open bot's thread.
     <div className="flex h-full min-h-0 gap-2">
@@ -90,6 +106,7 @@ export default function BotView() {
           bots={bots}
           selected={shown?.id ?? null}
           onSelect={select}
+          empty={empty}
           onCreate={() => setEditing({ mode: "create" })}
         />
       </aside>
@@ -111,9 +128,7 @@ export default function BotView() {
             onOpenSettings={() => setSettingsOpen(true)}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-            {t("thread.select")}
-          </div>
+          <ScrollArea className="h-full">{empty}</ScrollArea>
         )}
       </section>
 

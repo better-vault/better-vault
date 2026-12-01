@@ -27,10 +27,10 @@
     "searching": "Searching the web…"
   },
   "empty": {
-    "title": "Ask your sources",
+    "title": "Ask away",
     "body_one": "Answers come from your selected source, with citations.",
     "body_other": "Answers come from your {{count}} selected sources, with citations.",
-    "noSources": "Add a source to begin, or switch to Web to ask anything.",
+    "noSources": "Nib answers from your sources and shows the passage. Add a source, or switch to Web.",
     "suggestions": {
       "summary": "Summarize the key ideas",
       "questions": "What questions do these sources answer?",

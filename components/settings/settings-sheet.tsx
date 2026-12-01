@@ -265,7 +265,11 @@ export function SettingsSheet({ open: openProp, onOpenChange, trigger, page }: S
           <Sheet.Next name="account" closeLabel={tCommon("actions.close")}>
             <AccountPanel />
           </Sheet.Next>
-          <Sheet.Next name="subscription" closeLabel={tCommon("actions.close")}>
+          <Sheet.Next
+            name="subscription"
+            closeLabel={tCommon("actions.close")}
+            className="w-[min(26.875rem,calc(100vw-2*var(--sheet-gap)))]"
+          >
             <SubscriptionPanel />
           </Sheet.Next>
           <Sheet.Next name="providers" closeLabel={tCommon("actions.close")}>

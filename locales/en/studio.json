@@ -69,8 +69,8 @@
     }
   },
   "view": {
-    "emptyTitle": "Nothing created yet",
-    "emptyBody": "Use Add at the top left to create a report, flashcards, a quiz, a mind map and more.",
+    "emptyTitle": "What shall we make?",
+    "emptyBody": "Use Create at the top left to make flashcards, an Audio Overview, a report, a mind map and more.",
     "openStudio": "Open Studio",
     "all": "All outputs",
     "generatingBody": "This can take a minute. You can keep working meanwhile.",

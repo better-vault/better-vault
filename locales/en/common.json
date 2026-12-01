@@ -24,7 +24,8 @@
     "loading": "Loading…",
     "generating": "Generating…",
     "error": "Something went wrong",
-    "saved": "Saved"
+    "saved": "Saved",
+    "offline": "You are offline"
   },
   "badges": {
     "new": "New",

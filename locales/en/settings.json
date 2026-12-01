@@ -77,7 +77,10 @@
     "opencodeDownload": "Download",
     "opencodeTitle": "OpenCode on this computer",
     "opencodeIdle": "Not checked yet. A Zen or Go key works without it.",
-    "opencodeCheckAgain": "Check again"
+    "opencodeCheckAgain": "Check again",
+    "keyHint": "Your key is stored on this device.",
+    "keyRefused": "That key didn’t work",
+    "checkKey": "Check the key"
   },
   "appearance": {
     "title": "Appearance",
@@ -481,7 +484,7 @@
   },
   "subscription": {
     "title": "Subscription",
-    "description": "Optional plans for Better Vault AI and Cloud. The app stays free with your own keys.",
+    "description": "Ask without an API key. The app stays free with your own keys.",
     "plans": {
       "pro": "Pro",
       "max": "Max"
@@ -540,7 +543,11 @@
     "syncedAt": "Synced {{when}}. Signing in on another device brings them back.",
     "syncNever": "Not synced yet. It starts in a moment.",
     "syncOff": "Off: they stay on this device only.",
-    "syncError": "Couldn't sync: {{error}}"
+    "syncError": "Couldn't sync: {{error}}",
+    "remainingLabel": "AI credits left",
+    "creditsOf": "Of {{total}} included",
+    "outOfInk": "Out of ink",
+    "outOfInkUntil": "Out of ink until {{date}}"
   },
   "plugins": {
     "title": "Plugins",
@@ -550,8 +557,8 @@
     "installed": "Installed {{name}}. Turn it on to use it.",
     "notJson": "{{name}} is not a plugin file.",
     "invalid": "{{name}} can't be installed: {{error}}",
-    "emptyTitle": "No plugins yet",
-    "emptyBody": "Ask an agent such as Claude Code to build one: allow Plugins in Settings → MCP, then describe the panel you want and where it should go.",
+    "emptyTitle": "Make it yours",
+    "emptyBody": "Pick a plugin or have an agent build one.",
     "safety": "Plugins run in a sandbox with no network and can't see your keys or settings. A plugin you turn on can read and change only what you allow here, so install plugins you trust.",
     "meta": "{{version}} · by {{by}}",
     "byYou": "you",

@@ -1,8 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import {
   Kloq,
   KloqNav,
   KloqToolbar,
+  filterVisibleEvents,
+  projectEvents,
+  useCalendarSources,
+  useKloq,
+  useKloqSettings,
+  useKloqStore,
   type CalEvent,
   type PersistenceAdapter,
 } from "@/components/kloq";
@@ -22,6 +30,7 @@ export default function CalendarView() {
   const settings = useCalendarSettings();
   // kloq loads entries once; a new key reloads it after a subscription changes them.
   const [revision, setRevision] = useState(0);
+  const [loadedRevision, setLoadedRevision] = useState(-1);
 
   useEffect(() => {
     const reload = () => setRevision((value) => value + 1);
@@ -32,16 +41,20 @@ export default function CalendarView() {
 
   const persistence = useMemo<PersistenceAdapter>(
     () => ({
-      load: async () => (await calendarStore.load()) as unknown as CalEvent[],
+      load: async () => {
+        const events = (await calendarStore.load()) as unknown as CalEvent[];
+        setLoadedRevision((loaded) => Math.max(loaded, revision));
+        return events;
+      },
       save: (events) => {
         void calendarStore.save(events as unknown as CalendarEntry[]);
       },
     }),
-    [],
+    [revision],
   );
   if (!settings) return null;
   return (
-    <div className="h-full min-h-0">
+    <div className="relative h-full min-h-0">
       <Kloq
         key={revision}
         defaultEvents={[]}
@@ -59,7 +72,40 @@ export default function CalendarView() {
         <KloqToolbar>
           <KloqNav />
         </KloqToolbar>
+        {loadedRevision === revision ? <EmptyWeek /> : null}
       </Kloq>
     </div>
+  );
+}
+
+/** An overlay on the visible week. Calendar gestures pass through it. */
+function EmptyWeek() {
+  const { t } = useTranslation("home");
+  const { ready, view, viewSetting } = useKloq();
+  const store = useKloqStore();
+  const events = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+  const { sources } = useCalendarSources();
+  const { dayStartMin, dayEndMin, displayZone } = useKloqSettings();
+  const isWeek = ready && viewSetting === "week";
+  const hasEvents = useMemo(
+    () => isWeek && projectEvents(filterVisibleEvents(events, sources), view, {
+      dayStartMin,
+      dayEndMin,
+      timeZone: displayZone,
+    }).all.length > 0,
+    [isWeek, events, sources, view, dayStartMin, dayEndMin, displayZone],
+  );
+  if (!isWeek || hasEvents) return null;
+
+  return (
+    <NibEmpty
+      pose="sleep"
+      size="s"
+      layout="inline"
+      title={t("calendar.emptyWeek")}
+      text={t("calendar.emptyWeekBody")}
+      className="pointer-events-none absolute end-5 bottom-5 z-10 w-auto max-w-96 rounded-[1.75rem] bg-pad px-6 py-4 text-on-pad"
+      imageClassName="h-24 max-w-32"
+    />
   );
 }

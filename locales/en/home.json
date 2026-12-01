@@ -134,8 +134,8 @@
     "recent": "Recent",
     "search": "Search",
     "importFiles": "Import files",
-    "emptyTitle": "This vault is empty",
-    "emptyBody": "Start a notebook, or drop PDF, Markdown and text files anywhere on this page.",
+    "emptyTitle": "Nothing in the vault yet",
+    "emptyBody": "Drop files anywhere on this page, or start a notebook and paste a link.",
     "sidebar": "Vault sidebar",
     "switch": "Switch vault",
     "appTitle": "better-vault",
@@ -143,7 +143,9 @@
     "all": "All notebooks",
     "emptyFolder": "Nothing here yet",
     "itemCount_one": "{{count}} item",
-    "itemCount_other": "{{count}} items"
+    "itemCount_other": "{{count}} items",
+    "pickUp": "Pick up where you left off",
+    "onDevice": "Saved on this device"
   },
   "toolbar": {
     "back": "Back",
@@ -157,12 +159,14 @@
     "modified": "Modified"
   },
   "calendar": {
-    "title": "Calendar"
+    "title": "Calendar",
+    "emptyWeek": "A free week",
+    "emptyWeekBody": "Drag on the calendar to add an event."
   },
   "actions": {
     "openNewTab": "Open in new tab"
   },
   "bot": {
-    "title": "Bot"
+    "title": "Bots"
   }
 }

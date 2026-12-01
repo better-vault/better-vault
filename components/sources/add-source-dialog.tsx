@@ -3,7 +3,6 @@ import {
   CloudUploadIcon,
   Globe02Icon,
   Link01Icon,
-  Loading03Icon,
   TextIcon,
   YoutubeIcon,
 } from "@hugeicons/core-free-icons";
@@ -12,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Field } from "@/components/common/field";
 import { Segmented } from "@/components/common/segmented";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { Dialog } from "@/components/panelui/dialog";
@@ -33,16 +33,22 @@ import { googlePicker } from "@/lib/storage/clients/google-drive";
 import { isStorageReady, useStorageSettings } from "@/lib/storage/settings";
 import { cn } from "@/lib/utils";
 
-type Mode = "file" | "cloud" | "url" | "text";
+export type AddSourceMode = "file" | "cloud" | "url" | "text";
 
 interface AddSourceDialogProps {
   notebookId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialMode: AddSourceMode;
 }
 
 /** Adds sources from files, storage, a link (a web page or a YouTube video) or pasted text. */
-export function AddSourceDialog({ notebookId, open, onOpenChange }: AddSourceDialogProps) {
+export function AddSourceDialog({
+  notebookId,
+  open,
+  onOpenChange,
+  initialMode,
+}: AddSourceDialogProps) {
   const { t } = useTranslation("sources");
   const { t: tCommon } = useTranslation();
   // Google's Picker opens over the dialog, outside it: a press or Escape there must not close it.
@@ -56,13 +62,26 @@ export function AddSourceDialog({ notebookId, open, onOpenChange }: AddSourceDia
     >
       <Dialog.Content size="lg" closeLabel={tCommon("actions.close")}>
         <Dialog.Header title={t("addDialog.title")} description={t("addDialog.description")} />
-        <AddSourceForm notebookId={notebookId} onDone={() => onOpenChange(false)} />
+        <AddSourceForm
+          key={initialMode}
+          notebookId={notebookId}
+          initialMode={initialMode}
+          onDone={() => onOpenChange(false)}
+        />
       </Dialog.Content>
     </Dialog>
   );
 }
 
-function AddSourceForm({ notebookId, onDone }: { notebookId: string; onDone: () => void }) {
+function AddSourceForm({
+  notebookId,
+  onDone,
+  initialMode,
+}: {
+  notebookId: string;
+  onDone: () => void;
+  initialMode: AddSourceMode;
+}) {
   const { t } = useTranslation("sources");
   const { t: tCommon } = useTranslation();
   const formId = useId();
@@ -70,7 +89,7 @@ function AddSourceForm({ notebookId, onDone }: { notebookId: string; onDone: () 
   const titleId = useId();
   const textId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [mode, setMode] = useState<Mode>("file");
+  const [mode, setMode] = useState<AddSourceMode>(initialMode);
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -139,7 +158,7 @@ function AddSourceForm({ notebookId, onDone }: { notebookId: string; onDone: () 
   return (
     <>
       <Dialog.Body>
-        <Segmented<Mode>
+        <Segmented<AddSourceMode>
           aria-label={t("addDialog.title")}
           value={mode}
           onValueChange={(next) => {
@@ -202,16 +221,24 @@ function AddSourceForm({ notebookId, onDone }: { notebookId: string; onDone: () 
               dragging && "border-info bg-info/5",
             )}
           >
-            <span className="flex size-12 items-center justify-center rounded-full bg-muted">
-              <Icon
-                icon={busy ? Loading03Icon : CloudUploadIcon}
-                size={22}
-                className={busy ? "animate-spin" : undefined}
-              />
-            </span>
-            <p className="text-sm font-medium">
-              {busy ? t("addDialog.adding") : t("addDialog.drop")}
-            </p>
+            {busy ? (
+              <div role="status">
+                <NibEmpty
+                  pose="teach"
+                  size="s"
+                  title={t("addDialog.adding")}
+                  className="p-0"
+                  imageClassName="h-20"
+                />
+              </div>
+            ) : (
+              <>
+                <span className="flex size-12 items-center justify-center rounded-full bg-muted">
+                  <Icon icon={CloudUploadIcon} size={22} />
+                </span>
+                <p className="text-sm font-medium">{t("addDialog.drop")}</p>
+              </>
+            )}
             <Button
               type="button"
               variant="outline"

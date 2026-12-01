@@ -24,6 +24,7 @@ import {
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMatch, useNavigate } from "react-router";
+import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
 import { Command } from "@/components/panelui/command";
 import { useTheme, type Theme } from "@/components/providers/theme-provider";
@@ -391,7 +392,16 @@ export function CommandPalette() {
             ) : null}
             {nothing ? (
               <Command.Empty>
-                {searchIndex.ready ? t("command.empty", { query }) : t("command.indexing")}
+                {searchIndex.ready ? (
+                  <NibEmpty
+                    pose="puzzled"
+                    size="s"
+                    title={t("command.empty", { query })}
+                    className="p-0"
+                  />
+                ) : (
+                  t("command.indexing")
+                )}
               </Command.Empty>
             ) : null}
           </Command.List>
