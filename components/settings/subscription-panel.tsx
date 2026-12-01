@@ -91,6 +91,8 @@ export function SubscriptionPanel() {
               {t("subscription.description")}
             </Sheet.Description>
           )}
+          {/* The sheet's own close button takes the sheet's theme, which is lost on this ground. */}
+          <Sheet.Close className="absolute end-4 top-4 z-10 bg-card/70 text-on-pad hover:bg-card hover:text-on-pad" />
           <Nib pose="bottle" className="h-36 w-full object-contain object-bottom sm:h-44" />
         </div>
       </Sheet.Header>
