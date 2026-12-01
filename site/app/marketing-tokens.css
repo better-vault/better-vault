@@ -28,3 +28,9 @@
 @theme inline {
   --font-display: var(--font-gabarito), var(--font-sans);
 }
+
+/* The marketing pages' margins: text columns stop at 1200px and framed panels at 1320px. */
+:root {
+  --page-inset: max(86px, calc((100vw - 1200px) / 2));
+  --page-frame: max(18px, calc((100vw - 1320px) / 2));
+}

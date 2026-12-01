@@ -1,4 +1,6 @@
 import { art, type Artwork } from "@/lib/site/art";
+import { rigs } from "@/lib/site/rigs";
+import { LiveImage } from "./live-image";
 
 interface SceneArtProps {
   name: Artwork;
@@ -27,15 +29,27 @@ export function SceneArt({ name, alt, className, preload = false }: SceneArtProp
       )}
       <picture className={className}>
         {still && <source media="(prefers-reduced-motion: reduce)" srcSet={still} />}
-        {/* Preserve the original pixels and animation of the supplied art. */}
-        <img
-          src={src}
-          alt={alt}
-          width={asset.width}
-          height={asset.height}
-          loading={preload ? "eager" : "lazy"}
-          decoding="async"
-        />
+        {rigs[name] ? (
+          <LiveImage
+            rig={name}
+            src={src}
+            alt={alt}
+            width={asset.width}
+            height={asset.height}
+            loading={preload ? "eager" : "lazy"}
+            decoding="async"
+          />
+        ) : (
+          /* Preserve the original pixels and animation of the supplied art. */
+          <img
+            src={src}
+            alt={alt}
+            width={asset.width}
+            height={asset.height}
+            loading={preload ? "eager" : "lazy"}
+            decoding="async"
+          />
+        )}
       </picture>
     </>
   );
