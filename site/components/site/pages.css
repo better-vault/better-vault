@@ -94,7 +94,7 @@
 .plugin-query { width: 194px; min-width: 0; }
 .plugin-query svg, .plugin-sort svg { position: absolute; pointer-events: none; }
 .plugin-query svg { left: 13px; }
-.plugin-query input { width: 100%; min-height: 33px; border-radius: inherit; padding-inline: 32px 12px; }
+.plugin-query input { width: 100%; min-height: 33px; border-radius: inherit; padding-inline: 38px 12px; }
 .plugin-query input::placeholder { color: var(--color-site-muted); }
 .plugin-sort svg { right: 13px; }
 .plugin-sort select { min-height: 33px; padding-inline: 14px 32px; border-radius: inherit; appearance: none; cursor: pointer; }
