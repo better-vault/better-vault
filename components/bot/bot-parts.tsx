@@ -54,7 +54,7 @@ export function ToolEvent({ part, bots }: { part: ToolPart; bots: Bot[] }) {
         {target ? (
           <BotAvatar
             avatar={target.avatar}
-            size={22}
+            size={40}
 
             mood={running ? "thinking" : "idle"}
           />

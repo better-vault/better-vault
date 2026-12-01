@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Nib, the better-vault character, keeps you company in Flashcards, Quiz and wherever there is nothing yet.
 - Data table: sort by any column, find rows, read it as cards or a chart, see totals, and open a row to ask about it in the chat.
 - The update alert: what is new, the download's size and progress, and a parcel that lands as it downloads.
+- Bots have a new character: a seated robot that thinks, waves and cheers, in every colour, hat, face and neck item it had. Bots you made keep their look.
 - Notes show who wrote them: a note made by a bot or by an agent over MCP says so beside its title, in the list and in the graph, and `read_note` tells agents too.
 - Notes: frontmatter is drawn as a properties line while you edit; click it to edit the YAML.
 - Audio Overviews: the hosts sit at the microphones, and the one speaking moves with the recording's sound.
@@ -32,6 +33,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The New bot dialog fits a phone's screen.
+- The empty week's hint in the calendar can be closed, and the subscription sheet's close button stays visible in dark mode.
 - A page that fails to load the first time shows the error page instead of a blank one.
 - Website: moving between pages no longer puts a page's content under the navigation bar.
 - Website: every docs page's Markdown (`/llms.mdx/…`, "Copy Markdown" and what agents read) answered with a server error.

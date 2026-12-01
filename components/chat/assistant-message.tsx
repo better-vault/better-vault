@@ -221,7 +221,7 @@ export function AssistantMessage({
   // its column stays while the answer streams, so the text does not move.
   return (
     <div className="flex items-start gap-3">
-      <div className="mt-0.5 flex w-[30px] shrink-0 justify-center">
+      <div className="mt-0.5 flex w-11 shrink-0 justify-center">
         {!streaming && (text || hasVisual) ? <AnswerAvatar avatar={avatar} fresh={isLast} /> : null}
       </div>
       <div className="min-w-0 flex-1">{answer}</div>

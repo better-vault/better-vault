@@ -74,7 +74,8 @@ const dialogVariants = tv({
   slots: {
     backdrop:
       'fixed inset-0 z-50 bg-black/40 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none',
-    viewport: 'fixed inset-0 z-50 grid place-items-center overflow-hidden p-4 max-sm:items-end max-sm:p-2',
+    // Changed from Panel: the column is held to the screen, or a row that scrolls sideways widens it on a phone.
+    viewport: 'fixed inset-0 z-50 grid grid-cols-[minmax(0,1fr)] place-items-center overflow-hidden p-4 max-sm:items-end max-sm:p-2',
     shell: [
       'relative flex max-h-[calc(100dvh-2rem)] w-full min-h-0 flex-col text-popover-foreground outline-none max-sm:max-h-[calc(100dvh-1rem)]',
       // A dialog opened from this one steps it back, smaller and veiled, so

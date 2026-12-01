@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { botColor } from "@/lib/bot/colors";
 import { botLook } from "@/lib/bot/look";
 import type { BotAvatar as BotLook } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
@@ -9,8 +8,8 @@ import type { Mood } from "./character/pose";
 export type BotMood = Mood;
 
 /**
- * A bot's face: better-vault's character (./character), a soft rounded head
- * that turns in 3D, in the bot's colour and wearing its items. Its mood shows
+ * A bot: better-vault's seated robot (./character), in the bot's colour and
+ * wearing its items. Where it is small, only its face is shown. Its mood shows
  * what the bot is doing (thinking while it works, happy when it is done), so
  * no spinner is needed.
  */
@@ -20,6 +19,7 @@ export function BotAvatar({
   mood = "idle",
   followPointer = false,
   still = false,
+  close,
   label = "",
   className,
 }: {
@@ -29,22 +29,21 @@ export function BotAvatar({
   followPointer?: boolean;
   /** One drawing at rest, never animated: for rows of small previews. */
   still?: boolean;
+  /** Only the part where this slot's item is worn. */
+  close?: CharacterOptions["close"];
   /** Its accessible name; empty when a name is shown beside it. */
   label?: string;
   className?: string;
 }) {
-  const host = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLCanvasElement>(null);
   const mounted = useRef<MountedCharacter | null>(null);
-  const look = botLook(avatar);
-  const color = botColor(look.color);
   const options: CharacterOptions = {
-    look,
-    body: color.body,
-    eyes: color.eyes,
+    look: botLook(avatar),
+    size,
     mood,
     followPointer,
     still,
-    label,
+    close,
   };
 
   useEffect(() => {
@@ -63,8 +62,10 @@ export function BotAvatar({
   });
 
   return (
-    <div
+    <canvas
       ref={host}
+      role={label ? "img" : undefined}
+      aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
       className={cn("shrink-0", className)}
       style={{ width: size, height: size }}

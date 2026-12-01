@@ -111,24 +111,25 @@ function ThreadHeader({
   return (
     <div
       data-window-bar
-      className="grid min-h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-3"
+      className="flex min-h-[4.5rem] shrink-0 items-center gap-3 border-b px-3 py-2.5 md:px-6"
     >
-      <div>
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label={t("thread.back")}
-          title={t("thread.back")}
-          className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden"
-        >
-          <Icon icon={ArrowLeft01Icon} size={18} />
-        </button>
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label={t("thread.back")}
+        title={t("thread.back")}
+        className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+      >
+        <Icon icon={ArrowLeft01Icon} size={18} className="rtl:rotate-180" />
+      </button>
+      <BotAvatar avatar={bot.avatar} size={50} mood={moodOf(state)} followPointer />
+      <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-3">
+        <h2 className="truncate font-semibold">{bot.name}</h2>
+        {bot.title ? (
+          <p className="truncate text-xs text-muted-foreground sm:text-sm">{bot.title}</p>
+        ) : null}
       </div>
-      <div className="flex min-w-0 items-center gap-2 rounded-full bg-muted/60 py-1 ps-1.5 pe-3.5">
-        <BotAvatar avatar={bot.avatar} size={28} mood={moodOf(state)} followPointer />
-        <span className="truncate text-sm font-medium">{bot.name}</span>
-      </div>
-      <div className="flex justify-end">
+      <div className="flex shrink-0 justify-end">
         <Menu>
           <Menu.Trigger
             aria-label={t("menu.label")}
@@ -247,7 +248,7 @@ function ThreadBody({
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pt-2 pb-6">
           {messages.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-16 text-center">
-              <BotAvatar avatar={bot.avatar} size={112} mood={moodOf(state)} followPointer />
+              <BotAvatar avatar={bot.avatar} size={142} mood={moodOf(state)} followPointer />
               <p className="text-lg font-semibold tracking-tight">
                 {t("thread.emptyTitle", { name: bot.name })}
               </p>
@@ -446,7 +447,7 @@ function BotTurn({
   const finished = avatar !== null && blocks.some((block) => block.kind === "text");
   return (
     <div className="flex items-start gap-2">
-      <div className="flex w-8 shrink-0 justify-center pt-1">
+      <div className="flex w-11 shrink-0 justify-center">
         {finished ? <AnswerAvatar avatar={avatar} fresh={fresh} /> : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
@@ -505,7 +506,7 @@ function TypingIndicator({ bot }: { bot: Bot }) {
   const { t } = useTranslation("bot");
   return (
     <div role="status" className="flex items-start gap-2">
-      <BotAvatar avatar={bot.avatar} size={32} mood="thinking" />
+      <BotAvatar avatar={bot.avatar} size={44} mood="thinking" />
       <div
         aria-hidden
         className="flex h-10 items-center gap-1.5 rounded-[1.25rem] rounded-es-md bg-muted px-4"

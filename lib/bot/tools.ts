@@ -92,7 +92,7 @@ export const botToolSchemas = {
     head: z.enum(headItems).optional().describe("What the character wears on its head"),
     face: z.enum(faceItems).optional().describe("What it wears on its face"),
     neck: z.enum(neckItems).optional().describe("What it wears at its neck"),
-    color: z.enum(botColorKeys as [string, ...string[]]).optional(),
+    color: z.enum(botColorKeys).optional(),
     notebooks: z.boolean().optional().describe("May read notebooks and sources (default true)"),
     notes: z.enum(["none", "read", "write"]).optional().describe("Notes access (default read)"),
     calendar: z

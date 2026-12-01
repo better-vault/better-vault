@@ -1,122 +1,67 @@
 import { describe, expect, it } from "vitest";
+import { botColorKeys } from "@/lib/bot/colors";
 import { botLook, faceItems, headItems, neckItems } from "@/lib/bot/look";
-import { faceParts, headParts, neckParts } from "./accessories";
-import {
-  apply,
-  convexHull,
-  faceFrame,
-  frontPoint,
-  rotation,
-  silhouette,
-  surfaceSamples,
-  type V2,
-} from "./geometry";
-import { blinking, pose, stepSpring } from "./pose";
+import { paint, plain, ramps } from "./parts";
+import { frame, moment, parts, poses, rest, SIZE, type Mood } from "./pose";
 
-const projection = { cx: 50, cy: 50, scale: 30 };
+const moods = Object.keys(poses) as Mood[];
+const plainLook = botLook({ color: "chart-3" });
+const drawn = (name: string) => name in plain || name in paint;
 
-describe("character geometry", () => {
-  it("draws a closed, convex outline that stays within the head", () => {
-    const samples = surfaceSamples(16, 32);
-    const m = rotation({ yaw: -0.24, pitch: 0.16, roll: 0 });
-    const projected = samples.map((p): V2 => {
-      const q = apply(m, p);
-      return [50 + q[0] * 30, 50 - q[1] * 30];
-    });
-    const hull = convexHull(projected);
-    expect(hull.length).toBeGreaterThan(8);
-    // Convex: every turn has the same sign.
-    const turns = hull.map((p, i) => {
-      const a = hull[(i + 1) % hull.length];
-      const b = hull[(i + 2) % hull.length];
-      return Math.sign((a[0] - p[0]) * (b[1] - p[1]) - (a[1] - p[1]) * (b[0] - p[0]));
-    });
-    expect(new Set(turns.filter(Boolean)).size).toBe(1);
-    for (const [x, y] of hull) {
-      expect(Math.hypot(x - 50, y - 50)).toBeLessThan(30 * 1.75);
+describe("the character's parts", () => {
+  it("has a drawing for every item and shades for every colour", () => {
+    for (const head of headItems) if (head !== "none") expect(drawn(`head-${head}`)).toBe(true);
+    for (const face of faceItems) if (face !== "none") expect(drawn(`face-${face}`)).toBe(true);
+    for (const neck of neckItems) if (neck !== "none") expect(drawn(`neck-${neck}`)).toBe(true);
+    for (const color of botColorKeys) expect(ramps[color].split(" ").length).toBeGreaterThan(8);
+  });
+
+  it("keeps every part inside the drawing", () => {
+    for (const [, , width, height, left, top] of [
+      ...Object.values(plain),
+      ...Object.values(paint),
+    ]) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(left + width).toBeLessThanOrEqual(SIZE);
+      expect(top + height).toBeLessThanOrEqual(SIZE);
     }
-    const d = silhouette(m, samples, projection);
-    expect(d.startsWith("M")).toBe(true);
-    expect(d.endsWith("Z")).toBe(true);
   });
 
-  it("puts features on the front and turns them away with the head", () => {
-    const { point } = frontPoint(0, 0);
-    expect(point[2]).toBeGreaterThan(0.8);
-    const ahead = faceFrame(rotation({ yaw: 0, pitch: 0, roll: 0 }), 0.3, 0, projection);
-    expect(ahead.facing).toBeCloseTo(1, 1);
-    expect(ahead.matrix[4]).toBeCloseTo(59, 0);
-    const away = faceFrame(rotation({ yaw: Math.PI, pitch: 0, roll: 0 }), 0.3, 0, projection);
-    expect(away.facing).toBeLessThan(0);
-    // Turning right moves the face right; tipping down shows the top.
-    const right = faceFrame(rotation({ yaw: 0.4, pitch: 0, roll: 0 }), 0, 0, projection);
-    expect(right.matrix[4]).toBeGreaterThan(50);
-    const top = apply(rotation({ yaw: 0, pitch: 0.3, roll: 0 }), [0, 1, 0]);
-    expect(top[2]).toBeGreaterThan(0);
-  });
-});
-
-describe("character pose", () => {
-  it("is the same for the same input, and differs between characters", () => {
-    const a = pose({ time: 3.2, mood: "idle", seed: 1 });
-    expect(pose({ time: 3.2, mood: "idle", seed: 1 })).toEqual(a);
-    expect(pose({ time: 3.2, mood: "idle", seed: 2 })).not.toEqual(a);
+  it("puts the hat over the face, and the lifted arms in front", () => {
+    const look = { ...plainLook, head: "crown", face: "blush", neck: "tie" } as const;
+    const list = parts(look, "thinking");
+    expect(list.body).toEqual(["body-thinking", "neck-tie"]);
+    expect(list.head).toEqual(["head", "eyes-open", "face-blush", "head-crown"]);
+    expect(list.front).toEqual(["front-thinking"]);
   });
 
-  it("blinks now and then, and moods change the face", () => {
-    const blinks = Array.from({ length: 2000 }, (_, i) => blinking(i / 100, 7)).filter(
-      (v) => v > 0.5,
-    );
-    expect(blinks.length).toBeGreaterThan(5);
-    expect(pose({ time: 1, mood: "happy", seed: 1 }).happy).toBe(1);
-    expect(pose({ time: 1, mood: "thinking", seed: 1 }).gazeY).toBeLessThan(0);
-    const still = pose({ time: 5, mood: "idle", seed: 1, reducedMotion: true });
-    expect([still.blink, still.lift]).toEqual([0, 0]);
-  });
-
-  it("looks where it is told, and springs settle", () => {
-    const right = pose({
-      time: 0,
-      mood: "idle",
-      seed: 1,
-      look: { x: 1, y: 0 },
-      reducedMotion: true,
-    });
-    expect(right.yaw).toBeGreaterThan(0.2);
-    expect(right.gazeX).toBeGreaterThan(0.5);
-    const spring = { value: 0, velocity: 0 };
-    for (let i = 0; i < 120; i++) stepSpring(spring, 1, 1 / 60, 70);
-    expect(spring.value).toBeCloseTo(1, 2);
+  it("changes the eyes with the mood, a blink and what is worn", () => {
+    const eyes = (mood: Mood, face = "none", blink = false) =>
+      parts({ ...plainLook, face } as typeof plainLook, mood, blink).head[1];
+    expect(eyes("idle")).toBe("eyes-open");
+    expect(eyes("idle", "none", true)).toBe("eyes-blink");
+    expect(eyes("happy")).toBe("eyes-happy");
+    expect(eyes("idle", "star-glasses")).toBe("eyes-small");
+    expect(eyes("idle", "sunglasses")).toBe("face-sunglasses");
   });
 });
 
-describe("bot looks", () => {
-  it("reads old shapes as looks and drops unknown items", () => {
-    expect(botLook({ color: "chart-2", shape: "raven" })).toEqual({
-      color: "chart-2",
-      head: "top-hat",
-      face: "monocle",
-      neck: "none",
-    });
-    expect(botLook({ color: "chart-3", head: "dragon", face: "mustache" })).toEqual({
-      color: "chart-3",
-      head: "none",
-      face: "mustache",
-      neck: "none",
-    });
-  });
-
-  it("has a drawing for every item", () => {
-    for (const [items, parts] of [
-      [headItems, headParts],
-      [faceItems, faceParts],
-      [neckItems, neckParts],
-    ] as const) {
-      for (const item of items) {
-        const drawn = (parts as Record<string, unknown[]>)[item];
-        expect(drawn, item).toBeDefined();
-        if (item !== "none") expect(drawn.length, item).toBeGreaterThan(0);
+describe("the character's movement", () => {
+  it("stays near its mood's pose", () => {
+    for (const mood of moods)
+      for (let time = 0; time < 20; time += 0.1) {
+        const at = moment(mood, time);
+        expect(Math.abs(at.lean - rest(mood).lean)).toBeLessThanOrEqual(poses[mood].sway);
+        expect(Math.abs(at.dy - rest(mood).dy)).toBeLessThanOrEqual(poses[mood].rise);
       }
-    }
+  });
+
+  it("never blinks while happy", () => {
+    for (let time = 0; time < 20; time += 0.05) expect(moment("happy", time).blink).toBe(false);
+  });
+
+  it("shows only the face where it is small", () => {
+    expect(frame(plainLook, 18).size).toBeLessThan(frame(plainLook, 96).size);
   });
 });

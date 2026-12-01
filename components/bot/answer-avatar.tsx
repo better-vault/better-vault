@@ -17,7 +17,7 @@ export function AnswerAvatar({ avatar, fresh = false }: { avatar: BotLook; fresh
   return (
     <BotAvatar
       avatar={avatar}
-      size={30}
+      size={44}
       mood={happy ? "happy" : "idle"}
       followPointer={fresh}
       className="animate-in duration-500 zoom-in-75 fade-in motion-reduce:animate-none"

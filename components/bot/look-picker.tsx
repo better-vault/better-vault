@@ -1,10 +1,17 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { botColor, botColorKeys } from "@/lib/bot/colors";
+import { botColorKeys } from "@/lib/bot/colors";
 import { botLook, faceItems, headItems, neckItems } from "@/lib/bot/look";
 import type { BotAvatar as BotLook } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
 import { BotAvatar } from "./bot-avatar";
+import { ramps } from "./character/parts";
+
+/** The middle of a colour's shades, so a swatch is the colour the bot will have. */
+const shadeOf = (color: string) => {
+  const shades = ramps[color].split(" ");
+  return `#${shades[Math.floor(shades.length / 2)]}`;
+};
 
 /** Headwear, face, neck and colour for a character, each a row that scrolls sideways. */
 export function LookPicker({
@@ -52,7 +59,7 @@ export function LookPicker({
                 aria-label={t(`colors.${color}`)}
                 title={t(`colors.${color}`)}
                 onClick={() => onChange({ ...avatar, color })}
-                style={{ background: botColor(color).body }}
+                style={{ background: shadeOf(color) }}
                 className={cn(
                   "size-7 shrink-0 cursor-pointer rounded-full ring-offset-2 ring-offset-popover outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   avatar.color === color && "ring-2 ring-foreground",
@@ -104,17 +111,12 @@ function LookRow<Item extends string>({
               aria-label={t(`look.items.${item}` as "look.items.none")}
               title={t(`look.items.${item}` as "look.items.none")}
               onClick={() => onChoose(item)}
-              style={
-                current === item
-                  ? ({ "--bot-surface": "var(--muted)" } as CSSProperties)
-                  : undefined
-              }
               className={cn(
-                "flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+                "flex size-15 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
                 current === item && "bg-muted ring-1 ring-foreground/20",
               )}
             >
-              <BotAvatar avatar={{ ...avatar, [slot]: item }} size={44} still />
+              <BotAvatar avatar={{ ...avatar, [slot]: item }} size={60} still close={slot} />
             </button>
           ))}
         </div>

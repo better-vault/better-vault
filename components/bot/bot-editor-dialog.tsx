@@ -1,5 +1,5 @@
 import { Loading03Icon } from "@hugeicons/core-free-icons";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Field } from "@/components/common/field";
 import { Segmented } from "@/components/common/segmented";
@@ -120,7 +120,7 @@ function BotForm({
 
   return (
     <>
-      <Dialog.Body style={{ "--bot-surface": "var(--popover)" } as CSSProperties}>
+      <Dialog.Body>
         <form
           id={formId}
           className="flex flex-col gap-5"
@@ -143,7 +143,13 @@ function BotForm({
             </Tabs.List>
             <Tabs.Content value="profile" className="flex flex-col gap-5 pt-5">
               <div className="flex items-center gap-4">
-                <BotAvatar avatar={details.avatar} size={96} followPointer />
+                <BotAvatar
+                  avatar={details.avatar}
+                  size={142}
+                  followPointer
+                  className="max-sm:hidden"
+                />
+                <BotAvatar avatar={details.avatar} size={104} followPointer className="sm:hidden" />
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                   <Field label={t("editor.name")} htmlFor={nameId}>
                     <Input

@@ -1,19 +1,15 @@
-import { Add01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { Search01Icon } from "@hugeicons/core-free-icons";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
+import { Button } from "@/components/panelui/button";
 import { Input } from "@/components/panelui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Bot } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
 import { BotAvatar, type BotMood } from "./bot-avatar";
 import { useBotActivity, type BotActivity } from "./bot-runtime";
-
-/** The character is filled with what it sits on; a chosen row is a shade lighter than the card. */
-const selectedSurface = {
-  "--bot-surface": "color-mix(in oklab, var(--foreground) 10%, var(--card))",
-} as CSSProperties;
 
 const moodOf = (state: BotActivity): BotMood =>
   state === "thinking"
@@ -56,16 +52,10 @@ export function BotRoster({
         data-window-bar
         className="flex min-h-14 shrink-0 items-center gap-1 border-b py-3 ps-4 pe-3"
       >
-        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{t("roster.label")}</h2>
-        <button
-          type="button"
-          aria-label={t("roster.newBot")}
-          title={t("roster.newBot")}
-          onClick={onCreate}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-foreground text-background outline-none hover:bg-foreground/85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-        >
-          <Icon icon={Add01Icon} size={17} />
-        </button>
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("roster.label")}</h2>
+        <Button size="sm" onClick={onCreate}>
+          {t("roster.newBot")}
+        </Button>
       </div>
       <div className="border-b p-3">
         <Input.Group size="sm">
@@ -86,7 +76,7 @@ export function BotRoster({
       <ScrollArea className="min-h-0 flex-1">
         <nav aria-label={t("roster.label")} className="flex min-h-full flex-col gap-1 px-2 py-3">
           {pinned.length > 0 ? (
-            <div className="grid grid-cols-3 gap-1 pb-2">
+            <div className="grid grid-cols-2 gap-1.5 pb-3">
               {pinned.map((bot) => (
                 <PinnedTile
                   key={bot.id}
@@ -137,16 +127,15 @@ function PinnedTile({
     <button
       type="button"
       aria-current={selected ? "page" : undefined}
-      style={selected ? selectedSurface : undefined}
       onClick={onSelect}
       title={bot.title || bot.name}
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-1 pt-2 pb-2.5 transition-colors outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring",
-        selected && "bg-foreground/10 hover:bg-foreground/10",
+        "flex cursor-pointer flex-col items-center gap-2 rounded-[1.375rem] px-1 pt-3.5 pb-3 transition-colors outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring",
+        selected && "bg-muted hover:bg-muted",
       )}
     >
-      <BotAvatar avatar={bot.avatar} size={72} mood={moodOf(state)} followPointer />
-      <span className="line-clamp-2 w-full text-center text-xs leading-4 font-medium">
+      <BotAvatar avatar={bot.avatar} size={104} mood={moodOf(state)} followPointer />
+      <span className="line-clamp-2 w-full text-center text-sm leading-5 font-medium">
         {bot.name}
       </span>
     </button>
@@ -172,14 +161,13 @@ function BotRow({
     <button
       type="button"
       aria-current={selected ? "page" : undefined}
-      style={selected ? selectedSurface : undefined}
       onClick={onSelect}
       className={cn(
-        "flex w-full cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-start transition-colors outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring",
-        selected && "bg-foreground/10 hover:bg-foreground/10",
+        "flex w-full cursor-pointer items-center gap-3.5 rounded-2xl px-3 py-2.5 text-start transition-colors outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring",
+        selected && "bg-muted hover:bg-muted",
       )}
     >
-      <BotAvatar avatar={bot.avatar} size={48} mood={moodOf(state)} followPointer />
+      <BotAvatar avatar={bot.avatar} size={58} mood={moodOf(state)} followPointer />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium">{bot.name}</span>
         <span
