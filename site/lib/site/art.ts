@@ -26,10 +26,10 @@ export const art = {
   "nib-plan-free": { file: "nib-plan-free.webp", width: 836, height: 1000 },
   "nib-plan-pro": { file: "nib-plan-pro.webp", width: 1053, height: 1185 },
   "nib-plan-max": { file: "nib-plan-max.webp", width: 1200, height: 725 },
-  "scene-plugin-piano": { file: "scene-plugin-piano.png", width: 1200, height: 630 },
-  "scene-plugin-paper": { file: "scene-plugin-paper.png", width: 1200, height: 630 },
-  "scene-plugin-terminal": { file: "scene-plugin-terminal.png", width: 1200, height: 630 },
-  "scene-plugin-stats": { file: "scene-plugin-stats.png", width: 1200, height: 630 },
+  "scene-plugin-piano": { file: "scene-plugin-piano.webp", width: 2400, height: 1260 },
+  "scene-plugin-paper": { file: "scene-plugin-paper.webp", width: 2400, height: 1260 },
+  "scene-plugin-terminal": { file: "scene-plugin-terminal.webp", width: 2400, height: 1260 },
+  "scene-plugin-stats": { file: "scene-plugin-stats.webp", width: 2400, height: 1260 },
   "nib-mark": { file: "nib-mark.png", width: 1254, height: 1254 },
 } as const;
 

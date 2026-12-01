@@ -5,7 +5,9 @@ import { Alert02Icon, ArrowLeft01Icon, Github01Icon, StarIcon } from "@hugeicons
 import { HugeiconsIcon } from "@hugeicons/react";
 import { buttonVariants } from "@/components/panelui/button";
 import { PluginIcon } from "@/components/site/plugins/plugin-icon";
+import { art } from "@/lib/site/art";
 import { absoluteUrl } from "@/lib/site/config";
+import { pluginCovers, pluginShot } from "@/lib/site/plugin-pictures";
 import {
   avatarUrl,
   describeAdds,
@@ -36,6 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PluginPage({ params }: Props) {
   const plugin = await getPlugin((await params).id);
   if (!plugin) notFound();
+  const localCover = plugin.cover ? pluginCovers[plugin.cover as keyof typeof pluginCovers] : undefined;
   const updated = plugin.updatedAt
     ? new Date(plugin.updatedAt).toLocaleDateString("en", { dateStyle: "long" })
     : null;
@@ -54,7 +57,7 @@ export default async function PluginPage({ params }: Props) {
         {plugin.cover ? (
           // eslint-disable-next-line @next/next/no-img-element -- pictures from the plugins repo
           <img
-            src={rawUrl(plugin.cover)}
+            src={localCover ? `/art/${art[localCover].file}` : rawUrl(plugin.cover)}
             alt={`${plugin.name} plugin preview`}
             width={1200}
             height={630}
@@ -98,7 +101,7 @@ export default async function PluginPage({ params }: Props) {
           <div className="grid gap-3 sm:grid-cols-2">
             {plugin.screenshots.map((path, index) => (
               // eslint-disable-next-line @next/next/no-img-element -- pictures from the plugins repo
-              <img key={path} src={rawUrl(path)} alt={`${plugin.name} screenshot ${index + 1}`} width={1200} height={750} loading="lazy" className="aspect-[8/5] w-full rounded-xl border bg-surface object-contain" />
+              <img key={path} src={pluginShot(path) ?? rawUrl(path)} alt={`${plugin.name} screenshot ${index + 1}`} width={1200} height={750} loading="lazy" className="aspect-[8/5] w-full rounded-xl border bg-surface object-contain" />
             ))}
           </div>
         ) : null}
