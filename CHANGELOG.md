@@ -28,6 +28,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Places that are empty, waiting or wrong (Chat, Sources, Studio, Skills, Calendar, search, errors) show Nib and what to do next.
 - The Subscription sheet shows what is left of the month's credits first.
 - Nib moves as one sharp picture drawn with WebGL instead of an animated image.
+- The model picker holds the model's effort and how much of its context the chat uses, in the chat and with bots.
+- The whiteboard's tools, zoom and undo, and the formatting bar in notes and skills are on Panel's new toolbar; the whiteboard's can be moved.
 - Report, Flashcards, Quiz, Mind map, Data table and Anatomy have new pages that use the whole tab, with one header.
 - Quiz results list the questions you missed with their answers.
 

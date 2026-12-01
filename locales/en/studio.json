@@ -463,6 +463,7 @@
     "label": "Whiteboard",
     "toolbar": "Drawing tools",
     "toolLock": "Keep the tool after drawing",
+    "moveToolbar": "Move the toolbar",
     "keyHint": "{{tool}} · {{keys}}",
     "or": "or",
     "tools": {

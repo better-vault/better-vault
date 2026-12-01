@@ -1,14 +1,10 @@
 import { LockIcon, SquareUnlock01Icon } from "@hugeicons/core-free-icons";
+import { Fragment, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
-import { ButtonGroup } from "@/components/panelui/button-group";
-import { BoardButton } from "./board-button";
+import { Toolbar as PanelToolbar } from "@/components/panelui/toolbar";
 import { toolMeta, type BoardTool } from "./tools-meta";
 import type { BoardModel } from "./use-board";
-
-const track = "shrink-0 rounded-none! bg-transparent! p-0! max-sm:gap-0! [&>button]:before:hidden";
-const toolButton =
-  "size-7 sm:size-9 aria-pressed:bg-foreground! aria-pressed:text-background! dark:aria-pressed:bg-foreground!";
 
 const groups: { id: "navigate" | "shapes" | "draw"; tools: BoardTool[] }[] = [
   { id: "navigate", tools: ["hand", "selection"] },
@@ -16,67 +12,69 @@ const groups: { id: "navigate" | "shapes" | "draw"; tools: BoardTool[] }[] = [
   { id: "draw", tools: ["freedraw", "text", "image", "eraser"] },
 ];
 
-/** The tools, in Panel button tracks: the tool lock, then moving, shapes, and drawing. */
+/**
+ * The tools on Panel's toolbar, which its grip moves about the board: the tool
+ * lock, then moving, shapes, and drawing. The board answers the keys itself;
+ * here they are only shown.
+ */
 export function Toolbar({
   board,
+  bounds,
   onChoose,
 }: {
   board: BoardModel;
+  /** What the toolbar is moved within. */
+  bounds: RefObject<HTMLElement | null>;
   onChoose: (tool: BoardTool) => void;
 }) {
   const { t } = useTranslation("studio");
-  const keys = (tool: BoardTool) =>
-    [toolMeta[tool].key.toUpperCase(), toolMeta[tool].digit]
-      .filter(Boolean)
-      .join(` ${t("whiteboard.or")} `);
-
   return (
-    <ButtonGroup
+    <PanelToolbar
+      shape="pill"
+      tooltipSide="top"
       aria-label={t("whiteboard.toolbar")}
-      className="pointer-events-auto max-w-full gap-2 rounded-2xl border bg-card p-1 shadow-lg max-sm:gap-1! max-sm:overflow-x-auto"
+      className="pointer-events-auto max-w-full max-sm:ms-0! max-sm:gap-0 max-sm:px-1.5! max-sm:[--toolbar-grip:0rem]! max-sm:[--toolbar-icon:16px]! max-sm:[--toolbar-item:28px]! max-sm:[&_[data-slot=toolbar-group]]:gap-0"
     >
-      <ButtonGroup aria-label={t("whiteboard.toolLock")} className={track}>
-        <BoardButton
-          label={t("whiteboard.toolLock")}
-          hint={t("whiteboard.keyHint", { tool: t("whiteboard.toolLock"), keys: "Q" })}
-          className={toolButton}
-          pressed={board.toolLocked}
-          onClick={() => board.setToolLocked((locked) => !locked)}
-        >
-          <Icon icon={board.toolLocked ? LockIcon : SquareUnlock01Icon} size={17} />
-        </BoardButton>
-      </ButtonGroup>
-      {groups.map((group) => (
-        <ButtonGroup
-          key={group.id}
-          aria-label={t(`whiteboard.groups.${group.id}`)}
-          className={`${track} border-s border-border ps-1! sm:ps-1.5!`}
-        >
-          {group.tools.map((tool) => (
-            <BoardButton
-              key={tool}
-              label={t(`whiteboard.tools.${tool}`)}
-              hint={t("whiteboard.keyHint", {
-                tool: t(`whiteboard.tools.${tool}`),
-                keys: keys(tool),
-              })}
-              className={toolButton}
-              pressed={board.tool === tool}
-              onClick={() => onChoose(tool)}
-            >
-              <Icon icon={toolMeta[tool].icon} size={17} />
-              {toolMeta[tool].digit ? (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute end-0.5 bottom-0 text-[0.5625rem] leading-none text-muted-foreground/70 tabular-nums"
-                >
-                  {toolMeta[tool].digit}
-                </span>
-              ) : null}
-            </BoardButton>
-          ))}
-        </ButtonGroup>
-      ))}
-    </ButtonGroup>
+      <PanelToolbar.Handle
+        label={t("whiteboard.moveToolbar")}
+        bounds={bounds}
+        className="max-sm:hidden"
+      />
+      <PanelToolbar.Toggle
+        label={t("whiteboard.toolLock")}
+        shortcut="Q"
+        pressed={board.toolLocked}
+        onPressedChange={() => board.setToolLocked((locked) => !locked)}
+      >
+        <Icon icon={board.toolLocked ? LockIcon : SquareUnlock01Icon} />
+      </PanelToolbar.Toggle>
+      <PanelToolbar.Separator variant="dashed" className="max-sm:hidden" />
+      <PanelToolbar.Group
+        tone="info"
+        value={board.tool}
+        aria-label={t("whiteboard.toolbar")}
+        onValueChange={(tool) => onChoose(tool as BoardTool)}
+      >
+        {groups.map((group, at) => (
+          <Fragment key={group.id}>
+            {at > 0 ? <PanelToolbar.Separator variant="dashed" className="max-sm:hidden" /> : null}
+            {group.tools.map((tool) => (
+              <PanelToolbar.Tool
+                key={tool}
+                value={tool}
+                label={t(`whiteboard.tools.${tool}`)}
+                shortcut={[toolMeta[tool].key.toUpperCase(), toolMeta[tool].digit]
+                  .filter(Boolean)
+                  .join(" · ")}
+                // The tool in use, pressed again, still answers: the image tool opens its picker.
+                onClick={() => board.tool === tool && onChoose(tool)}
+              >
+                <Icon icon={toolMeta[tool].icon} />
+              </PanelToolbar.Tool>
+            ))}
+          </Fragment>
+        ))}
+      </PanelToolbar.Group>
+    </PanelToolbar>
   );
 }

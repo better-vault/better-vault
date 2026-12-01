@@ -51,7 +51,18 @@
       "high": "High",
       "xhigh": "Extra high",
       "max": "Max"
-    }
+    },
+    "hints": {
+      "provider-default": "Whatever the provider chooses",
+      "none": "No thinking, the fastest",
+      "minimal": "Hardly any thinking",
+      "low": "Quick questions",
+      "medium": "Thinks briefly first",
+      "high": "Works longer on hard problems",
+      "xhigh": "For very hard problems",
+      "max": "Takes as long as it needs"
+    },
+    "fixed": "Fixed"
   },
   "crash": {
     "title": "This page stopped working",

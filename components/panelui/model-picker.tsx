@@ -36,6 +36,23 @@
  * speed, intelligence and price side by side as small meters. `detail` keeps
  * a pane beside the list describing the highlighted model.
  *
+ * ## Effort
+ *
+ * Given `efforts`, `ModelPicker.Effort` sets how hard the chosen model works.
+ * It goes in `ModelPicker.Footer`, the band under the list, or anywhere else
+ * inside the picker. It reads like a usage indicator: a ring of one arc per
+ * level, lit up to the chosen one, with a dot that grows with it and the
+ * level's name. Pressed, it opens a menu of the levels, each with what it
+ * trades. Each level has a colour of its own, from green through blue and
+ * amber to red, the order a usage indicator fills in. A model with
+ * `supportsEffort: false` disables it.
+ *
+ * ## Usage
+ *
+ * A model's `usage` is drawn as a ring at the end of its row in `rail`, and
+ * opens into the figures without choosing the model. For the conversation as
+ * a whole, put a `Usage` in the footer.
+ *
  * ## Icons
  *
  * Each provider takes an `icon`, and a model shows its provider's unless it
@@ -43,6 +60,7 @@
  * mark is whatever the app has the right to show.
  */
 import { Autocomplete } from '@base-ui/react/autocomplete';
+import { Menu } from '@base-ui/react/menu';
 import { Popover } from '@base-ui/react/popover';
 import {
   createContext,
@@ -52,12 +70,14 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from 'react';
 import { tv } from 'tailwind-variants';
 import { Tooltip } from '@/components/panelui/tooltip';
+import { Usage, type UsageSegment, type UsageState } from '@/components/panelui/usage';
 
 export type ModelPickerVariant = 'rail' | 'list' | 'cards' | 'compare' | 'detail';
 
@@ -99,6 +119,36 @@ export interface ModelPickerItem {
   price?: number;
   /** What it is good at, as chips: `Code`, `Vision`, `Long context`. */
   tags?: readonly string[];
+  /** Whether it takes an effort level. Default `true` when the picker has `efforts`. */
+  supportsEffort?: boolean;
+  /** How much of it has been used. In `rail`, a ring at the end of its row that opens into the figures. */
+  usage?: ModelPickerItemUsage;
+}
+
+export interface ModelPickerItemUsage {
+  /** How much there is in all, in the unit of the values. */
+  limit: number;
+  /** How much is used, when there are no `segments` to add up. */
+  value?: number;
+  /** What the used amount is made up of, oldest first. */
+  segments?: readonly UsageSegment[];
+  /** `idle` greys the ring out, `done` turns it to the success colour. Default `active`. */
+  state?: UsageState;
+  /** What is measured, over the figure: "This week". Default the model's name. */
+  label?: string;
+  /** The unit after the limit: `tokens`, `requests`. */
+  unit?: string;
+  /** A line at the foot of the figures: when it resets. */
+  note?: ReactNode;
+}
+
+export interface ModelPickerEffortLevel {
+  /** What `effort` and `onEffortChange` carry: `high`. */
+  value: string;
+  /** Its name: "High". */
+  label: string;
+  /** What it trades, in a few words: "Slower, for hard problems". */
+  description?: string;
 }
 
 const pickerVariants = tv({
@@ -111,15 +161,41 @@ const pickerVariants = tv({
     ],
     triggerIcon: 'flex size-4 shrink-0 items-center justify-center [&_svg]:size-4',
     triggerLabel: 'truncate',
+    triggerEffort: 'shrink-0 font-normal transition-colors duration-300',
+    effortTrigger: [
+      'group/effort inline-flex h-8 shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-full ps-1.5 pe-2.5 text-[0.8125rem] font-medium text-foreground outline-none',
+      'transition-[background-color,scale] duration-150 ease-out hover:bg-accent active:scale-[0.97] data-popup-open:bg-accent motion-reduce:active:scale-100',
+      'focus-visible:ring-[3px] focus-visible:ring-ring/30 disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent',
+      '[&>svg]:shrink-0',
+    ],
+    effortPositioner: 'z-50 outline-none',
+    effortPopup: [
+      'w-72 max-w-[calc(100vw-1rem)] origin-(--transform-origin) rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/10 outline-none',
+      'transition-[opacity,scale] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)] data-starting-style:scale-[0.96] data-starting-style:opacity-0 data-ending-style:scale-[0.96] data-ending-style:opacity-0',
+      'motion-reduce:transition-none',
+    ],
+    effortHeading: 'flex items-baseline justify-between px-2.5 pb-1 pt-2 text-xs font-medium text-muted-foreground',
+    effortItem: [
+      'grid cursor-default select-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-lg px-2.5 py-2 outline-none',
+      'data-highlighted:bg-accent',
+    ],
+    effortItemText: 'flex min-w-0 flex-col',
+    effortItemName: 'text-sm font-medium text-foreground',
+    effortItemHint: 'truncate text-xs text-muted-foreground',
+    effortCheck: 'size-4 text-foreground',
     chevron:
       'size-3.5 text-muted-foreground transition-transform duration-200 group-data-popup-open/model-trigger:rotate-180 motion-reduce:transition-none',
     positioner: 'z-50 outline-none',
     popup: [
-      '@container flex max-h-[min(30rem,var(--available-height))] max-w-[calc(100vw-1rem)] origin-(--transform-origin) overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-xl shadow-black/10 outline-none',
+      '@container flex flex-col max-h-[min(30rem,var(--available-height))] max-w-[calc(100vw-1rem)] origin-(--transform-origin) overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-xl shadow-black/10 outline-none',
       'transition-[opacity,scale] duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
       'data-starting-style:scale-[0.96] data-starting-style:opacity-0 data-ending-style:scale-[0.96] data-ending-style:opacity-0',
       'data-instant:transition-none motion-reduce:transition-none',
     ],
+    body: 'flex min-h-0 flex-1',
+    // A band of its own colour across the whole foot, under the rail as well as the list.
+    footBand: 'flex min-h-12 shrink-0 items-center gap-1 border-t bg-muted/70 px-2 py-1.5 text-xs text-muted-foreground dark:bg-black/40',
+    itemUsage: '-me-1 flex shrink-0',
     rail: 'flex w-14 shrink-0 flex-col items-center gap-1 overflow-y-auto border-e bg-muted/40 py-2 [scrollbar-width:none]',
     railButton: [
       'relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-muted-foreground outline-none',
@@ -336,6 +412,9 @@ interface PickerContextValue {
   instant: boolean;
   open: boolean;
   label: string;
+  efforts: readonly ModelPickerEffortLevel[] | null;
+  effort: string | null;
+  setEffort: (value: string) => void;
 }
 
 const PickerContext = createContext<PickerContextValue | null>(null);
@@ -378,6 +457,17 @@ export interface ModelPickerProps {
   onOpenChange?: (open: boolean) => void;
   /** What a screen reader calls the trigger and the list. Default `Model`. */
   label?: string;
+  /**
+   * The effort levels to offer, lowest first. With them, `ModelPicker.Effort`
+   * shows a control for them and the trigger names the chosen level.
+   */
+  efforts?: readonly ModelPickerEffortLevel[];
+  /** The chosen effort level's `value`, when the caller holds it. */
+  effort?: string | null;
+  /** The level chosen to begin with, when the caller does not hold it. Default the middle one. */
+  defaultEffort?: string | null;
+  /** Called with the level's `value` when another is chosen. */
+  onEffortChange?: (effort: string) => void;
   children?: ReactNode;
 }
 
@@ -397,8 +487,23 @@ function ModelPickerRoot({
   defaultOpen = false,
   onOpenChange,
   label = 'Model',
+  efforts,
+  effort: effortProp,
+  defaultEffort,
+  onEffortChange,
   children,
 }: ModelPickerProps) {
+  const [ownEffort, setOwnEffort] = useState<string | null>(
+    defaultEffort !== undefined ? defaultEffort : (efforts?.[Math.floor((efforts.length - 1) / 2)]?.value ?? null)
+  );
+  const effort = effortProp !== undefined ? effortProp : ownEffort;
+  const setEffort = useCallback(
+    (next: string) => {
+      if (effortProp === undefined) setOwnEffort(next);
+      onEffortChange?.(next);
+    },
+    [effortProp, onEffortChange]
+  );
   const [ownValue, setOwnValue] = useState<string | null>(defaultValue);
   const [ownFavorites, setOwnFavorites] = useState<readonly string[]>(defaultFavorites);
   const [ownOpen, setOwnOpen] = useState(defaultOpen);
@@ -454,8 +559,11 @@ function ModelPickerRoot({
       instant,
       open,
       label,
+      efforts: efforts ?? null,
+      effort,
+      setEffort,
     };
-  }, [items, providers, value, valueProp, onValueChange, setOpen, favoriteList, favoritesProp, onFavoritesChange, variant, hotkey, instant, open, label]);
+  }, [items, providers, value, valueProp, onValueChange, setOpen, favoriteList, favoritesProp, onFavoritesChange, variant, hotkey, instant, open, label, efforts, effort, setEffort]);
 
   return (
     <PickerContext.Provider value={context}>
@@ -482,19 +590,30 @@ export interface ModelPickerTriggerProps extends Omit<Popover.Trigger.Props, 'ch
   appearance?: 'ghost' | 'outline';
   /** What it says before a model is chosen. Default `Choose a model`. */
   placeholder?: ReactNode;
+  /** Names the chosen effort level after the model, for a picker whose `ModelPicker.Effort` is in its footer. Default `false`. */
+  showEffort?: boolean;
   className?: string;
 }
 
 /** The button that opens the list, showing the chosen model's icon and name. */
-function ModelPickerTrigger({ appearance, placeholder = 'Choose a model', className, ...props }: ModelPickerTriggerProps) {
+function ModelPickerTrigger({
+  appearance,
+  placeholder = 'Choose a model',
+  showEffort = false,
+  className,
+  ...props
+}: ModelPickerTriggerProps) {
   const picker = usePicker('ModelPicker.Trigger');
   const slots = pickerVariants({ appearance });
   const chosen = picker.items.find((item) => item.value === picker.value);
   const icon = chosen ? (chosen.icon ?? picker.providers.get(chosen.provider)?.icon) : null;
+  const efforts = showEffort && chosen?.supportsEffort !== false ? (picker.efforts ?? []) : [];
+  const levelIndex = efforts.findIndex((entry) => entry.value === picker.effort);
+  const level = efforts[levelIndex]?.label;
   const button = (
     <Popover.Trigger
       data-slot="model-picker-trigger"
-      aria-label={`${picker.label}: ${chosen?.label ?? 'none chosen'}`}
+      aria-label={`${picker.label}: ${chosen?.label ?? 'none chosen'}${level ? `, ${level} effort` : ''}`}
       className={slots.trigger({ className })}
       {...props}
     >
@@ -504,6 +623,11 @@ function ModelPickerTrigger({ appearance, placeholder = 'Choose a model', classN
         </span>
       ) : null}
       <span className={slots.triggerLabel()}>{chosen?.label ?? placeholder}</span>
+      {level ? (
+        <span className={slots.triggerEffort()} style={{ color: effortInk(effortTone(levelIndex, efforts.length)) }}>
+          {level}
+        </span>
+      ) : null}
       <ChevronIcon className={slots.chevron()} />
     </Popover.Trigger>
   );
@@ -561,6 +685,11 @@ interface RowContextValue {
   picker: PickerContextValue;
   slots: ReturnType<typeof pickerVariants>;
   ordered: readonly ModelPickerItem[];
+  /** The model whose figures are open. */
+  usageOf: string | null;
+  setUsageOf: (value: string | null) => void;
+  /** The search field, which focus goes back to from a row's figures. */
+  input: { current: HTMLInputElement | null };
 }
 
 /** What every row needs from the list it is in, so the rows can live at module scope and keep their state. */
@@ -594,6 +723,46 @@ function Star({ item }: { item: ModelPickerItem }) {
   );
 }
 
+/**
+ * How much of a model is used, and the figures behind it. Like the star, it is
+ * pressed with a pointer, and ⌥U opens it for the highlighted row.
+ */
+function ItemUsage({ item, usage }: { item: ModelPickerItem; usage: ModelPickerItemUsage }) {
+  const { slots, usageOf, setUsageOf, input } = useRow();
+  const stop = (event: { stopPropagation(): void }) => event.stopPropagation();
+  return (
+    // The figures are in a layer elsewhere on the page but still inside this
+    // row as far as events go, so nothing pressed in them reaches the row.
+    <span
+      className={slots.itemUsage()}
+      onClick={stop}
+      onPointerDown={stop}
+      onPointerUp={stop}
+      onMouseDown={stop}
+      onMouseUp={stop}
+      onMouseMove={stop}
+      onKeyDown={stop}
+    >
+      <Usage
+        limit={usage.limit}
+        value={usage.value}
+        segments={usage.segments}
+        state={usage.state}
+        label={`${item.label} usage`}
+        open={usageOf === item.value}
+        onOpenChange={(open) => setUsageOf(open ? item.value : null)}
+      >
+        <Usage.Trigger render={<span />} nativeButton={false} tabIndex={-1} />
+        <Usage.Content side="right" align="center" sideOffset={14} finalFocus={input}>
+          <Usage.Summary label={usage.label ?? item.label} unit={usage.unit} />
+          {usage.segments?.length ? <Usage.Breakdown /> : null}
+          {usage.note != null ? <Usage.Footer>{usage.note}</Usage.Footer> : null}
+        </Usage.Content>
+      </Usage>
+    </span>
+  );
+}
+
 function End({ item, showNumber = true }: { item: ModelPickerItem; showNumber?: boolean }) {
   const { picker, slots, ordered } = useRow();
   const index = ordered.indexOf(item);
@@ -601,7 +770,11 @@ function End({ item, showNumber = true }: { item: ModelPickerItem; showNumber?: 
   return (
     <span className={slots.itemEnd()}>
       {item.value === picker.value ? <CheckIcon className={slots.check()} /> : null}
-      {showNumber && number ? <kbd className={slots.kbd()}>{rowCap(number)}</kbd> : null}
+      {item.usage && picker.variant === 'rail' ? (
+        <ItemUsage item={item} usage={item.usage} />
+      ) : showNumber && number ? (
+        <kbd className={slots.kbd()}>{rowCap(number)}</kbd>
+      ) : null}
     </span>
   );
 }
@@ -832,6 +1005,8 @@ export interface ModelPickerContentProps extends Omit<Popover.Popup.Props, 'chil
   emptyText?: ReactNode;
   /** Where in the document it is put. Default `document.body`. */
   container?: Popover.Portal.Props['container'];
+  /** A `ModelPicker.Footer`, or anything else to set under the list, across its whole width. */
+  children?: ReactNode;
   className?: string;
 }
 
@@ -844,6 +1019,7 @@ function ModelPickerContent({
   emptyText = 'No models match',
   container,
   className,
+  children,
   ...props
 }: ModelPickerContentProps) {
   const picker = usePicker('ModelPicker.Content');
@@ -855,6 +1031,7 @@ function ModelPickerContent({
     variant === 'rail' ? (picker.favorites.size > 0 ? 'favorites' : (picker.providerList[0]?.value ?? 'all')) : 'all';
   const [filter, setFilter] = useState<Filter>(firstFilter);
   const [highlighted, setHighlighted] = useState<ModelPickerItem | undefined>(undefined);
+  const [usageOf, setUsageOf] = useState<string | null>(null);
 
   // Each opening starts afresh: no search left over from the last one.
   useEffect(() => {
@@ -862,6 +1039,7 @@ function ModelPickerContent({
     setQuery('');
     setFilter(firstFilter());
     setHighlighted(undefined);
+    setUsageOf(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picker.open]);
 
@@ -893,6 +1071,8 @@ function ModelPickerContent({
   const ordered = useMemo(() => (variant === 'list' ? groups.flatMap((group) => group.items) : visible), [variant, groups, visible]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    // A menu or the figures opened from here sit elsewhere on the page, and their keys are their own.
+    if (!event.currentTarget.contains(event.target as Node)) return;
     const digit = /^Digit([1-9])$/.exec(event.code);
     if (digit && event.altKey && !event.shiftKey && !event.metaKey && !event.ctrlKey) {
       const item = ordered[Number(digit[1]) - 1];
@@ -903,6 +1083,11 @@ function ModelPickerContent({
     if (event.altKey && !event.metaKey && !event.ctrlKey && isKey(event, 's') && highlighted) {
       event.preventDefault();
       picker.toggleFavorite(highlighted.value);
+      return;
+    }
+    if (event.altKey && !event.metaKey && !event.ctrlKey && isKey(event, 'u') && highlighted?.usage && variant === 'rail') {
+      event.preventDefault();
+      setUsageOf(usageOf === highlighted.value ? null : highlighted.value);
     }
   }
 
@@ -937,7 +1122,7 @@ function ModelPickerContent({
 
   const source = (variant === 'list' ? groups : visible) as unknown as ModelPickerItem[];
   // Held steady across highlight changes, so moving the pointer re-renders the pane and not every row.
-  const rowContext = useMemo(() => ({ picker, slots, ordered }), [picker, slots, ordered]);
+  const rowContext = useMemo(() => ({ picker, slots, ordered, usageOf, setUsageOf, input }), [picker, slots, ordered, usageOf]);
   const shown = highlighted ?? picker.items.find((item) => item.value === picker.value);
 
   return (
@@ -971,6 +1156,7 @@ function ModelPickerContent({
             keepHighlight
           >
             <RowContext.Provider value={rowContext}>
+            <div className={slots.body()}>
             {variant === 'rail' ? (
               <div role="toolbar" aria-orientation="vertical" aria-label="Filter by provider" className={slots.rail()}>
                 <Tooltip.Provider>
@@ -1038,6 +1224,8 @@ function ModelPickerContent({
             </div>
 
             {variant === 'detail' && shown ? <Pane item={shown} /> : null}
+            </div>
+            {children}
             </RowContext.Provider>
           </Autocomplete.Root>
         </Popover.Popup>
@@ -1046,6 +1234,17 @@ function ModelPickerContent({
   );
 }
 ModelPickerContent.displayName = 'ModelPicker.Content';
+
+export interface ModelPickerFooterProps extends ComponentProps<'div'> {}
+
+/**
+ * A band across the foot of the list, in a colour of its own, for what goes
+ * with the choice: a `ModelPicker.Effort` at its start, a `Usage` at its end.
+ */
+function ModelPickerFooter({ className, ...props }: ModelPickerFooterProps) {
+  return <div data-slot="model-picker-footer" className={pickerVariants().footBand({ className })} {...props} />;
+}
+ModelPickerFooter.displayName = 'ModelPicker.Footer';
 
 function RailButton({
   label,
@@ -1083,9 +1282,164 @@ function RailButton({
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Effort                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export interface ModelPickerEffortProps {
+  /** What the menu's heading says. Default `Effort`. */
+  label?: ReactNode;
+  /** What the trigger says when the chosen model takes no effort level. Default `Fixed`. */
+  unsupportedText?: ReactNode;
+  /** Which side of the trigger the menu opens on. Default `top`. */
+  side?: Menu.Positioner.Props['side'];
+  /** How the menu lines up with the trigger. Default `start`. */
+  align?: Menu.Positioner.Props['align'];
+  className?: string;
+}
+
+const EFFORT_ORANGE = 'color-mix(in oklab, var(--warning), var(--destructive))';
+
+/** The colour of each level, by how many there are, so that every step up changes it. */
+const EFFORT_TONES: readonly (readonly string[])[] = [
+  ['var(--info)'],
+  ['var(--info)', 'var(--destructive)'],
+  ['var(--info)', 'var(--warning)', 'var(--destructive)'],
+  ['var(--success)', 'var(--info)', 'var(--warning)', 'var(--destructive)'],
+  ['var(--success)', 'var(--info)', 'var(--warning)', EFFORT_ORANGE, 'var(--destructive)'],
+  [
+    'var(--success)',
+    'color-mix(in oklab, var(--success), var(--info))',
+    'var(--info)',
+    'var(--warning)',
+    EFFORT_ORANGE,
+    'var(--destructive)',
+  ],
+];
+
+function effortTone(index: number, count: number) {
+  const tones = EFFORT_TONES[Math.min(Math.max(1, count), EFFORT_TONES.length) - 1]!;
+  // Past six levels, neighbours share a colour; the ends keep theirs.
+  const at = count <= tones.length ? index : Math.round((index / Math.max(1, count - 1)) * (tones.length - 1));
+  return tones[Math.min(tones.length - 1, Math.max(0, at))]!;
+}
+
+/** The same colour as words are written in: towards the text's own, so it reads on either theme. */
+const effortInk = (tone: string) => `color-mix(in oklab, ${tone}, var(--foreground) 38%)`;
+
+/**
+ * A ring of one arc per level, lit up to the chosen one, with a dot at its
+ * centre that grows with it: the same reading a usage indicator gives,
+ * turned to how hard the model works rather than how full it is.
+ */
+function EffortRing({ index, count, muted = false, size = 20 }: { index: number; count: number; muted?: boolean; size?: number }) {
+  const radius = 9.25;
+  const circumference = 2 * Math.PI * radius;
+  const gap = count > 1 ? 2.4 : 0;
+  const share = circumference / Math.max(1, count);
+  const tone = muted ? 'var(--muted-foreground)' : effortTone(index, count);
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} fill="none" overflow="visible">
+      {Array.from({ length: count }, (_, position) => (
+        <circle
+          key={position}
+          cx="12"
+          cy="12"
+          r={radius}
+          stroke={position <= index && !muted ? tone : 'color-mix(in oklab, var(--muted-foreground) 22%, transparent)'}
+          strokeWidth="3"
+          strokeDasharray={`${share - gap} ${circumference}`}
+          strokeDashoffset={-position * share}
+          transform="rotate(-90 12 12)"
+          style={{ transition: 'stroke 300ms ease' }}
+        />
+      ))}
+      <circle
+        cx="12"
+        cy="12"
+        r={2.5 + (3 * (index + 1)) / Math.max(1, count)}
+        fill={tone}
+        style={{ transition: 'r 300ms cubic-bezier(0.23,1,0.32,1), fill 300ms ease' }}
+      />
+    </svg>
+  );
+}
+
+/**
+ * How hard the chosen model works: a ring lit up to the level, with its name,
+ * that opens a menu of the levels. Put it in `ModelPicker.Footer`, with
+ * `efforts` on the root.
+ */
+function ModelPickerEffort({
+  label = 'Effort',
+  unsupportedText = 'Fixed',
+  side = 'top',
+  align = 'start',
+  className,
+}: ModelPickerEffortProps) {
+  const picker = usePicker('ModelPicker.Effort');
+  const slots = pickerVariants();
+  const levels = picker.efforts;
+  if (!levels || levels.length === 0) return null;
+  const chosen = picker.items.find((item) => item.value === picker.value);
+  const disabled = chosen?.supportsEffort === false;
+  const index = Math.max(
+    0,
+    levels.findIndex((level) => level.value === picker.effort)
+  );
+  const current = levels[index]!;
+
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        data-slot="model-picker-effort"
+        disabled={disabled}
+        aria-label={disabled ? `${typeof label === 'string' ? label : 'Effort'}: fixed for this model` : `${typeof label === 'string' ? label : 'Effort'}: ${current.label}`}
+        className={slots.effortTrigger({ className })}
+      >
+        <EffortRing index={index} count={levels.length} muted={disabled} />
+        <span
+          className="transition-colors duration-300"
+          style={disabled ? undefined : { color: effortInk(effortTone(index, levels.length)) }}
+        >
+          {disabled ? unsupportedText : current.label}
+        </span>
+        {disabled ? null : <ChevronIcon className={slots.chevron({ className: 'group-data-popup-open/effort:rotate-180' })} />}
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner side={side} align={align} sideOffset={8} className={slots.effortPositioner()}>
+          <Menu.Popup className={slots.effortPopup()}>
+            <div className={slots.effortHeading()}>
+              {label}
+              {chosen ? <span className="font-normal">{chosen.label}</span> : null}
+            </div>
+            <Menu.RadioGroup value={current.value} onValueChange={(value) => picker.setEffort(String(value))}>
+              {levels.map((level, position) => (
+                <Menu.RadioItem key={level.value} value={level.value} closeOnClick className={slots.effortItem()}>
+                  <EffortRing index={position} count={levels.length} />
+                  <span className={slots.effortItemText()}>
+                    <span className={slots.effortItemName()}>{level.label}</span>
+                    {level.description ? <span className={slots.effortItemHint()}>{level.description}</span> : null}
+                  </span>
+                  <Menu.RadioItemIndicator className="flex">
+                    <CheckIcon className={slots.effortCheck()} />
+                  </Menu.RadioItemIndicator>
+                </Menu.RadioItem>
+              ))}
+            </Menu.RadioGroup>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+ModelPickerEffort.displayName = 'ModelPicker.Effort';
+
 export const ModelPicker = Object.assign(ModelPickerRoot, {
   Trigger: ModelPickerTrigger,
   Content: ModelPickerContent,
+  Footer: ModelPickerFooter,
+  Effort: ModelPickerEffort,
 });
 
-export { ModelPickerTrigger, ModelPickerContent };
+export { ModelPickerTrigger, ModelPickerContent, ModelPickerFooter, ModelPickerEffort };

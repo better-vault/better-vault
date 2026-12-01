@@ -23,8 +23,6 @@ import { useSkills } from "@/lib/db/skills";
 import { useNavigate } from "react-router";
 import { useChatSession } from "./chat-provider";
 import { ComposerModelPicker } from "./composer-model-picker";
-import { EffortMenu } from "./effort-menu";
-import { UsageRing } from "./usage-ring";
 
 /** The prompt at the bottom of the notebook: question, mode, model and send. */
 export function PromptBar() {
@@ -180,33 +178,20 @@ export function PromptBar() {
                     settings={settings}
                     model={model}
                     onChange={(next) => void updateSettings((saved) => void (saved.model = next))}
+                    messages={chat.messages}
+                    busy={chat.status === "streaming" || chat.status === "submitted"}
                   />
                 ) : null}
               </Prompt.Tools>
               <Prompt.Submit sendLabel={t("send")} stopLabel={t("stop")} />
             </Prompt.Footer>
           </Prompt.Field>
-          <Prompt.Context
-            open={
-              (sources !== undefined && sources.length > 0 && mode === "sources") || model !== null
-            }
-          >
+          <Prompt.Context open={sources !== undefined && sources.length > 0 && mode === "sources"}>
             {mode === "sources" && sources && sources.length > 0 ? (
               <Prompt.ContextItem onSelect={() => setTab("sources")}>
                 <Icon icon={Book02Icon} size={14} />
                 {tCommon("sourceCount", { count: selected })}
               </Prompt.ContextItem>
-            ) : null}
-            {model && settings ? (
-              <span className="ms-auto flex items-center gap-3">
-                <EffortMenu settings={settings} provider={model.provider} />
-                <UsageRing
-                  messages={chat.messages}
-                  settings={settings}
-                  model={model}
-                  busy={chat.status === "streaming" || chat.status === "submitted"}
-                />
-              </span>
             ) : null}
           </Prompt.Context>
         </Prompt>

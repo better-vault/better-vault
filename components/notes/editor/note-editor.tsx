@@ -31,8 +31,9 @@ import {
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
-import { Button } from "@/components/panelui/button";
+import { Toolbar } from "@/components/panelui/toolbar";
 import type { NoteLink } from "@/lib/db/types";
+import { keyLabel } from "../shortcuts-dialog";
 import { linkCompletion, tagCompletion, type CompletionWorld } from "./completion";
 import { blockAt, blockHandle, moveBlock, type Block } from "./block-handle";
 import {
@@ -53,11 +54,11 @@ import { notesHighlight, notesTheme } from "./theme";
 const externalUpdate = Annotation.define<boolean>();
 
 const formatButtons = [
-  { id: "bold", icon: TextBoldIcon },
-  { id: "italic", icon: TextItalicIcon },
-  { id: "highlight", icon: HighlighterIcon },
-  { id: "link", icon: Link01Icon },
-  { id: "task", icon: CheckListIcon },
+  { id: "bold", icon: TextBoldIcon, keys: "Mod+B" },
+  { id: "italic", icon: TextItalicIcon, keys: "Mod+I" },
+  { id: "highlight", icon: HighlighterIcon, keys: "Mod+Shift+H" },
+  { id: "link", icon: Link01Icon, keys: "Mod+K" },
+  { id: "task", icon: CheckListIcon, keys: "Mod+L" },
 ] as const;
 
 const toolbarBlocks = blockItems.filter(({ id }) => ["h2", "table", "diagram"].includes(id));
@@ -229,56 +230,57 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
     <>
       <div className="relative h-full min-h-0">
         <div ref={host} className="h-full min-h-0" />
+        {/* A press keeps the caret and the selection in the text. */}
         <div
-          role="group"
-          aria-label={t("blocks.formatting")}
-          className="absolute inset-x-0 bottom-3 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-2xl border bg-card p-1 shadow-sm"
+          className="pointer-events-none absolute inset-x-2 bottom-3 flex justify-center"
+          onMouseDown={(event) => event.preventDefault()}
         >
-          {formatButtons.map(({ id, icon }) => (
-            <Button
-              key={id}
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t(`shortcuts.items.${id}`)}
-              title={t(`shortcuts.items.${id}`)}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                const current = view.current;
-                if (!current) return;
-                noteFormatCommands[id](current);
-                current.focus();
-                if (id === "link") startCompletion(current);
-              }}
-            >
-              <Icon icon={icon} />
-            </Button>
-          ))}
-          {toolbarBlocks.map((item) => (
-            <Button
-              key={item.id}
-              variant="ghost"
-              size="icon-sm"
-              aria-label={itemLabel(t, item)}
-              title={itemLabel(t, item)}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => {
-                const current = view.current;
-                if (!current) return;
-                const { state } = current;
-                const { length } = state.field(frontmatterField);
-                const line = state.doc.lineAt(Math.max(length, state.selection.main.head));
-                if (item.prefix !== undefined) {
-                  turnInto(current, { from: line.from, to: line.to }, item);
-                } else {
-                  const range = { from: line.to, to: line.to };
-                  const text = line.text.trim() ? `\n\n${item.text}\n` : item.text;
-                  insertItem(current, range, { ...item, text });
-                }
-              }}
-            >
-              <Icon icon={item.icon} />
-            </Button>
-          ))}
+          <Toolbar
+            shape="pill"
+            tooltipSide="top"
+            aria-label={t("blocks.formatting")}
+            className="pointer-events-auto max-w-full"
+          >
+            {formatButtons.map(({ id, icon, keys }) => (
+              <Toolbar.Button
+                key={id}
+                label={t(`shortcuts.items.${id}`)}
+                shortcut={keyLabel(keys)}
+                onClick={() => {
+                  const current = view.current;
+                  if (!current) return;
+                  noteFormatCommands[id](current);
+                  current.focus();
+                  if (id === "link") startCompletion(current);
+                }}
+              >
+                <Icon icon={icon} />
+              </Toolbar.Button>
+            ))}
+            <Toolbar.Separator variant="dashed" />
+            {toolbarBlocks.map((item) => (
+              <Toolbar.Button
+                key={item.id}
+                label={itemLabel(t, item)}
+                onClick={() => {
+                  const current = view.current;
+                  if (!current) return;
+                  const { state } = current;
+                  const { length } = state.field(frontmatterField);
+                  const line = state.doc.lineAt(Math.max(length, state.selection.main.head));
+                  if (item.prefix !== undefined) {
+                    turnInto(current, { from: line.from, to: line.to }, item);
+                  } else {
+                    const range = { from: line.to, to: line.to };
+                    const text = line.text.trim() ? `\n\n${item.text}\n` : item.text;
+                    insertItem(current, range, { ...item, text });
+                  }
+                }}
+              >
+                <Icon icon={item.icon} />
+              </Toolbar.Button>
+            ))}
+          </Toolbar>
         </div>
       </div>
       {menu && view.current ? (

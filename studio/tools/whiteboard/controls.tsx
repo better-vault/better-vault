@@ -19,78 +19,65 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
-import { ButtonGroup } from "@/components/panelui/button-group";
 import { Dialog } from "@/components/panelui/dialog";
 import { Menu } from "@/components/panelui/menu";
+import { Toolbar } from "@/components/panelui/toolbar";
 import type { OutputChrome } from "@/studio/shared/form";
 import { clearBoard, fitContent, resetZoom, unlockAll, zoomBy, type Size } from "./actions";
-import { BoardButton } from "./board-button";
 import { backgrounds, type Background } from "./schema";
 import { boardTools, toolMeta } from "./tools-meta";
 import type { BoardModel } from "./use-board";
 
-const bar = "pointer-events-auto rounded-2xl border bg-card p-1 shadow-sm";
-
-/** Zoom and undo, bottom start. */
+/** Zoom and undo, bottom start, on Panel's toolbar like the tools. */
 export function ViewControls({ board, size }: { board: BoardModel; size: () => Size }) {
   const { t } = useTranslation("studio");
   const zoom = Math.round((board.view?.zoom ?? 1) * 100);
   return (
-    <div className="flex items-center gap-2">
-      <div className={bar}>
-        <ButtonGroup aria-label={t("whiteboard.actions.zoom")}>
-          <BoardButton
-            side="top"
-            label={t("whiteboard.actions.zoomOut")}
-            onClick={() => zoomBy(board, 1 / 1.25, size())}
-          >
-            <Icon icon={MinusSignIcon} size={16} />
-          </BoardButton>
-          <BoardButton
-            side="top"
-            label={t("whiteboard.actions.resetZoom")}
-            className="w-14 text-xs tabular-nums"
-            onClick={() => resetZoom(board, size())}
-          >
-            {zoom} %
-          </BoardButton>
-          <BoardButton
-            side="top"
-            label={t("whiteboard.actions.zoomIn")}
-            onClick={() => zoomBy(board, 1.25, size())}
-          >
-            <Icon icon={PlusSignIcon} size={16} />
-          </BoardButton>
-          <BoardButton
-            side="top"
-            label={t("whiteboard.actions.fit")}
-            onClick={() => fitContent(board, size())}
-          >
-            <Icon icon={FitToScreenIcon} size={16} />
-          </BoardButton>
-        </ButtonGroup>
-      </div>
-      <div className={bar}>
-        <ButtonGroup aria-label={t("whiteboard.actions.history")}>
-          <BoardButton
-            side="top"
-            label={t("whiteboard.actions.undo")}
-            disabled={!board.canUndo}
-            onClick={board.undo}
-          >
-            <Icon icon={Undo02Icon} size={16} className="rtl:-scale-x-100" />
-          </BoardButton>
-          <BoardButton
-            side="top"
-            label={t("whiteboard.actions.redo")}
-            disabled={!board.canRedo}
-            onClick={board.redo}
-          >
-            <Icon icon={Redo02Icon} size={16} className="rtl:-scale-x-100" />
-          </BoardButton>
-        </ButtonGroup>
-      </div>
-    </div>
+    <Toolbar
+      size="sm"
+      shape="pill"
+      tooltipSide="top"
+      aria-label={t("whiteboard.actions.zoom")}
+      className="pointer-events-auto"
+    >
+      <Toolbar.Button
+        label={t("whiteboard.actions.zoomOut")}
+        onClick={() => zoomBy(board, 1 / 1.25, size())}
+      >
+        <Icon icon={MinusSignIcon} />
+      </Toolbar.Button>
+      <Toolbar.Button
+        label={t("whiteboard.actions.resetZoom")}
+        className="w-13 text-xs tabular-nums"
+        onClick={() => resetZoom(board, size())}
+      >
+        {zoom} %
+      </Toolbar.Button>
+      <Toolbar.Button
+        label={t("whiteboard.actions.zoomIn")}
+        onClick={() => zoomBy(board, 1.25, size())}
+      >
+        <Icon icon={PlusSignIcon} />
+      </Toolbar.Button>
+      <Toolbar.Button label={t("whiteboard.actions.fit")} onClick={() => fitContent(board, size())}>
+        <Icon icon={FitToScreenIcon} />
+      </Toolbar.Button>
+      <Toolbar.Separator variant="dashed" />
+      <Toolbar.Button
+        label={t("whiteboard.actions.undo")}
+        disabled={!board.canUndo}
+        onClick={board.undo}
+      >
+        <Icon icon={Undo02Icon} className="rtl:-scale-x-100" />
+      </Toolbar.Button>
+      <Toolbar.Button
+        label={t("whiteboard.actions.redo")}
+        disabled={!board.canRedo}
+        onClick={board.redo}
+      >
+        <Icon icon={Redo02Icon} className="rtl:-scale-x-100" />
+      </Toolbar.Button>
+    </Toolbar>
   );
 }
 

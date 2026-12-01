@@ -480,7 +480,7 @@ export function Board({
             }}
           />
         ) : null}
-        <Toolbar board={board} onChoose={chooseTool} />
+        <Toolbar board={board} bounds={root} onChoose={chooseTool} />
       </div>
 
       {chrome ? (

@@ -5,7 +5,7 @@ import type { ModelRef } from "@/lib/ai/catalog";
 import type { ChatMessage } from "@/lib/chat/types";
 import { contextTokensFor, type AppSettings } from "@/lib/db/settings";
 
-interface UsageRingProps {
+interface ContextUsageProps {
   messages: ChatMessage[];
   settings: AppSettings;
   model: ModelRef;
@@ -14,11 +14,12 @@ interface UsageRingProps {
 }
 
 /**
- * How full the model's context was at the last answer, as a ring. The
+ * How full the model's context was at the last answer, in the model
+ * picker's foot. The
  * provider counts the tokens; their split between instructions, sources and
  * conversation is estimated from the request's size in characters.
  */
-export function UsageRing({ messages, settings, model, busy }: UsageRingProps) {
+export function ContextUsage({ messages, settings, model, busy }: ContextUsageProps) {
   const { t, i18n } = useTranslation("chat");
 
   const figures = useMemo(() => {
@@ -68,7 +69,7 @@ export function UsageRing({ messages, settings, model, busy }: UsageRingProps) {
       label={t("usage.label")}
       locales={i18n.language}
     >
-      <Usage.Trigger className="size-6 [&>svg]:size-4" />
+      <Usage.Trigger variant="bar" className="ms-auto" />
       <Usage.Content align="end">
         <Usage.Summary label={t("usage.context")} unit={t("usage.tokens")} />
         {usage ? <Usage.Breakdown /> : null}

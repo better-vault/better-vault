@@ -14,9 +14,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { ComposerModelPicker } from "@/components/chat/composer-model-picker";
-import { EffortMenu } from "@/components/chat/effort-menu";
 import { Markdown } from "@/components/chat/markdown";
-import { UsageRing } from "@/components/chat/usage-ring";
 import { isVisualPart, VisualPart } from "@/components/chat/visual/visual-part";
 import { FileApprovalCard } from "@/components/files/file-approval-card";
 import { Icon } from "@/components/icon";
@@ -353,6 +351,8 @@ function ThreadBody({
                       settings={settings}
                       model={model}
                       onChange={(next) => void updateBot(bot.id, { model: next })}
+                      messages={messages}
+                      busy={busy}
                     />
                   ) : null}
                 </Prompt.Tools>
@@ -368,12 +368,6 @@ function ThreadBody({
                     .join(", ") || t("access.summary.nothing")}
                 </span>
               </Prompt.ContextItem>
-              {model && settings ? (
-                <span className="ms-auto flex items-center gap-3">
-                  <EffortMenu settings={settings} provider={model.provider} />
-                  <UsageRing messages={messages} settings={settings} model={model} busy={busy} />
-                </span>
-              ) : null}
             </Prompt.Context>
           </Prompt>
         </div>
