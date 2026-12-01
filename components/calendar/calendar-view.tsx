@@ -1,6 +1,9 @@
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "@/components/icon";
 import { NibEmpty } from "@/components/nib/nib-empty";
+import { Button } from "@/components/panelui/button";
 import {
   Kloq,
   KloqNav,
@@ -18,6 +21,23 @@ import { hour12Of, useCalendarSettings } from "@/lib/calendar/settings";
 import { CALENDAR_RELOAD, refreshStaleSubscriptions } from "@/lib/calendar/subscriptions";
 import { calendarStore } from "@/lib/db/calendar";
 import type { CalendarEntry } from "@/lib/db/types";
+
+// The empty week's hint, once closed, stays closed on this device.
+const HINT = "better-vault:calendar-hint-closed";
+function hintDismissed(): boolean {
+  try {
+    return window.localStorage.getItem(HINT) === "1";
+  } catch {
+    return false;
+  }
+}
+function dismissHint() {
+  try {
+    window.localStorage.setItem(HINT, "1");
+  } catch {
+    // It shows again next time.
+  }
+}
 
 /**
  * The calendar, drawn by kloq (components/kloq): drag on the grid to add an
@@ -97,17 +117,33 @@ function EmptyWeek() {
       }).all.length > 0,
     [isWeek, events, sources, view, dayStartMin, dayEndMin, displayZone],
   );
-  if (!isWeek || hasEvents) return null;
+  const [dismissed, setDismissed] = useState(hintDismissed);
+  if (!isWeek || hasEvents || dismissed) return null;
 
   return (
-    <NibEmpty
-      pose="sleep"
-      size="s"
-      layout="inline"
-      title={t("calendar.emptyWeek")}
-      text={t("calendar.emptyWeekBody")}
-      className="pointer-events-none absolute end-5 bottom-5 z-10 w-auto max-w-96 rounded-[1.75rem] bg-pad px-6 py-4 text-on-pad"
-      imageClassName="h-24 max-w-32"
-    />
+    <div className="theme-light pointer-events-none absolute end-5 bottom-5 z-10 max-w-[calc(100%-2.5rem)] rounded-[1.75rem] bg-pad text-on-pad">
+      <NibEmpty
+        pose="sleep"
+        size="s"
+        layout="inline"
+        title={t("calendar.emptyWeek")}
+        text={t("calendar.emptyWeekBody")}
+        className="w-auto max-w-96 py-4 ps-6 pe-14"
+        imageClassName="h-24 max-w-32"
+      />
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        aria-label={t("calendar.dismiss")}
+        title={t("calendar.dismiss")}
+        className="pointer-events-auto absolute end-3 top-3 rounded-full text-on-pad hover:not-disabled:bg-pad-deep"
+        onClick={() => {
+          dismissHint();
+          setDismissed(true);
+        }}
+      >
+        <Icon icon={Cancel01Icon} size={16} />
+      </Button>
+    </div>
   );
 }

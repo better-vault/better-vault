@@ -161,7 +161,8 @@
   "calendar": {
     "title": "Calendar",
     "emptyWeek": "A free week",
-    "emptyWeekBody": "Drag on the calendar to add an event."
+    "emptyWeekBody": "Drag on the calendar to add an event.",
+    "dismiss": "Close this hint"
   },
   "actions": {
     "openNewTab": "Open in new tab"
