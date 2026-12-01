@@ -21,6 +21,6 @@ export const baseOptions: BaseLayoutProps = {
       active: href === "/docs" || href === "/plugins" ? ("nested-url" as const) : ("url" as const),
     })),
     { type: "main", text: <GithubStars />, url: site.repo, external: true },
-    { type: "button", text: "Get started", url: "/download", secondary: true },
+    { type: "button", text: <span className="whitespace-nowrap">Get started</span>, url: "/download", secondary: true },
   ],
 };
