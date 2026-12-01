@@ -233,6 +233,7 @@ export function richBlocks(labels: BlockLabels): Extension {
         alignItems: "center",
         gap: "0.35rem",
         maxWidth: "100%",
+        marginBlockEnd: "1rem",
         padding: "0.45rem 0.65rem",
         border: "1px solid var(--border)",
         borderRadius: "0.75rem",
