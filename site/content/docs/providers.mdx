@@ -1,9 +1,9 @@
 ---
 title: "Providers and models"
-description: "Use better-vault with OpenAI, Anthropic, Gemini, OpenRouter, Kimi, OpenCode, DeepSeek, Ollama or LM Studio, and ElevenLabs for speech, with your own key."
+description: "Use better-vault with OpenAI, Anthropic, Gemini, Mistral, Grok, Qwen, Perplexity, OpenRouter, NVIDIA, Ollama and more, and ElevenLabs for speech, on your own key."
 ---
 
-better-vault works with nine providers that write and one that speaks: you bring the key or the local server, and you pick the provider and model for each question in the prompt bar.
+better-vault works with sixteen providers that write and one that speaks: you bring the key or the local server, and you pick the provider and model for each question in the prompt bar.
 
 | Provider            | Needs                                     | Web mode | Pictures (Infographic)    |
 | ------------------- | ----------------------------------------- | -------- | ------------------------- |
@@ -13,6 +13,13 @@ better-vault works with nine providers that write and one that speaks: you bring
 | **OpenRouter**      | OpenRouter API key                        | No       | No                        |
 | **Kimi**            | Kimi (Moonshot AI) API key                | No       | No                        |
 | **DeepSeek**        | API key                                   | No       | No                        |
+| **Mistral**         | API key                                   | No       | No                        |
+| **xAI (Grok)**      | API key                                   | Yes      | No                        |
+| **Perplexity**      | API key                                   | Yes      | No                        |
+| **Qwen**            | Alibaba Cloud Model Studio API key        | No       | No                        |
+| **MiniMax**         | API key                                   | No       | No                        |
+| **NVIDIA**          | NVIDIA API key (build.nvidia.com)         | No       | No                        |
+| **Hugging Face**    | Hugging Face access token                 | No       | No                        |
 | **OpenCode**        | OpenCode Zen or Go API key                | No       | No                        |
 | **Ollama**          | Ollama running on your machine            | No       | No                        |
 | **LM Studio**       | LM Studio's local server                  | No       | No                        |
@@ -21,9 +28,11 @@ better-vault works with nine providers that write and one that speaks: you bring
 
 **OpenRouter** serves hundreds of models from many makers behind one key; better-vault lists the ones your key may use. **Kimi** is Moonshot AI's own platform for its Kimi models.
 
+**NVIDIA** serves its Nemotron models, and **Hugging Face** runs open models such as Llama, Qwen and gpt-oss through its inference partners. Meta has no platform of its own here: you can use Llama through Hugging Face, OpenRouter, Ollama or LM Studio. **Perplexity** searches only in Web mode, so its Sources answers keep to your sources.
+
 **OpenCode** serves many makers' models behind one key. Choose **Zen** to pay as you go with console credits, or **Go** for its monthly plan, in **Settings → AI providers → OpenCode**.
 
-<Screenshot name="providers" alt="The AI providers sheet in Settings, with Anthropic and Ollama ready" />
+<Screenshot name="providers" alt="The AI providers sheet in Settings, with Ollama ready and the other providers grouped below a search field" />
 
 ## Add an API key
 

@@ -1,11 +1,17 @@
+import { createAlibaba } from "@ai-sdk/alibaba";
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { BACKEND_URL, BETTER_VAULT_MODEL } from "@/lib/account/config";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 import { createElevenLabs } from "@ai-sdk/elevenlabs";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createHuggingFace } from "@ai-sdk/huggingface";
+import { createMiniMax } from "@ai-sdk/minimax";
+import { createMistral } from "@ai-sdk/mistral";
 import { createMoonshotAI } from "@ai-sdk/moonshotai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { createPerplexity } from "@ai-sdk/perplexity";
+import { createXai } from "@ai-sdk/xai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import {
   wrapLanguageModel,
@@ -77,6 +83,24 @@ async function baseLanguageModel(
       })(ref.modelId);
     case "kimi":
       return createMoonshotAI({ apiKey: credentials.apiKey })(ref.modelId);
+    case "mistral":
+      return createMistral({ apiKey: credentials.apiKey })(ref.modelId);
+    case "xai":
+      return createXai({ apiKey: credentials.apiKey })(ref.modelId);
+    case "perplexity":
+      return createPerplexity({ apiKey: credentials.apiKey })(ref.modelId);
+    case "qwen":
+      return createAlibaba({ apiKey: credentials.apiKey })(ref.modelId);
+    case "minimax":
+      return createMiniMax({ apiKey: credentials.apiKey })(ref.modelId);
+    case "nvidia":
+      return createOpenAICompatible({
+        name: ref.provider,
+        apiKey: credentials.apiKey,
+        baseURL: NVIDIA_URL,
+      })(ref.modelId);
+    case "huggingface":
+      return createHuggingFace({ apiKey: credentials.apiKey })(ref.modelId);
     case "opencode":
       return createOpenCodeModel(ref.modelId, credentials.apiKey ?? "", credentials.baseURL);
     case "ollama":
@@ -92,6 +116,9 @@ async function baseLanguageModel(
       throw new Error(`${info.name} makes audio only.`);
   }
 }
+
+/** NVIDIA's API, which speaks OpenAI's. */
+export const NVIDIA_URL = "https://integrate.api.nvidia.com/v1";
 
 /** Builds an image model for one request. Only OpenAI and Google draw pictures. */
 export function createImageModel(ref: ModelRef, credentials: ProviderCredentials): ImageModel {
@@ -140,7 +167,16 @@ export function createWebSearchTools(
           {},
         ),
       };
+    case "xai":
+      return { web_search: createXai({ apiKey: credentials.apiKey }).tools.webSearch({}) };
     default:
       return undefined;
   }
+}
+
+/** Perplexity's search is asked for in its request's options rather than as a tool. */
+export function webSearchOptions(ref: ModelRef) {
+  return ref.provider === "perplexity"
+    ? { perplexity: { tools: [{ type: "web_search" }] } }
+    : undefined;
 }

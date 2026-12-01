@@ -30,7 +30,7 @@ function itemOf(node: TreeItem): string {
 const KEY_FACTS = [
   "Open source under the MIT license; free to use and self-host.",
   "An alternative to Google NotebookLM (renamed Gemini Notebook in 2026).",
-  "Providers: OpenAI, Anthropic (Claude), Google (Gemini), OpenRouter, Kimi, DeepSeek and OpenCode with the user's own API key, or local models through Ollama and LM Studio.",
+  "Providers: OpenAI, Anthropic (Claude), Google (Gemini), OpenRouter, Kimi, DeepSeek, Mistral, xAI (Grok), Perplexity, Qwen, MiniMax, NVIDIA, Hugging Face and OpenCode with the user's own API key, or local models through Ollama and LM Studio.",
   "Sources: PDF, Word, Excel, PowerPoint, EPUB, Markdown, CSV and other text files, web pages and YouTube transcripts.",
   "Agents: the desktop app's MCP server lets agents such as Claude Code use notebooks, notes, skills, the calendar and more, and build sandboxed plugins (Creator mode).",
   "Chat answers cite numbered passages from the user's sources; Web mode uses the provider's built-in web search.",

@@ -1,6 +1,7 @@
 import { listChatGPTModels } from "@/lib/chatgpt/model";
 import { providers, type ProviderCredentials, type ProviderId } from "./catalog";
 import { listOpenCodeModels } from "./opencode";
+import { NVIDIA_URL } from "./providers";
 import { chatGPTAllowed, localProvidersAllowed, parseBaseURL } from "./server-config";
 
 const TIMEOUT = 10_000;
@@ -149,6 +150,61 @@ async function listModelIds(
         .filter((id) => !NOT_CHAT.test(id))
         .sort(byNewest);
     }
+    case "mistral": {
+      const body = await getJson<{
+        data: {
+          id: string;
+          max_context_length?: number;
+          capabilities?: { completion_chat?: boolean };
+        }[];
+      }>("https://api.mistral.ai/v1/models", { authorization: `Bearer ${credentials.apiKey}` });
+      const chat = body.data.filter(
+        (model) => model.capabilities?.completion_chat !== false && !NOT_CHAT.test(model.id),
+      );
+      for (const model of chat)
+        if (model.max_context_length) contextTokens[model.id] = model.max_context_length;
+      return [...new Set(chat.map((model) => model.id))].sort(byNewest);
+    }
+    case "xai":
+    case "qwen":
+    case "minimax":
+    case "nvidia": {
+      const url = {
+        xai: "https://api.x.ai/v1/models",
+        qwen: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models",
+        minimax: "https://api.minimax.io/v1/models",
+        nvidia: `${NVIDIA_URL}/models`,
+      }[provider];
+      const body = await getJson<{ data: { id: string }[] }>(url, {
+        authorization: `Bearer ${credentials.apiKey}`,
+      });
+      return body.data
+        .map((model) => model.id)
+        .filter((id) => !NOT_CHAT.test(id) && !/embed|safety|guard|retriever|topic/i.test(id))
+        .sort(byNewest);
+    }
+    case "huggingface": {
+      const body = await getJson<{
+        data: {
+          id: string;
+          architecture?: { output_modalities?: string[] };
+          providers?: { context_length?: number }[];
+        }[];
+      }>("https://router.huggingface.co/v1/models", {
+        authorization: `Bearer ${credentials.apiKey}`,
+      });
+      const chat = body.data.filter((model) =>
+        (model.architecture?.output_modalities ?? ["text"]).includes("text"),
+      );
+      for (const model of chat) {
+        const longest = Math.max(0, ...(model.providers ?? []).map((at) => at.context_length ?? 0));
+        if (longest) contextTokens[model.id] = longest;
+      }
+      return chat.map((model) => model.id);
+    }
+    case "perplexity":
+      // Its other models always search; see the catalog.
+      return [...info.suggestedModels];
     case "opencode":
       return listOpenCodeModels(credentials.baseURL);
     case "bettervault":

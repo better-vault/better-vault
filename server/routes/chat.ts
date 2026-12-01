@@ -13,7 +13,7 @@ import { sourceFormats, sourceKinds } from "@/lib/sources/formats";
 import { providers } from "@/lib/ai/catalog";
 import { describeError } from "@/lib/ai/errors";
 import { chatSystemPrompt } from "@/lib/ai/prompts";
-import { createLanguageModel, createWebSearchTools } from "@/lib/ai/providers";
+import { createLanguageModel, createWebSearchTools, webSearchOptions } from "@/lib/ai/providers";
 import { createVisualTools } from "../visual-tools";
 import { credentialsSchema, effortSchema, modelRefSchema } from "@/lib/ai/request";
 import type { ChatMessage, ChatMessageMetadata, TokenUsage } from "@/lib/chat/types";
@@ -126,6 +126,7 @@ export async function POST(request: Request) {
       ignoreIncompleteToolCalls: true,
     }),
     tools,
+    providerOptions: mode === "web" ? webSearchOptions(model) : undefined,
     stopWhen: stepCountIs(5),
     abortSignal: request.signal,
   });

@@ -84,7 +84,7 @@ function jsonLd() {
           "Bots that read your notebooks, notes and calendar",
           "Sandboxed plugins: Studio tools, mods and themes",
           "An MCP server for agents such as Claude Code in the desktop app",
-          "Bring your own OpenAI, Anthropic, Google, OpenRouter, Kimi or DeepSeek API key",
+          "Bring your own OpenAI, Anthropic, Google, Mistral, xAI, OpenRouter, Kimi or DeepSeek API key",
           "Local models through Ollama and LM Studio",
           "Local-first storage in the browser or a SQLite file, no account",
         ],

@@ -3,6 +3,7 @@ import {
   Cancel01Icon,
   Globe02Icon,
   Loading03Icon,
+  Search01Icon,
   ViewIcon,
   ViewOffIcon,
 } from "@hugeicons/core-free-icons";
@@ -63,20 +64,54 @@ export function ProvidersPanel({ onChatGPTSignIn }: ProvidersPanelProps) {
   const { t } = useTranslation("settings");
   const { t: tCommon } = useTranslation();
   const settings = useSettings();
+  const [query, setQuery] = useState("");
+  const words = query.trim().toLowerCase();
+  // "claude" finds Anthropic: a provider is known by its models too.
+  const matches = (id: ProviderId) =>
+    [providers[id].name, ...providers[id].suggestedModels].join(" ").toLowerCase().includes(words);
+  const ready = (id: ProviderId) => !!settings && statusOf(settings, id) !== "off";
+  const chat = chatProviderIds.filter((id) => id !== "bettervault" && matches(id));
+  // The ones in use come first; the rest are easier to find by kind.
+  const groups = [
+    { id: "inUse", ids: chat.filter(ready) },
+    { id: "cloud", ids: chat.filter((id) => !ready(id) && !providers[id].local) },
+    { id: "local", ids: chat.filter((id) => !ready(id) && providers[id].local) },
+    { id: "speech", ids: speechProviderIds.filter(matches) },
+  ] as const;
 
   return (
     <>
       <Sheet.Header title={t("providers.title")} description={t("providers.description")} />
       <Sheet.Body>
         {/* Better Vault AI is set up by subscribing (Settings → Subscription), not with a key. */}
-        <ProviderList
-          ids={chatProviderIds.filter((id) => id !== "bettervault")}
-          settings={settings}
-        />
-        <h3 className="mt-5 mb-1 px-0.5 text-xs font-medium text-muted-foreground">
-          {t("providers.speech")}
-        </h3>
-        <ProviderList ids={speechProviderIds} settings={settings} />
+        <Input.Group size="sm" className="mb-3">
+          <Input.Addon>
+            <Icon icon={Search01Icon} size={14} />
+          </Input.Addon>
+          <Input
+            size="sm"
+            type="search"
+            aria-label={t("providers.search")}
+            placeholder={t("providers.search")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </Input.Group>
+        {groups.map(({ id, ids }) =>
+          ids.length > 0 ? (
+            <section key={id} className="mb-5 last:mb-0">
+              <h3 className="mb-1 px-0.5 text-xs font-medium text-muted-foreground">
+                {t(`providers.${id}`)}
+              </h3>
+              <ProviderList ids={ids} settings={settings} />
+            </section>
+          ) : null,
+        )}
+        {groups.every(({ ids }) => ids.length === 0) ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            {t("providers.noMatch", { query })}
+          </p>
+        ) : null}
       </Sheet.Body>
       <Sheet.Next name="provider" closeLabel={tCommon("actions.close")}>
         {(id: ProviderId) => <ProviderDetail id={id} onChatGPTSignIn={onChatGPTSignIn} />}

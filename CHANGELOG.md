@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Nib, the better-vault character, keeps you company in Flashcards, Quiz and wherever there is nothing yet.
 - Data table: sort by any column, find rows, read it as cards or a chart, see totals, and open a row to ask about it in the chat.
 - The update alert: what is new, the download's size and progress, and a parcel that lands as it downloads.
+- Mistral, xAI (Grok), Perplexity, Qwen, MiniMax, NVIDIA (Nemotron) and Hugging Face (Llama and other open models) as AI providers, with Web mode for Grok and Perplexity. Settings → AI providers has a search field and shows the ones in use first.
 - Bots have a new character: a seated robot that thinks, waves and cheers, in every colour, hat, face and neck item it had. Bots you made keep their look.
 - Notes show who wrote them: a note made by a bot or by an agent over MCP says so beside its title, in the list and in the graph, and `read_note` tells agents too.
 - Notes: frontmatter is drawn as a properties line while you edit; click it to edit the YAML.
