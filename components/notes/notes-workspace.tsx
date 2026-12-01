@@ -856,7 +856,7 @@ function NoteTitle({ note, autoFocus }: { note: Note; autoFocus: boolean }) {
           event.currentTarget.blur();
         }
       }}
-      className="w-full min-w-0 bg-transparent text-[2rem] leading-tight font-bold tracking-tight outline-none placeholder:text-muted-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring sm:text-[2.55rem]"
+      className="w-full min-w-0 bg-transparent text-[2rem] leading-tight font-bold tracking-tight outline-none placeholder:text-muted-foreground sm:text-[2.55rem]"
       placeholder={t("untitled")}
     />
   );
