@@ -25,6 +25,21 @@ import {
 type SimNode = GraphNode & SimulationNodeDatum;
 type SimLink = SimulationLinkDatum<SimNode>;
 
+interface Label {
+  text: string;
+  font: string;
+  size: number;
+  opacity: number;
+  colour: string;
+  rank: number;
+  /** Drawn whatever it covers. */
+  fixed: boolean;
+  x: number;
+  y: number;
+  align: "center" | "left" | "right";
+  baseline: "middle" | "top" | "bottom";
+}
+
 interface GraphCanvasProps {
   nodes: GraphNode[];
   edges: GraphEdge[];
@@ -180,6 +195,7 @@ export function GraphCanvas({
     const hub = simNodes.find((node) => node.id === hubId);
     const radial = style.layout === "radial";
     tagWidths.current.clear();
+    const labels: Label[] = [];
 
     for (const node of simNodes) {
       const open = node.id === `note:${focus}`;
@@ -265,39 +281,75 @@ export function GraphCanvas({
 
       const near = open || (lit && lit.has(node.id)) || (search && matches(node));
       if (!tag && !near && !compact && view.k < 0.75) continue;
-      context.fillStyle = tag
-        ? muted
-        : missing && !compact
-          ? muted
-          : near && !compact
-            ? foreground
-            : labelColour;
-      context.textAlign = "center";
-      context.textBaseline = tag ? "middle" : "top";
+      const label: Label = {
+        text,
+        font: context.font,
+        size: fontSize / view.k,
+        opacity,
+        colour: tag || (missing && !compact) ? muted : near && !compact ? foreground : labelColour,
+        // The open note, what is pointed at or found, then the most linked.
+        rank: (open ? 1e6 : 0) + (near || node === hover ? 1e3 : 0) + node.degree,
+        fixed: tag,
+        x,
+        y,
+        align: "center",
+        baseline: tag ? "middle" : "top",
+      };
       if (tag) {
-        context.fillText(text, x, y);
+        // Its name is inside it.
       } else if (compact && hub && node !== hub) {
         const above = y < (hub.y ?? 0);
-        context.textBaseline = above ? "bottom" : "top";
         const maxWidth = Math.min(106, width / 2) / view.k;
-        const left = maxWidth / 2 + 3 / view.k - view.x / view.k;
-        const right = (width - view.x) / view.k - maxWidth / 2 - 3 / view.k;
-        context.fillText(
-          text,
-          Math.max(left, Math.min(x, right)),
-          y + (above ? -1 : 1) * (r + 4 / view.k),
-          maxWidth,
-        );
+        while (label.text.length > 4 && context.measureText(label.text).width > maxWidth)
+          label.text = `${label.text.replace(/…$/, "").slice(0, -1).trimEnd()}…`;
+        const half = context.measureText(label.text).width / 2 + 3 / view.k;
+        label.x = Math.max(half - view.x / view.k, Math.min(x, (width - view.x) / view.k - half));
+        label.y = y + (above ? -1 : 1) * (r + 4 / view.k);
+        label.baseline = above ? "bottom" : "top";
       } else if (radial && hub && node !== hub) {
         const angle = Math.atan2(y - (hub.y ?? 0), x - (hub.x ?? 0));
         const gap = r + 5 / view.k;
-        context.textAlign = Math.cos(angle) >= 0 ? "left" : "right";
-        context.textBaseline = "middle";
-        context.fillText(text, x + Math.cos(angle) * gap, y + Math.sin(angle) * gap);
+        label.align = Math.cos(angle) >= 0 ? "left" : "right";
+        label.baseline = "middle";
+        label.x = x + Math.cos(angle) * gap;
+        label.y = y + Math.sin(angle) * gap;
       } else {
         const gap = style.node.hubRing && node.id === hubId ? r * 2.2 : r;
-        context.fillText(text, x, y + gap + (open ? 9 : 5) / view.k);
+        label.y = y + gap + (open ? 9 : 5) / view.k;
       }
+      labels.push(label);
+    }
+
+    // A label that would cover a more important one waits until it is pointed at.
+    const placed: [number, number, number, number][] = [];
+    for (const label of labels.sort((a, b) => b.rank - a.rank)) {
+      context.font = label.font;
+      const w = context.measureText(label.text).width;
+      const left =
+        label.align === "center" ? label.x - w / 2 : label.align === "left" ? label.x : label.x - w;
+      const top =
+        label.baseline === "middle"
+          ? label.y - label.size / 2
+          : label.baseline === "bottom"
+            ? label.y - label.size
+            : label.y;
+      const box: [number, number, number, number] = [left, top, left + w, top + label.size];
+      const covers = placed.some(
+        (other) => box[0] < other[2] && box[2] > other[0] && box[1] < other[3] && box[3] > other[1],
+      );
+      if (covers && !label.fixed) continue;
+      placed.push(box);
+      context.globalAlpha = label.opacity;
+      context.fillStyle = label.colour;
+      context.textAlign = label.align;
+      context.textBaseline = label.baseline;
+      if (!label.fixed && !style.background) {
+        context.strokeStyle = compact ? pad : token("card");
+        context.lineWidth = 4 / view.k;
+        context.lineJoin = "round";
+        context.strokeText(label.text, label.x, label.y);
+      }
+      context.fillText(label.text, label.x, label.y);
     }
     context.globalAlpha = 1;
   };
@@ -386,14 +438,14 @@ export function GraphCanvas({
           "link",
           forceLink<SimNode, SimLink>(links)
             .id((node) => node.id)
-            .distance(125)
+            .distance(140)
             .strength(0.6),
         )
-        .force("charge", forceManyBody().strength(-260))
+        .force("charge", forceManyBody().strength(-620))
         .force("center", forceCenter(0, 0).strength(0.05))
         .force(
           "collide",
-          forceCollide<SimNode>().radius((node) => radius(node) + 6),
+          forceCollide<SimNode>().radius((node) => radius(node) + 26),
         )
         .alpha(fresh ? 1 : 0.3);
     }
