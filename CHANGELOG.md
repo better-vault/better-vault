@@ -11,18 +11,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Nib, the better-vault character, keeps you company in Flashcards, Quiz and wherever there is nothing yet.
 - Data table: sort by any column, find rows, read it as cards or a chart, see totals, and open a row to ask about it in the chat.
 - The update alert: what is new, the download's size and progress, and a parcel that lands as it downloads.
+- Notes show who wrote them: a note made by a bot or by an agent over MCP says so beside its title, in the list and in the graph, and `read_note` tells agents too.
+- Notes: frontmatter is drawn as a properties line while you edit; click it to edit the YAML.
+- Audio Overviews: the hosts sit at the microphones, and the one speaking moves with the recording's sound.
+- Whiteboard: Nib writes and draws Ask AI's answers with a brush, and greets you on an empty board.
 - Anatomy names the parts to watch in each step, beside the figure.
 - Mind map: every main branch keeps its own colour, closed branches show how many topics they hold, and small maps open whole.
 - Website: screenshots of the app in the docs, in light and dark, and a Plugins section on the home page.
+- Website: a new design, with the animated pixel scenes, Nib, and pages for Plugins, Pricing and Download.
 - Website: the home page shows the Studio, links every Studio tool and the main docs pages, and docs pages tell search engines when they last changed.
 
 ### Changed
 
+- The vault's home starts with the notebooks you used last, and Notes, the graph and the sidebar have a new layout.
+- Places that are empty, waiting or wrong (Chat, Sources, Studio, Skills, Calendar, search, errors) show Nib and what to do next.
+- The Subscription sheet shows what is left of the month's credits first.
+- Nib moves as one sharp picture drawn with WebGL instead of an animated image.
 - Report, Flashcards, Quiz, Mind map, Data table and Anatomy have new pages that use the whole tab, with one header.
 - Quiz results list the questions you missed with their answers.
 
 ### Fixed
 
+- A page that fails to load the first time shows the error page instead of a blank one.
+- Website: moving between pages no longer puts a page's content under the navigation bar.
 - Website: every docs page's Markdown (`/llms.mdx/…`, "Copy Markdown" and what agents read) answered with a server error.
 - Website: the Studio walkthrough on the home page fits phone screens instead of being cut off.
 - Website: the home page's FAQ and llms.txt no longer say there are no Audio Overviews or that the app is built with Next.js.
