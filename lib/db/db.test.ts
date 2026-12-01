@@ -27,6 +27,7 @@ import {
   updateProvider,
 } from "./settings";
 import { createNote, renameNote, saveNoteBody } from "./notes";
+import { recentWork } from "./recent";
 import { deleteVaultFile, listFiles, loadVaultFile, saveVaultFile } from "./files";
 import { createSkill, deleteSkill, saveSkill } from "./skills";
 import { installPlugin, listPlugins, removePlugin, setPluginEnabled } from "./plugins";
@@ -361,6 +362,34 @@ describe.each(backends)("%s store", (name, create) => {
       const b = await createNote({ vaultId: DEFAULT_VAULT });
       const c = await createNote({ vaultId: work });
       expect([a.title, b.title, c.title]).toEqual(["Untitled", "Untitled 1", "Untitled"]);
+    });
+
+    it("finds what was worked on last: a chat, a note and a result", async () => {
+      const id = await createNotebook("Biology");
+      const quiet = await createNotebook("Quiet");
+      const notebooks = await store().listNotebooks();
+      expect((await recentWork(notebooks, null)).map((item) => item.kind)).toEqual([
+        "notebook",
+        "notebook",
+      ]);
+      const say = (role: "user" | "assistant", text: string) =>
+        ({ id: role, role, parts: [{ type: "text", text }] }) as never;
+      await saveChat({ id: "c", notebookId: id }, [
+        say("user", "Why?"),
+        say("assistant", "**Because** [1]."),
+      ]);
+      const cells = await createNote({ vaultId: DEFAULT_VAULT, title: "Cells" });
+      await createNote({ vaultId: DEFAULT_VAULT, title: "Energy", body: "See [[Cells]]." });
+      const work = await recentWork(await store().listNotebooks(), DEFAULT_VAULT, 4);
+      expect(work.map((item) => item.kind).sort()).toEqual(["chat", "note", "note", "notebook"]);
+      expect(work.find((item) => item.kind === "chat")).toMatchObject({
+        title: "Biology",
+        question: "Why?",
+        answer: "Because.",
+      });
+      expect(work.find((item) => item.id === cells.id)).toMatchObject({ linked: ["Energy"] });
+      expect(work.at(-1)).toMatchObject({ id: quiet });
+      expect(await recentWork([], "another-vault")).toEqual([]);
     });
 
     it("preserves the creator, tracks the last editor and round-trips authors", async () => {

@@ -77,8 +77,7 @@ function ItemMark({
   );
 }
 
-const tileClass =
-  "group relative flex flex-col items-center gap-2.5 rounded-2xl px-2 pt-4 pb-3 text-center outline-none";
+const tileClass = "group relative flex flex-col gap-2.5 rounded-2xl pb-3 text-start outline-none";
 const rowClass =
   "group relative grid grid-cols-[minmax(0,1fr)_8rem_9rem_2rem] items-center gap-3 rounded-xl px-3 py-1.5 text-sm transition-colors hover:bg-accent/60 focus-within:bg-accent/60";
 
@@ -179,7 +178,7 @@ export function NotebookItem({
 }) {
   const { t, i18n } = useTranslation("home");
   const { t: tCommon } = useTranslation();
-  const meta = tCommon("sourceCount", { count: sources });
+  const meta = sources === 0 ? t("noSources") : tCommon("sourceCount", { count: sources });
   const { actions, dialogs, onKeyDown } = useNotebookActions(notebook, folders, vaults);
   const menu = <CardMenu label={t("menu")} actions={actions} />;
   const common = {
@@ -240,7 +239,7 @@ export function NotebookItem({
           />
         </span>
         <span className="pointer-events-none w-full min-w-0">
-          <span className="flex items-center justify-center">
+          <span className="flex items-center">
             {pin}
             <TileName name={notebook.title} />
           </span>

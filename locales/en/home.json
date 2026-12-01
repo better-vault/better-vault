@@ -147,6 +147,16 @@
     "pickUp": "Pick up where you left off",
     "onDevice": "Saved on this device"
   },
+  "noSources": "No sources yet",
+  "work": {
+    "notes": "Notes",
+    "notebooks": "Notebooks",
+    "folders": "Notebooks and folders",
+    "chat": "Chat, {{when}}",
+    "note": "Note, {{when}}",
+    "audio": "Audio, {{when}}",
+    "notebook": "Notebook, {{when}}"
+  },
   "toolbar": {
     "back": "Back",
     "forward": "Forward",

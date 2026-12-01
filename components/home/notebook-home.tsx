@@ -30,7 +30,6 @@ import { ContextMenu, ContextMenuTrigger } from "@/components/common/context-men
 import { Icon } from "@/components/icon";
 import { NibEmpty } from "@/components/nib/nib-empty";
 import { Button } from "@/components/panelui/button";
-import { Card } from "@/components/panelui/card";
 import { Menu } from "@/components/panelui/menu";
 import { SettingsSheet } from "@/components/settings/settings-sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -53,8 +52,8 @@ import {
   useVaults,
   vaultOf,
 } from "@/lib/db/vaults";
+import { useRecentWork, type RecentWork } from "@/lib/db/recent";
 import { formatRelativeTime } from "@/lib/format";
-import { itemColor } from "@/lib/notebooks/colors";
 import { notebookIcon } from "@/lib/notebooks/icons";
 import { shortcutKeys } from "@/lib/platform";
 import { routes } from "@/lib/routes";
@@ -74,6 +73,7 @@ import {
   type HomeView,
 } from "./home-cards";
 import { NotebookDialog } from "./notebook-dialog";
+import { WorkPreview } from "./work-preview";
 import { VaultSidebar, type HomeSection } from "./vault-sidebar";
 import { useVaultName } from "./vault-name";
 
@@ -108,6 +108,7 @@ export function NotebookHome() {
   const { t, i18n } = useTranslation("home");
   const { t: tCommon } = useTranslation();
   const { t: tNotes } = useTranslation("notes");
+  const { t: tStudio } = useTranslation("studio");
   const tSources = useTranslation("sources").t;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -253,6 +254,21 @@ export function NotebookHome() {
         );
   const recent = [...(notebooks ?? [])].sort((a, b) => b.updatedAt - a.updatedAt);
   const showRecent = listing && !current && view === "grid" && recent.length > 0;
+  const work = useRecentWork(showRecent ? notebooks : undefined, vaultId);
+  const workLink = (item: RecentWork) =>
+    item.kind === "note"
+      ? `${routes.home}?view=notes&note=${encodeURIComponent(item.id)}`
+      : item.kind === "output"
+        ? `${routes.notebook(item.notebook.id)}?output=${encodeURIComponent(item.id)}`
+        : routes.notebook(item.notebook.id);
+  const workLabel = (item: RecentWork) => {
+    const when = formatRelativeTime(item.at, i18n.language);
+    if (item.kind === "output" && item.output.toolId === "audio-overview")
+      return t("work.audio", { when });
+    return item.kind === "output"
+      ? `${tStudio(`tools.${item.output.toolId}.name` as "tools.report.name")}, ${when}`
+      : t(`work.${item.kind}`, { when });
+  };
   const shownNotebooks = notebooks
     ? section === "recents"
       ? recent.slice(0, 24)
@@ -561,47 +577,41 @@ export function NotebookHome() {
                     </NibEmpty>
                   ) : view === "grid" ? (
                     <>
-                      {showRecent ? (
-                        <section className="mb-8">
-                          <h2 className="mb-3 text-sm font-semibold">{t("vaults.pickUp")}</h2>
-                          <div className="grid gap-3 lg:grid-cols-3">
-                            {recent.slice(0, 3).map((notebook) => (
-                              <Card key={notebook.id} className="overflow-hidden">
-                                <Link
-                                  to={routes.notebook(notebook.id)}
-                                  className="block outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                                >
-                                  <div
-                                    aria-hidden
-                                    className={cn(
-                                      "hidden h-28 items-center justify-center lg:flex",
-                                      itemColor(notebook.color).tile,
-                                    )}
-                                  >
-                                    <Icon icon={notebookIcon(notebook.icon)} size={46} />
-                                  </div>
-                                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3 text-sm">
-                                    <span className="min-w-0 font-medium wrap-anywhere">
-                                      {notebook.title}
-                                    </span>
-                                    <span className="text-xs text-muted-foreground">
-                                      {t("updated", {
-                                        time: formatRelativeTime(notebook.updatedAt, i18n.language),
-                                      })}
-                                    </span>
-                                  </div>
-                                </Link>
-                              </Card>
+                      {showRecent && work?.length ? (
+                        <section className="mb-9">
+                          <h2 className="mb-4 text-[0.9375rem] font-semibold">
+                            {t("vaults.pickUp")}
+                          </h2>
+                          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                            {work.map((item, at) => (
+                              <Link
+                                key={`${item.kind}:${item.id}`}
+                                to={workLink(item)}
+                                className={cn(
+                                  "block min-w-0 overflow-hidden rounded-[1.375rem] bg-card ring-1 ring-border transition-shadow outline-none hover:ring-foreground/25 focus-visible:ring-2 focus-visible:ring-ring",
+                                  // Two fit beside each other here; a third would be alone.
+                                  at === 2 && "sm:max-lg:hidden",
+                                  at > 0 && "max-sm:hidden",
+                                )}
+                              >
+                                <WorkPreview work={item} />
+                                <div className="flex items-baseline justify-between gap-3 px-4.5 py-3.5">
+                                  <span className="min-w-0 truncate text-[0.9375rem] font-semibold">
+                                    {item.title}
+                                  </span>
+                                  <span className="shrink-0 text-[0.8125rem] text-muted-foreground">
+                                    {workLabel(item)}
+                                  </span>
+                                </div>
+                              </Link>
                             ))}
                           </div>
                         </section>
                       ) : null}
-                      {listing &&
-                      !current &&
-                      shownNotebooks?.length &&
-                      !shownFolders.length &&
-                      !shownFiles.length ? (
-                        <h2 className="mb-3 text-sm font-semibold">{t("vaults.all")}</h2>
+                      {showRecent && work?.length ? (
+                        <h2 className="mb-4 text-[0.9375rem] font-semibold">
+                          {t(shownFolders.length ? "work.folders" : "work.notebooks")}
+                        </h2>
                       ) : null}
                       <div
                         data-bv="vault-grid"

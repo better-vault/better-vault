@@ -276,13 +276,9 @@ function Badges({ kinds }: { kinds: FileKind[] }) {
   );
 }
 
-/** "studio." — the reference ends each name with a full stop, unless it has its own. */
+/** The name under a tile. */
 export function TileName({ name }: { name: string }) {
-  const punctuated = /[.!?…]$/.test(name.trim());
   return (
-    <span className="block truncate text-[0.95rem] font-bold tracking-tight">
-      {name}
-      {punctuated ? null : "."}
-    </span>
+    <span className="block truncate text-[0.9375rem] font-semibold tracking-tight">{name}</span>
   );
 }

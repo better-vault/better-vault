@@ -25,7 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- The vault's home starts with the notebooks you used last, and Notes, the graph and the sidebar have a new layout.
+- The vault's home starts with what you worked on last, a chat, a note and a Studio result, each with a small picture of its page, and Notes, the graph and the sidebar have a new layout.
 - Places that are empty, waiting or wrong (Chat, Sources, Studio, Skills, Calendar, search, errors) show Nib and what to do next.
 - The Subscription sheet shows what is left of the month's credits first.
 - Nib moves as one sharp picture drawn with WebGL instead of an animated image.
