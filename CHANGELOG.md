@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Settings → MCP says the server is running as soon as it is, instead of "Off" until the sheet is opened again.
+
 ## [0.12.0] - 2026-12-01
 
 ### Added

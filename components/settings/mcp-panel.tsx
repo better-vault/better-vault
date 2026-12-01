@@ -158,7 +158,11 @@ export function McpPanel() {
   if (!state) return null;
 
   const update = (patch: Parameters<typeof bridge.mcp.update>[0]) =>
-    void bridge.mcp.update(patch).then(setState);
+    void bridge.mcp
+      .update(patch)
+      // The answer can be older than the state the server reported since.
+      .then(() => bridge.mcp.state())
+      .then(setState);
   const status = state.error
     ? t("mcp.status.error", { error: state.error })
     : state.running
