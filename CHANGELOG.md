@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-01
+
 ### Added
 
 - A new first run: one night in five animated pixel scenes, from the vault at evening to dawn. Write your name on the sign, choose who answers (Better Vault AI, your own key, or a model on this computer), and drop a first source, or use the sample, which opens on a cited answer before any model is set up.
@@ -308,7 +310,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - i18next localisation with typed keys, a language registry ready for right-to-left languages, and `npm run i18n:check`.
 - Project documentation: README, AGENTS.md, CLAUDE.md, contributing guide, code of conduct, security policy, issue and pull request templates, and CI.
 
-[Unreleased]: https://github.com/better-vault/better-vault/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/better-vault/better-vault/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/better-vault/better-vault/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/better-vault/better-vault/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/better-vault/better-vault/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/better-vault/better-vault/compare/v0.8.0...v0.9.0
