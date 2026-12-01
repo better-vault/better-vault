@@ -10,6 +10,7 @@ import {
 } from "@codemirror/view";
 import type { NoteLink } from "@/lib/db/types";
 import { LINK, maskIgnored, parseLinkInner } from "@/lib/notes/syntax";
+import { frontmatterField } from "./rich-blocks";
 
 /**
  * Obsidian's Live Preview: Markdown marks (`**`, `#`, `` ` ``, `[[ ]]`) are
@@ -153,12 +154,17 @@ function build(view: EditorView, options: LivePreviewOptions): DecorationSet {
   const pending: Pending[] = [];
   const lineOf = (pos: number) => state.doc.lineAt(pos).number;
 
-  for (const { from, to } of view.visibleRanges) {
+  const { length } = state.field(frontmatterField);
+  for (const range of view.visibleRanges) {
+    const from = Math.max(range.from, length);
+    const { to } = range;
+    if (from > to) continue;
     // Markdown structure from the parser: headings, emphasis, code, links.
     syntaxTree(state).iterate({
       from,
       to,
       enter: (node) => {
+        if (node.from < length && node.name !== "Document") return false;
         const heading = node.name.match(/^(?:ATX|Setext)Heading(\d)$/);
         if (heading) {
           const line = state.doc.lineAt(node.from);

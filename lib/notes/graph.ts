@@ -11,6 +11,8 @@ export interface GraphNode {
   vaultId: string | null;
   /** How many links touch it; bigger nodes have more. */
   degree: number;
+  /** For a note written by an MCP client or a bot. */
+  createdBy?: string;
 }
 
 export interface GraphEdge {
@@ -49,7 +51,13 @@ export function buildGraph(
   };
 
   for (const note of notes)
-    add({ id: `note:${note.id}`, kind: "note", label: note.title, vaultId: note.vaultId });
+    add({
+      id: `note:${note.id}`,
+      kind: "note",
+      label: note.title,
+      vaultId: note.vaultId,
+      createdBy: note.createdBy,
+    });
   for (const note of notes) {
     const from = `note:${note.id}`;
     for (const link of note.links) {
@@ -60,6 +68,7 @@ export function buildGraph(
           kind: "note",
           label: target.note.title,
           vaultId: target.note.vaultId,
+          createdBy: target.note.createdBy,
         });
         connect(from, `note:${target.note.id}`);
       } else if (target?.kind === "notebook" && options.showSources) {

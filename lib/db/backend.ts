@@ -51,6 +51,8 @@ export interface Backend {
   getNote(id: string): Promise<Note | undefined>;
   /** Adds a note or replaces it. */
   putNote(note: Note): Promise<void>;
+  /** Updates an existing note without replacing its other fields. */
+  patchNote(id: string, patch: Partial<Omit<Note, "id">>): Promise<void>;
   /** Replaces several notes at once, such as after a rename rewrote their links. */
   putNotes(notes: Note[]): Promise<void>;
   deleteNote(id: string): Promise<void>;
@@ -217,6 +219,7 @@ export const writes = {
   putVault: ["vaults"],
   deleteVault: ["vaults"],
   putNote: ["notes"],
+  patchNote: ["notes"],
   putNotes: ["notes"],
   deleteNote: ["notes"],
   putSkill: ["skills"],
@@ -300,6 +303,7 @@ export const backendMethods = [
   "listNotes",
   "getNote",
   "putNote",
+  "patchNote",
   "putNotes",
   "deleteNote",
   "listSkills",

@@ -199,7 +199,8 @@ export function startMcp(
         const clientInfo = (body as { params?: { clientInfo?: { name?: string } } } | null)?.params
           ?.clientInfo?.name;
         const client =
-          String(request.headers["user-agent"] ?? clientInfo ?? "agent").split(/[/ ]/)[0] ||
+          (typeof clientInfo === "string" && clientInfo.trim()) ||
+          request.headers["user-agent"]?.split("/")[0].trim() ||
           "agent";
         const mcp = build(client);
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });

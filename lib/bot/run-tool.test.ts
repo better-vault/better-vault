@@ -18,6 +18,7 @@ const context: ToolContext = {
     asked.push([bot, task]);
     return { answer: "done" };
   },
+  botId: "test-bot",
   timeZone: "Europe/Paris",
 };
 
@@ -61,7 +62,11 @@ describe("bot tools", () => {
       id: string;
     };
     await runBotTool("append_to_note", { id: made.id, text: "Two" }, context);
-    expect((await store().getNote(made.id))?.body).toBe("One\n\nTwo\n");
+    expect(await store().getNote(made.id)).toMatchObject({
+      body: "One\n\nTwo\n",
+      createdBy: "test-bot",
+      updatedBy: "test-bot",
+    });
     await runBotTool("add_calendar_event", { title: "Exam", start: "2026-11-20T09:00" }, context);
     const events = (await runBotTool(
       "list_calendar",

@@ -45,12 +45,14 @@ export async function createNote({
   body = "",
   folder = "",
   notebookId = null,
+  createdBy,
 }: {
   vaultId: string;
   title?: string;
   body?: string;
   folder?: string;
   notebookId?: string | null;
+  createdBy?: string;
 }): Promise<Note> {
   const notes = await store().listNotes();
   const now = Date.now();
@@ -62,6 +64,8 @@ export async function createNote({
     folder,
     notebookId,
     ...analyse(body),
+    createdBy,
+    updatedBy: createdBy,
     createdAt: now,
     updatedAt: now,
   };
@@ -70,19 +74,17 @@ export async function createNote({
 }
 
 /** Saves a note's text, reading its tags, aliases and links again. */
-export async function saveNoteBody(id: string, body: string): Promise<void> {
+export async function saveNoteBody(id: string, body: string, updatedBy?: string): Promise<void> {
   const note = await store().getNote(id);
   if (!note || note.body === body) return;
-  await store().putNote({ ...note, body, ...analyse(body), updatedAt: Date.now() });
+  await store().patchNote(id, { body, ...analyse(body), updatedBy, updatedAt: Date.now() });
 }
 
 export async function updateNote(
   id: string,
   patch: Partial<Pick<Note, "folder" | "pinned" | "vaultId" | "notebookId">>,
 ): Promise<void> {
-  const note = await store().getNote(id);
-  if (!note) return;
-  await store().putNote({ ...note, ...patch, updatedAt: Date.now() });
+  await store().patchNote(id, { ...patch, updatedBy: undefined, updatedAt: Date.now() });
 }
 
 /**
@@ -97,7 +99,7 @@ export async function renameNote(id: string, wanted: string): Promise<string> {
   const title = freeTitle(cleanTitle(wanted), note.vaultId, notes, id);
   if (title === note.title) return title;
   const now = Date.now();
-  const changed: Note[] = [{ ...note, title, updatedAt: now }];
+  const changed: Note[] = [{ ...note, title, updatedBy: undefined, updatedAt: now }];
   // A vault with its own note of the old name keeps its plain links to that one.
   const shadowed = new Set(
     notes
@@ -108,7 +110,8 @@ export async function renameNote(id: string, wanted: string): Promise<string> {
     if (other.id === id) continue;
     if (other.vaultId !== note.vaultId && shadowed.has(other.vaultId)) continue;
     const body = renameLinks(other.body, note.title, title);
-    if (body !== other.body) changed.push({ ...other, body, ...analyse(body), updatedAt: now });
+    if (body !== other.body)
+      changed.push({ ...other, body, ...analyse(body), updatedBy: undefined, updatedAt: now });
   }
   await store().putNotes(changed);
   return title;

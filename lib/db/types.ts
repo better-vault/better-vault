@@ -61,6 +61,10 @@ export interface Note {
   aliases: string[];
   links: NoteLink[];
   pinned?: boolean;
+  /** MCP client name or bot id. Absent when the person created the note. */
+  createdBy?: string;
+  /** MCP client name or bot id. Absent when the person last edited the note. */
+  updatedBy?: string;
   createdAt: number;
   updatedAt: number;
 }

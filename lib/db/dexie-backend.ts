@@ -66,6 +66,9 @@ export function createDexieBackend(db = new BetterVaultDatabase()): Backend & {
     putNote: async (note) => {
       await db.notes.put(note);
     },
+    patchNote: async (id, patch) => {
+      await db.notes.update(id, patch);
+    },
     putNotes: async (notes) => {
       await db.notes.bulkPut(notes);
     },

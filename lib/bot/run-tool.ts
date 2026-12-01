@@ -224,13 +224,17 @@ async function run<Name extends BotToolName>(
     case "create_note": {
       const { title, body, vault } = input as BotToolInput<"create_note">;
       const vaultId = (await vaultNamed(vault)) ?? context.currentVault;
-      const note = await createNote({ vaultId, title, body });
+      const note = await createNote({ vaultId, title, body, createdBy: context.botId ?? "bot" });
       return { ok: true, id: note.id, title: note.title };
     }
     case "append_to_note": {
       const { id, title, text } = input as BotToolInput<"append_to_note">;
       const note = await findNote(id, title);
-      await saveNoteBody(note.id, `${note.body.replace(/\s+$/, "")}\n\n${text.trim()}\n`);
+      await saveNoteBody(
+        note.id,
+        `${note.body.replace(/\s+$/, "")}\n\n${text.trim()}\n`,
+        context.botId ?? "bot",
+      );
       return { ok: true, id: note.id, title: note.title };
     }
     case "add_calendar_event": {

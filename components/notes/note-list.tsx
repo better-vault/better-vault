@@ -4,27 +4,29 @@ import {
   ArrowRight01Icon,
   FileImportIcon,
   Folder01Icon,
-  Note01Icon,
   PinIcon,
   Search01Icon,
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MenuActions } from "@/components/common/action-menu";
 import { ContextMenu, ContextMenuTrigger } from "@/components/common/context-menu";
-import { NibEmpty } from "@/components/nib/nib-empty";
 import { Icon } from "@/components/icon";
+import { Button } from "@/components/panelui/button";
 import { Input } from "@/components/panelui/input";
 import { Menu } from "@/components/panelui/menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Note, Vault } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
+import { NoteAuthorMark, useNoteAuthor, type NoteAuthors } from "./note-author";
 import { useNoteActions } from "./note-actions";
 
 interface NoteListProps {
   /** The panel's title. */
   title: string;
+  authors: NoteAuthors;
+  importRef?: React.RefObject<HTMLInputElement | null>;
   /** Shown under the search, such as which notebook's notes these are. */
   banner?: React.ReactNode;
   notes: Note[];
@@ -35,7 +37,6 @@ interface NoteListProps {
   onOpen: (id: string, newTab?: boolean) => void;
   onCreate: () => void;
   onImport: (files: File[]) => void;
-  importInput: React.RefObject<HTMLInputElement | null>;
   onDeleted: (id: string) => void;
   /** The search field, focused by ⇧⌘F. */
   searchRef?: React.Ref<HTMLInputElement>;
@@ -55,6 +56,8 @@ export function matchNotes(notes: Note[], query: string): Note[] {
 /** The notes panel: search, pinned notes, folders and the tags in use. */
 export function NoteList({
   title,
+  authors,
+  importRef,
   banner,
   notes,
   vaults,
@@ -64,11 +67,12 @@ export function NoteList({
   onOpen,
   onCreate,
   onImport,
-  importInput,
   onDeleted,
   searchRef,
 }: NoteListProps) {
   const { t } = useTranslation("notes");
+  const localImport = useRef<HTMLInputElement>(null);
+  const importInput = importRef ?? localImport;
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const shown = useMemo(() => matchNotes(notes, query), [notes, query]);
   const pinned = shown.filter((note) => note.pinned);
@@ -94,6 +98,7 @@ export function NoteList({
     <NoteRow
       key={note.id}
       note={note}
+      authors={authors}
       vaults={vaults}
       active={note.id === activeId}
       onOpen={onOpen}
@@ -104,35 +109,35 @@ export function NoteList({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* The panel's head: its title, then import and a new note. */}
-      <div className="flex h-14 shrink-0 items-center gap-1 border-b ps-4 pe-3">
-        <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h2>
-        <button
-          type="button"
+      <div className="flex h-[3.75rem] shrink-0 items-center gap-1 ps-5 pe-4">
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h2>
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => importInput.current?.click()}
           aria-label={t("actions.import")}
           title={t("actions.import")}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-xl text-muted-foreground"
         >
           <Icon icon={FileImportIcon} size={17} />
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          size="icon"
           onClick={onCreate}
           aria-label={t("new")}
           title={t("new")}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-foreground text-background outline-none hover:bg-foreground/85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+          className="rounded-xl bg-foreground text-background hover:not-disabled:bg-foreground/85"
         >
           <Icon icon={Add01Icon} size={17} />
-        </button>
+        </Button>
       </div>
-      <div className="border-b p-3">
-        <Input.Group size="sm">
+      <div className="px-3.5 pt-1 pb-2">
+        <Input.Group className="rounded-xl border-transparent bg-muted shadow-none">
           <Input.Addon>
             <Icon icon={Search01Icon} size={14} />
           </Input.Addon>
           <Input
             ref={searchRef}
-            size="sm"
             type="search"
             aria-label={t("search")}
             placeholder={t("search")}
@@ -156,17 +161,20 @@ export function NoteList({
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <nav aria-label={t("title")} className="flex flex-col gap-3 px-2 py-3">
+        <nav aria-label={t("title")} className="flex flex-col gap-3 px-3.5 pb-3">
           {notes.length === 0 ? (
             <p className="px-2 py-6 text-center text-sm text-muted-foreground">{t("empty")}</p>
           ) : shown.length === 0 ? (
-            <NibEmpty pose="puzzled" size="s" heading="h3" title={t("noMatches", { query })} />
+            <p className="px-2 py-6 text-center text-sm text-muted-foreground">
+              {t("noMatches", { query })}
+            </p>
           ) : null}
           {pinned.length > 0 ? (
             <section className="flex flex-col gap-0.5">
               <h3 className="flex items-center gap-1.5 px-2 pb-0.5 text-xs font-medium text-muted-foreground">
                 <Icon icon={PinIcon} size={12} />
                 {t("pinned")}
+                <span className="ms-auto font-mono">{pinned.length}</span>
               </h3>
               {pinned.map(row)}
             </section>
@@ -198,42 +206,44 @@ export function NoteList({
                   />
                   <Icon icon={Folder01Icon} size={14} />
                   <span className="truncate">{folder}</span>
+                  <span className="ms-auto font-mono">{list.length}</span>
                 </button>
                 {closed.has(folder) ? null : (
-                  <div className="flex flex-col gap-0.5 ps-3">{list.map(row)}</div>
+                  <div className="flex flex-col gap-0.5">{list.map(row)}</div>
                 )}
               </section>
             ),
           )}
-
-          <section className="flex flex-col gap-1 border-t pt-3">
-            <h3 className="flex items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground">
-              <Icon icon={Tag01Icon} size={12} />
-              {t("tags")}
-            </h3>
-            {tags.length === 0 ? (
-              <p className="px-2 text-xs text-muted-foreground">{t("noTags")}</p>
-            ) : (
-              <div className="flex flex-wrap gap-1 px-1.5">
-                {tags.map(([tag, count]) => (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => onQuery(query === `#${tag}` ? "" : `#${tag}`)}
-                    className={cn(
-                      "cursor-pointer rounded-full px-2 py-0.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      query === `#${tag}`
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-primary/10 text-primary hover:bg-primary/20",
-                    )}
-                  >
-                    #{tag} <span className="opacity-60">{count}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </section>
         </nav>
+      </ScrollArea>
+      <ScrollArea className="max-h-36 shrink-0">
+        <section className="flex flex-col gap-1 px-3.5 pt-2 pb-4">
+          <h3 className="flex items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground">
+            <Icon icon={Tag01Icon} size={12} />
+            {t("tags")}
+          </h3>
+          {tags.length === 0 ? (
+            <p className="px-2 text-xs text-muted-foreground">{t("noTags")}</p>
+          ) : (
+            <div className="flex flex-wrap gap-1 px-1.5">
+              {tags.map(([tag, count]) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => onQuery(query === `#${tag}` ? "" : `#${tag}`)}
+                  className={cn(
+                    "cursor-pointer rounded-lg px-2 py-1.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    query === `#${tag}`
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground hover:bg-accent",
+                  )}
+                >
+                  #{tag} <span className="opacity-60">{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
       </ScrollArea>
     </div>
   );
@@ -241,12 +251,14 @@ export function NoteList({
 
 function NoteRow({
   note,
+  authors,
   vaults,
   active,
   onOpen,
   onDeleted,
 }: {
   note: Note;
+  authors: NoteAuthors;
   vaults: Vault[];
   active: boolean;
   onOpen: (id: string, newTab?: boolean) => void;
@@ -266,14 +278,16 @@ function NoteRow({
               aria-current={active ? "page" : undefined}
               onClick={(event) => onOpen(note.id, event.metaKey || event.ctrlKey)}
               className={cn(
-                "flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-lg px-2 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "bg-foreground/10 font-medium" : "hover:bg-accent/60",
+                "flex h-9 w-full min-w-0 cursor-pointer items-center gap-2 rounded-xl px-2.5 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                active
+                  ? "bg-muted font-semibold ring-1 ring-border ring-inset"
+                  : "hover:bg-accent/60",
               )}
             />
           }
         >
-          <Icon icon={Note01Icon} size={15} className="shrink-0 text-muted-foreground" />
-          <span className="min-w-0 truncate">{note.title}</span>
+          <span className="min-w-0 flex-1 truncate">{note.title}</span>
+          {note.createdBy ? <RowAuthor id={note.createdBy} authors={authors} /> : null}
         </ContextMenuTrigger>
         <Menu.Content sideOffset={0}>
           <MenuActions actions={actions} />
@@ -281,5 +295,16 @@ function NoteRow({
       </ContextMenu>
       {dialogs}
     </>
+  );
+}
+
+function RowAuthor({ id, authors }: { id: string; authors: NoteAuthors }) {
+  const { t } = useTranslation("notes");
+  const { name } = useNoteAuthor(id, authors);
+  const label = t("author.by", { name });
+  return (
+    <span title={label} role="img" aria-label={label} className="shrink-0">
+      <NoteAuthorMark id={id} authors={authors} size={16} />
+    </span>
   );
 }

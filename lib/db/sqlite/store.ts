@@ -53,7 +53,12 @@ type DocTable = Exclude<TableName, "settings" | "blobs">;
 const columns: Record<DocTable, Record<string, string>> = {
   calendar: { start: "start" },
   vaults: { updated_at: "updatedAt" },
-  notes: { vault_id: "vaultId", updated_at: "updatedAt" },
+  notes: {
+    vault_id: "vaultId",
+    updated_at: "updatedAt",
+    created_by: "createdBy",
+    updated_by: "updatedBy",
+  },
   skills: { vault_id: "vaultId", name: "name" },
   plugins: {},
   files: { vault_id: "vaultId" },
@@ -147,6 +152,11 @@ const migrations: string[] = [
   CREATE TABLE files (id TEXT PRIMARY KEY, vault_id TEXT NOT NULL, doc TEXT NOT NULL);
   CREATE INDEX files_vault ON files (vault_id);
   `,
+  // 10: notes can be attributed to an MCP client or a bot.
+  `
+  ALTER TABLE notes ADD COLUMN created_by TEXT;
+  ALTER TABLE notes ADD COLUMN updated_by TEXT;
+  `,
 ];
 
 /** The schema version a database has once migrated. */
@@ -189,7 +199,7 @@ export function createSqliteStore(db: SqliteDatabase): SyncBackend {
   function write(table: DocTable, row: { id: string }, mode: "INSERT" | "INSERT OR REPLACE") {
     const names = Object.keys(columns[table]);
     const record = row as unknown as Record<string, unknown>;
-    const values = names.map((name) => record[columns[table][name]] as SqlValue);
+    const values = names.map((name) => (record[columns[table][name]] ?? null) as SqlValue);
     const fields = ["id", ...names, "doc"];
     db.prepare(
       `${mode} INTO ${table} (${fields.join(", ")}) VALUES (${fields.map(() => "?").join(", ")})`,
@@ -311,6 +321,9 @@ export function createSqliteStore(db: SqliteDatabase): SyncBackend {
     getNote: (id) => get<Note>("notes", id),
     putNote: (note) => {
       put("notes", note);
+    },
+    patchNote: (id, change) => {
+      patch<Note>("notes", id, change);
     },
     putNotes: (notes) =>
       transaction(db, () => {

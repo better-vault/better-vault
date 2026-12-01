@@ -1,6 +1,7 @@
 import { syntaxTree } from "@codemirror/language";
 import { RangeSetBuilder, StateField, type EditorState, type Extension } from "@codemirror/state";
 import { Decoration, EditorView, WidgetType, type DecorationSet } from "@codemirror/view";
+import { notePropertyText, readFrontmatter } from "@/lib/notes/syntax";
 import { EditableTableWidget, type TableLabels } from "./table-widget";
 
 /**
@@ -78,11 +79,79 @@ class MathWidget extends WidgetType {
   }
 }
 
-function build(state: EditorState, labels: TableLabels): DecorationSet {
+export const frontmatterField = StateField.define({
+  create: (state) => readFrontmatter(state.doc.toString()),
+  update: (value, tr) => (tr.docChanged ? readFrontmatter(tr.state.doc.toString()) : value),
+});
+
+class PropertiesWidget extends WidgetType {
+  constructor(
+    readonly source: string,
+    readonly data: Record<string, unknown>,
+    readonly label: string,
+  ) {
+    super();
+  }
+
+  eq(other: PropertiesWidget) {
+    return this.source === other.source && this.label === other.label;
+  }
+
+  toDOM(view: EditorView) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "cm-properties";
+    button.title = this.label;
+    const heading = document.createElement("span");
+    heading.textContent = this.label;
+    heading.className = "cm-properties-label";
+    button.append(heading);
+    for (const [key, value] of Object.entries(this.data)) {
+      const chip = document.createElement("span");
+      chip.className = "cm-property";
+      chip.textContent = `${key}: ${notePropertyText(value)}`;
+      button.append(chip);
+    }
+    button.addEventListener("click", () => editAt(view, view.state.doc.line(2).from));
+    return button;
+  }
+}
+
+type BlockLabels = TableLabels & { properties: string };
+
+function build(state: EditorState, labels: BlockLabels): DecorationSet {
   const found: { from: number; to: number; deco: Decoration }[] = [];
+  const { data, length } = state.field(frontmatterField);
+  if (length) {
+    const end = state.doc.lineAt(length - 1).to;
+    const editing = state.selection.ranges.some((range) => range.to > 0 && range.from <= end);
+    if (editing) {
+      for (let pos = 0; pos <= end;) {
+        const line = state.doc.lineAt(pos);
+        found.push({
+          from: line.from,
+          to: line.from,
+          deco: Decoration.line({
+            class: "cm-properties-source",
+          }),
+        });
+        pos = line.to + 1;
+      }
+    } else {
+      found.push({
+        from: 0,
+        to: end,
+        deco: Decoration.replace({
+          widget: new PropertiesWidget(state.sliceDoc(0, end), data, labels.properties),
+          block: true,
+        }),
+      });
+    }
+  }
   const tree = syntaxTree(state);
   tree.iterate({
     enter: (node) => {
+      if (node.from < length && node.name !== "Document") return false;
       if (node.name === "Table") {
         const from = state.doc.lineAt(node.from).from;
         const to = state.doc.lineAt(Math.max(node.from, node.to - 1)).to;
@@ -130,7 +199,7 @@ function build(state: EditorState, labels: TableLabels): DecorationSet {
   for (const match of text.matchAll(/^\$\$[ \t]*\n([\s\S]*?)\n\$\$[ \t]*$/gm)) {
     const from = match.index ?? 0;
     const to = from + match[0].length;
-    if (!touches(state, from, to))
+    if (from >= length && !touches(state, from, to))
       found.push({
         from,
         to,
@@ -149,14 +218,46 @@ function build(state: EditorState, labels: TableLabels): DecorationSet {
   return builder.finish();
 }
 
-export function richBlocks(labels: TableLabels): Extension {
+export function richBlocks(labels: BlockLabels): Extension {
   return [
+    frontmatterField,
     StateField.define<DecorationSet>({
       create: (state) => build(state, labels),
       update: (value, tr) => (tr.docChanged || tr.selection ? build(tr.state, labels) : value),
       provide: (field) => EditorView.decorations.from(field),
     }),
     EditorView.theme({
+      ".cm-properties": {
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: "0.35rem",
+        maxWidth: "100%",
+        padding: "0.45rem 0.65rem",
+        border: "1px solid var(--border)",
+        borderRadius: "0.75rem",
+        color: "var(--foreground)",
+        background: "var(--card)",
+        fontSize: "0.85rem",
+        cursor: "pointer",
+        textAlign: "start",
+        whiteSpace: "normal",
+        overflowWrap: "anywhere",
+      },
+      ".cm-properties:focus-visible": { outline: "2px solid var(--ring)" },
+      ".cm-properties-label": { color: "var(--muted-foreground)", marginInlineEnd: "0.25rem" },
+      ".cm-property": {
+        background: "var(--muted)",
+        borderRadius: "0.5rem",
+        paddingInline: "0.5rem",
+      },
+      ".cm-line.cm-properties-source": {
+        background: "var(--muted)",
+        color: "var(--foreground)",
+        fontFamily: "var(--font-mono)",
+        fontSize: "0.83rem",
+        paddingInline: "0.65rem",
+      },
       ".cm-md-table": { margin: "0.4em 0" },
       ".cm-md-table-grid": {
         display: "grid",

@@ -1,35 +1,44 @@
 import {
+  Add01Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
   BookOpen01Icon,
   Cancel01Icon,
-  Note01Icon,
   Edit02Icon,
+  FileImportIcon,
   HierarchyCircle01Icon,
   KeyboardIcon,
+  MoreHorizontalIcon,
+  Note01Icon,
   SidebarRightIcon,
 } from "@hugeicons/core-free-icons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { toast } from "sonner";
+import { MenuActions, type MenuAction } from "@/components/common/action-menu";
+import { Segmented } from "@/components/common/segmented";
 import { NibEmpty } from "@/components/nib/nib-empty";
-import { Button } from "@/components/panelui/button";
+import { Button, buttonVariants } from "@/components/panelui/button";
+import { Menu } from "@/components/panelui/menu";
+import { Sheet } from "@/components/panelui/sheet";
 import { Icon } from "@/components/icon";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { openCommandPalette } from "@/lib/command";
+import { useBots } from "@/lib/db/bots";
 import { createNote, renameNote, saveNoteBody } from "@/lib/db/notes";
-import type { Note, NoteLink } from "@/lib/db/types";
+import type { Note, NoteLink, Vault } from "@/lib/db/types";
 import { useCurrentVault } from "@/lib/db/vaults";
-import { formatRelativeTime } from "@/lib/format";
 import type { GraphNode } from "@/lib/notes/graph";
-import { resolveLink } from "@/lib/notes/resolve";
+import { backlinksOf, resolveLink } from "@/lib/notes/resolve";
 import { extractHeadings, sameName } from "@/lib/notes/syntax";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import type { CompletionWorld } from "./editor/completion";
 import { NoteEditor, type NoteEditorHandle } from "./editor/note-editor";
 import { GraphView } from "./graph-view";
+import { AuthorChip, NoteEdited } from "./note-author";
+import { useNoteActions } from "./note-actions";
 import { NoteTabs } from "./note-tabs";
 import { NoteDetails } from "./note-details";
 import { NoteList } from "./note-list";
@@ -66,7 +75,8 @@ const write = (key: string, value: unknown) => {
  * across vaults. Obsidian's keys work throughout.
  */
 export default function NotesWorkspace() {
-  const { t, i18n } = useTranslation("notes");
+  const { t } = useTranslation("notes");
+  const { t: common } = useTranslation();
   const navigate = useNavigate();
   const world = useNotesWorld();
   const vaultId = useCurrentVault(world?.vaults);
@@ -79,16 +89,20 @@ export default function NotesWorkspace() {
   const [mode, setMode] = useState<"edit" | "read">(() => read(MODE_KEY, "edit"));
   const [details, setDetails] = useState<boolean>(() => read(DETAILS_KEY, true));
   const [query, setQuery] = useState("");
+  const [phoneList, setPhoneList] = useState(false);
+  const [phoneDetails, setPhoneDetails] = useState(false);
   const [switcher, setSwitcher] = useState(false);
   const [shortcuts, setShortcuts] = useState(false);
   // A note just made gets its title selected, ready to type over.
   const [freshNote, setFreshNote] = useState<string | null>(null);
   const history = useRef<{ back: string[]; forward: string[] }>({ back: [], forward: [] });
   const editor = useRef<NoteEditorHandle>(null);
-  const importInput = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const importRef = useRef<HTMLInputElement>(null);
   const pendingReveal = useRef<string | null>(null);
 
+  const bots = useBots();
+  const authors = useMemo(() => new Map(bots?.map((bot) => [bot.id, bot])), [bots]);
   const notes = world?.notes;
   const byId = useMemo(() => new Map((notes ?? []).map((note) => [note.id, note])), [notes]);
   const note = activeId ? (byId.get(activeId) ?? null) : null;
@@ -109,6 +123,8 @@ export default function NotesWorkspace() {
 
   const show = useCallback(
     (next: { note?: string | null; graph?: boolean }, record = true) => {
+      setPhoneList(false);
+      setPhoneDetails(false);
       const current = params.get("graph") === "1" ? GRAPH_TAB : params.get("note");
       const target = next.graph ? GRAPH_TAB : (next.note ?? null);
       if (record && current && current !== target) {
@@ -268,7 +284,8 @@ export default function NotesWorkspace() {
         openCommandPalette();
       } else if (mod && event.shiftKey && key === "f") {
         event.preventDefault();
-        searchRef.current?.focus();
+        setPhoneList(true);
+        requestAnimationFrame(() => searchRef.current?.focus());
       } else if (mod && !event.shiftKey && key === "e") {
         event.preventDefault();
         setMode((current) => (current === "edit" ? "read" : "edit"));
@@ -330,29 +347,109 @@ export default function NotesWorkspace() {
   const activeTab = graphOpen ? GRAPH_TAB : activeId;
   // Tabs of deleted notes are left out.
   const visibleTabs = tabs.filter((id) => id === GRAPH_TAB || byId.has(id));
+  if (activeTab && !visibleTabs.includes(activeTab) && (note || graphOpen))
+    visibleTabs.push(activeTab);
+
+  const onGraphNode = (node: GraphNode) => {
+    const colon = node.id.indexOf(":");
+    const kind = node.id.slice(0, colon);
+    const id = node.id.slice(colon + 1);
+    if (kind === "note") open(id);
+    else if (kind === "missing") void openLink({ kind: "note", target: node.label, embed: false });
+    else if (kind === "notebook") navigate(routes.notebook(id));
+    else if (kind === "source") {
+      const source = world.sources.find((each) => each.id === id);
+      if (source)
+        navigate(`${routes.notebook(source.notebookId)}?source=${encodeURIComponent(id)}`);
+    } else if (kind === "tag") {
+      setQuery(node.label);
+      setPhoneList(true);
+    }
+  };
+
+  const hasOpen = graphOpen || !!note;
+  const showList = phoneList || (!hasOpen && listNotes.length > 0);
+  const canShowList = hasOpen || listNotes.length > 0;
+  const showMode = (next: "edit" | "read" | "graph") => {
+    if (next === "graph") openGraph();
+    else {
+      if (graphOpen) show({ note: activeId });
+      setMode(next);
+    }
+  };
+  const detailPanel = note && (
+    <NoteDetails
+      note={note}
+      world={world}
+      authors={authors}
+      vaultColors={world.vaultColors}
+      onGraphNode={onGraphNode}
+      onOpen={open}
+      onLinkMention={(other) => {
+        const pattern = new RegExp(
+          `(^|[^\\p{L}\\p{N}\\[])(${note.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?![\\p{L}\\p{N}\\]])`,
+          "iu",
+        );
+        void saveNoteBody(
+          other.id,
+          other.body.replace(
+            pattern,
+            (_, lead: string, name: string) =>
+              `${lead}[[${note.title}${name === note.title ? "" : `|${name}`}]]`,
+          ),
+        );
+      }}
+      onHeading={(offset) => {
+        setPhoneDetails(false);
+        setMode("edit");
+        requestAnimationFrame(() => editor.current?.reveal(offset));
+      }}
+    />
+  );
+  const heading = note && (
+    <div className="mx-auto flex w-full max-w-[46rem] flex-col gap-2 px-5 pt-3 sm:px-8 xl:px-12">
+      {note.createdBy ? (
+        <AuthorChip note={note} createdBy={note.createdBy} authors={authors} />
+      ) : null}
+      <NoteTitle key={`${note.id}:${note.title}`} note={note} autoFocus={freshNote === note.id} />
+    </div>
+  );
+  const metadata = note && (
+    <p className="text-xs text-muted-foreground sm:ms-auto">
+      <NoteEdited time={note.updatedAt} author={note.updatedBy} authors={authors} /> ·{" "}
+      {t("words", { count: note.body.trim() ? note.body.trim().split(/\s+/).length : 0 })}
+    </p>
+  );
 
   return (
-    <div className="flex h-full min-h-0 gap-2">
-      {/* Two panels: the list of notes, and the open note (or the graph). */}
-      <div className="hidden w-72 shrink-0 flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border md:flex">
+    <div className="flex h-full min-h-0 bg-card">
+      <div
+        className={cn(
+          "hidden min-w-0 flex-1 flex-col overflow-hidden md:w-56 md:flex-none md:border-e xl:w-[17rem]",
+          canShowList && "md:flex",
+          showList && "flex",
+        )}
+      >
         <NoteList
           title={t("title")}
+          authors={authors}
+          importRef={importRef}
           banner={
             filterNotebook ? (
-              <div className="flex items-center gap-2 rounded-xl bg-muted px-2.5 py-1.5 text-xs">
+              <div className="flex items-center gap-2 rounded-xl bg-muted px-2.5 py-1 text-xs">
                 <span className="min-w-0 flex-1 truncate">
                   {t("fromNotebook", { title: filterNotebook.title })}
                 </span>
-                <button
-                  type="button"
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
                   aria-label={t("thisVault")}
                   onClick={() =>
                     setParams({ view: "notes", ...(activeId ? { note: activeId } : {}) })
                   }
-                  className="flex size-5 cursor-pointer items-center justify-center rounded-full outline-none hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Icon icon={Cancel01Icon} size={12} />
-                </button>
+                  <Icon icon={Cancel01Icon} />
+                </Button>
               </div>
             ) : null
           }
@@ -363,52 +460,76 @@ export default function NotesWorkspace() {
           onQuery={setQuery}
           onOpen={open}
           onCreate={() => void newNote()}
-          onImport={(files) =>
-            void (async () => {
-              let opened: string | null = null;
-              for (const file of files) {
-                const created = await createNote({
-                  vaultId: filterNotebook?.vaultId ?? vaultId,
-                  title: file.name.replace(/\.(md|markdown|txt)$/i, ""),
-                  body: await file.text(),
-                  notebookId: notebookFilter,
-                });
-                opened ??= created.id;
-              }
-              toast.success(t("actions.imported", { count: files.length }));
-              if (opened) open(opened);
-            })()
-          }
-          onDeleted={(id) => closeTab(id)}
+          onImport={async (files) => {
+            let opened: string | null = null;
+            for (const file of files) {
+              const created = await createNote({
+                vaultId: filterNotebook?.vaultId ?? vaultId,
+                title: file.name.replace(/\.(md|markdown|txt)$/i, ""),
+                body: await file.text(),
+                notebookId: notebookFilter,
+              });
+              opened ??= created.id;
+            }
+            toast.success(t("actions.imported", { count: files.length }));
+            if (opened) open(opened);
+          }}
+          onDeleted={closeTab}
           searchRef={searchRef}
-          importInput={importInput}
         />
+        <div className="flex flex-wrap gap-1.5 border-t p-3 md:hidden">
+          <Button size="sm" variant="ghost" onClick={() => setSwitcher(true)}>
+            {t("actions.quickSwitcher")}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={openGraph}>
+            {t("tabs.graph")}
+          </Button>
+          {hasOpen ? (
+            <Button size="sm" variant="ghost" onClick={() => setPhoneList(false)}>
+              {t("actions.resume")}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
-      {/* Tabs, then the open note or the graph. */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border">
+      <div
+        className={cn("flex min-w-0 flex-1 flex-col overflow-hidden", showList && "hidden md:flex")}
+      >
         <div
           data-bv="note-tabs"
-          className="note-tabs-bar flex h-14 shrink-0 items-center gap-1 px-3"
+          className="flex h-12 shrink-0 items-center gap-1 px-3 md:h-[3.75rem] md:px-4"
         >
-          <button
-            type="button"
+          {hasOpen ? (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="md:hidden"
+              aria-label={t("actions.showList")}
+              onClick={() => setPhoneList(true)}
+            >
+              <Icon icon={ArrowLeft01Icon} className="rtl:rotate-180" />
+            </Button>
+          ) : null}
+          <Button
+            size="icon-sm"
+            variant="ghost"
             onClick={() => go("back")}
             aria-label={t("actions.back")}
             title={`${t("actions.back")} (${keyLabel("Mod+Alt+←")})`}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="hidden text-muted-foreground md:inline-flex"
           >
-            <Icon icon={ArrowLeft01Icon} size={16} className="rtl:rotate-180" />
-          </button>
-          <button
-            type="button"
+            <Icon icon={ArrowLeft01Icon} className="rtl:rotate-180" />
+          </Button>
+          <Button
+            size="icon-sm"
+            variant="ghost"
             onClick={() => go("forward")}
             aria-label={t("actions.forward")}
             title={`${t("actions.forward")} (${keyLabel("Mod+Alt+→")})`}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="hidden text-muted-foreground md:inline-flex"
           >
-            <Icon icon={ArrowRight01Icon} size={16} className="rtl:rotate-180" />
-          </button>
+            <Icon icon={ArrowRight01Icon} className="rtl:rotate-180" />
+          </Button>
           <NoteTabs
             tabs={visibleTabs}
             active={activeTab}
@@ -417,201 +538,175 @@ export default function NotesWorkspace() {
             onShow={(id) => (id === GRAPH_TAB ? show({ graph: true }) : show({ note: id }))}
             onClose={closeTab}
           />
-          {note && !graphOpen ? (
-            <button
-              type="button"
-              onClick={() => setMode((current) => (current === "edit" ? "read" : "edit"))}
-              aria-label={t("modes.toggle")}
-              title={`${mode === "edit" ? t("modes.edit") : t("modes.read")} · ${t("modes.toggle")} (${keyLabel("Mod+E")})`}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Icon icon={mode === "edit" ? Edit02Icon : BookOpen01Icon} size={16} />
-            </button>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => (graphOpen ? show({ note: activeId }) : openGraph())}
-            aria-label={t("actions.graph")}
-            aria-pressed={graphOpen}
-            title={`${t("actions.graph")} (${keyLabel("Mod+G")})`}
-            className={cn(
-              "flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-              graphOpen && "bg-accent text-foreground",
-            )}
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            onClick={() => setSwitcher(true)}
+            aria-label={t("actions.quickSwitcher")}
+            title={t("actions.quickSwitcher")}
+            className="hidden md:inline-flex"
           >
-            <Icon icon={HierarchyCircle01Icon} size={16} />
-          </button>
-          <button
-            type="button"
+            <Icon icon={Add01Icon} />
+          </Button>
+          <div className="hidden shrink-0 md:block">
+            <Segmented
+              size="sm"
+              aria-label={t("modes.toggle")}
+              value={graphOpen ? "graph" : mode}
+              onValueChange={showMode}
+              options={[
+                { value: "read", label: t("modes.readButton"), disabled: !note },
+                { value: "edit", label: t("modes.editButton"), disabled: !note },
+                { value: "graph", label: t("tabs.graph") },
+              ]}
+            />
+          </div>
+          {note && !graphOpen ? (
+            <>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="md:hidden"
+                aria-label={t("modes.toggle")}
+                onClick={() => showMode(mode === "edit" ? "read" : "edit")}
+              >
+                <Icon icon={mode === "edit" ? BookOpen01Icon : Edit02Icon} />
+              </Button>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                onClick={() => setDetails((current) => !current)}
+                aria-label={details ? t("panes.hide") : t("panes.show")}
+                aria-pressed={details}
+                title={details ? t("panes.hide") : t("panes.show")}
+                className={cn("hidden lg:inline-flex", details && "bg-muted")}
+              >
+                <Icon icon={SidebarRightIcon} className="rtl:-scale-x-100" />
+              </Button>
+            </>
+          ) : null}
+          <Button
+            size="icon-sm"
+            variant="ghost"
             onClick={() => setShortcuts(true)}
             aria-label={t("actions.shortcuts")}
             title={`${t("actions.shortcuts")} (?)`}
-            className="hidden size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:flex"
+            className="hidden text-muted-foreground md:inline-flex"
           >
-            <Icon icon={KeyboardIcon} size={16} />
-          </button>
-          {note && !graphOpen ? (
-            <button
-              type="button"
-              onClick={() => setDetails((current) => !current)}
-              aria-label={details ? t("panes.hide") : t("panes.show")}
-              aria-pressed={details}
-              title={details ? t("panes.hide") : t("panes.show")}
-              className={cn(
-                "hidden size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:flex",
-                details && "text-foreground",
-              )}
-            >
-              <Icon icon={SidebarRightIcon} size={16} className="rtl:-scale-x-100" />
-            </button>
-          ) : null}
+            <Icon icon={KeyboardIcon} />
+          </Button>
+          <WorkspaceMenu
+            key={note?.id ?? ""}
+            note={graphOpen ? null : note}
+            vaults={world.vaults}
+            onOpenTab={() => note && open(note.id, true)}
+            onDeleted={() => note && closeTab(note.id)}
+            onDetails={note && !graphOpen ? () => setPhoneDetails(true) : undefined}
+            onSwitcher={() => setSwitcher(true)}
+            onBack={() => go("back")}
+            onForward={() => go("forward")}
+            onGraph={() => (graphOpen ? show({ note: activeId }) : openGraph())}
+            onShortcuts={() => setShortcuts(true)}
+          />
         </div>
 
         {graphOpen ? (
           <GraphView
             world={world}
+            authors={authors}
             vaultColors={world.vaultColors}
-            focusId={activeId && byId.has(activeId) ? activeId : null}
-            onOpen={(node: GraphNode) => {
-              const [kind, id] = [
-                node.id.slice(0, node.id.indexOf(":")),
-                node.id.slice(node.id.indexOf(":") + 1),
-              ];
-              if (kind === "note") open(id);
-              else if (kind === "missing")
-                void openLink({ kind: "note", target: node.label, embed: false });
-              else if (kind === "notebook") navigate(routes.notebook(id));
-              else if (kind === "source") {
-                const source = world.sources.find((each) => each.id === id);
-                if (source)
-                  navigate(
-                    `${routes.notebook(source.notebookId)}?source=${encodeURIComponent(id)}`,
-                  );
-              } else if (kind === "tag") {
-                setQuery(node.label);
-              }
-            }}
+            focusId={note?.id ?? null}
+            onOpen={onGraphNode}
           />
         ) : note ? (
-          <div className="flex min-h-0 flex-1">
-            <div className="flex min-w-0 flex-1 flex-col">
-              <NoteTitle
-                key={`${note.id}:${note.title}`}
-                note={note}
-                autoFocus={freshNote === note.id}
-              />
-              <p className="mx-auto w-full max-w-[46rem] px-6 text-xs text-muted-foreground">
-                {t("updated", { time: formatRelativeTime(note.updatedAt, i18n.language) })} ·{" "}
-                {t("words", { count: note.body.trim() ? note.body.trim().split(/\s+/).length : 0 })}
-              </p>
-              {mode === "edit" ? (
-                <div className="min-h-0 flex-1">
-                  <EditorPane
-                    note={note}
-                    editorRef={editor}
-                    world={completion}
-                    resolves={resolves}
-                    onOpenLink={openLink}
-                  />
-                </div>
-              ) : (
-                <ScrollArea className="min-h-0 flex-1">
-                  <div className="mx-auto max-w-[46rem] px-6 pt-4 pb-24">
-                    <NoteReader
-                      body={note.body}
-                      world={world}
-                      vaultId={note.vaultId}
-                      onOpenLink={openLink}
-                      onTag={(tag) => setQuery(`#${tag}`)}
-                    />
-                  </div>
-                </ScrollArea>
-              )}
-            </div>
-            {details ? (
-              <div className="hidden w-72 shrink-0 border-s lg:flex lg:flex-col">
-                <NoteDetails
-                  note={note}
-                  world={world}
-                  onOpen={(id) => open(id)}
-                  onLinkMention={(other) => {
-                    const pattern = new RegExp(
-                      `(^|[^\\p{L}\\p{N}\\[])(${note.title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?![\\p{L}\\p{N}\\]])`,
-                      "iu",
-                    );
-                    void saveNoteBody(
-                      other.id,
-                      other.body.replace(
-                        pattern,
-                        (_, lead: string, name: string) =>
-                          `${lead}[[${note.title}${name === note.title ? "" : `|${name}`}]]`,
-                      ),
-                    );
-                  }}
-                  onHeading={(offset) => {
-                    setMode("edit");
-                    requestAnimationFrame(() => editor.current?.reveal(offset));
-                  }}
-                />
+          <>
+            <div className="flex min-h-0 flex-1">
+              <div className="flex min-w-0 flex-1 flex-col">
+                {mode === "edit" ? (
+                  <>
+                    {heading}
+                    <div className="mx-auto flex w-full max-w-[46rem] px-5 pt-1 sm:px-8 xl:px-12">
+                      {metadata}
+                    </div>
+                    <div className="min-h-0 flex-1">
+                      <EditorPane
+                        note={note}
+                        editorRef={editor}
+                        world={completion}
+                        resolves={resolves}
+                        onOpenLink={openLink}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <ScrollArea className="min-h-0 flex-1">
+                    {heading}
+                    <div className="mx-auto max-w-[46rem] px-5 pt-3 pb-12 sm:px-8 xl:px-12">
+                      <NoteReader
+                        className="note-reading"
+                        metadata={metadata}
+                        body={note.body}
+                        world={world}
+                        vaultId={note.vaultId}
+                        onOpenLink={openLink}
+                        onTag={(tag) => {
+                          setQuery(`#${tag}`);
+                          setPhoneList(true);
+                        }}
+                      />
+                    </div>
+                  </ScrollArea>
+                )}
               </div>
-            ) : null}
-          </div>
-        ) : listNotes.length ? (
-          <div className="m-auto flex max-w-sm flex-col items-center gap-3 p-6 text-center">
-            <span className="flex size-14 items-center justify-center rounded-2xl bg-muted">
-              <Icon icon={Note01Icon} size={26} />
-            </span>
-            <h2 className="text-base font-semibold">
-              {t("title")}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("writingHint")}</p>
-            <div className="flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
-              <span>
-                {t("shortcuts.items.newNote")} <kbd dir="ltr">{keyLabel("Mod+N")}</kbd>
-              </span>
-              <span>
-                {t("shortcuts.items.quickSwitcher")} <kbd dir="ltr">{keyLabel("Mod+O")}</kbd>
-              </span>
-              <span>
-                {t("shortcuts.items.graph")} <kbd dir="ltr">{keyLabel("Mod+G")}</kbd>
-              </span>
+              {details ? (
+                <div className="hidden w-[17rem] shrink-0 flex-col pe-2 lg:flex xl:w-[20rem]">
+                  {detailPanel}
+                </div>
+              ) : null}
             </div>
-            <button
-              type="button"
-              onClick={() => void newNote()}
-              className="mt-1 cursor-pointer rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t("new")}
-            </button>
-          </div>
+            <div className="mx-3 mb-3 flex shrink-0 flex-wrap items-center justify-between gap-1 rounded-3xl bg-pad px-2.5 py-1.5 text-on-pad lg:hidden">
+              <Button
+                variant="ghost"
+                onClick={() => setPhoneDetails(true)}
+                className="rounded-2xl text-on-pad hover:not-disabled:bg-pad-deep"
+              >
+                {t("panes.backlinkCount", { count: backlinksOf(note, world).length })}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={openGraph}
+                className="rounded-2xl text-on-pad hover:not-disabled:bg-pad-deep"
+              >
+                {t("panes.seeGraph")}
+              </Button>
+            </div>
+            <Sheet side="right" open={phoneDetails} onOpenChange={setPhoneDetails}>
+              <Sheet.Content
+                closeLabel={common("actions.close")}
+                className="w-[min(24rem,calc(100vw-2*var(--sheet-gap)))]"
+              >
+                <Sheet.Header>
+                  <Sheet.Title>{t("panes.label")}</Sheet.Title>
+                </Sheet.Header>
+                {detailPanel}
+              </Sheet.Content>
+            </Sheet>
+          </>
         ) : (
           <ScrollArea className="min-h-0 flex-1">
-            <NibEmpty
-              pose="thread"
-              title={t("empty")}
-              text={t("emptyBody")}
-              className="min-h-full"
-              detail={
-                <div className="mt-3 flex flex-wrap justify-center gap-2 text-xs text-muted-foreground">
-                  <span>
-                    {t("shortcuts.items.newNote")} <kbd dir="ltr">{keyLabel("Mod+N")}</kbd>
-                  </span>
-                  <span>
-                    {t("shortcuts.items.quickSwitcher")} <kbd dir="ltr">{keyLabel("Mod+O")}</kbd>
-                  </span>
-                  <span>
-                    {t("shortcuts.items.graph")} <kbd dir="ltr">{keyLabel("Mod+G")}</kbd>
-                  </span>
-                </div>
-              }
-            >
-              <Button size="lg" onClick={() => void newNote()}>
-                {t("new")}
-              </Button>
-              <Button size="lg" variant="outline" onClick={() => importInput.current?.click()}>
-                {t("actions.import")}
-              </Button>
-            </NibEmpty>
+            <div className="flex min-h-full items-center justify-center py-6">
+              <NibEmpty
+                pose="ink"
+                title={listNotes.length ? t("title") : t("firstNote")}
+                text={t("emptyBody")}
+              >
+                <Button onClick={() => void newNote()}>{t("new")}</Button>
+                <Button variant="outline" onClick={() => importRef.current?.click()}>
+                  <Icon icon={FileImportIcon} />
+                  {t("actions.import")}
+                </Button>
+              </NibEmpty>
+            </div>
           </ScrollArea>
         )}
       </div>
@@ -626,6 +721,109 @@ export default function NotesWorkspace() {
       />
       <ShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />
     </div>
+  );
+}
+
+interface WorkspaceMenuControls {
+  onDetails?: () => void;
+  onSwitcher: () => void;
+  onBack: () => void;
+  onForward: () => void;
+  onGraph: () => void;
+  onShortcuts: () => void;
+}
+
+interface WorkspaceMenuProps extends WorkspaceMenuControls {
+  note: Note | null;
+  vaults: Vault[];
+  onOpenTab: () => void;
+  onDeleted: () => void;
+}
+
+function WorkspaceMenu({ note, vaults, onOpenTab, onDeleted, ...controls }: WorkspaceMenuProps) {
+  return note ? (
+    <ActiveNoteMenu
+      note={note}
+      vaults={vaults}
+      onOpenTab={onOpenTab}
+      onDeleted={onDeleted}
+      {...controls}
+    />
+  ) : (
+    <NoteMore {...controls} />
+  );
+}
+
+function NoteMore({
+  actions,
+  onDetails,
+  onSwitcher,
+  onBack,
+  onForward,
+  onGraph,
+  onShortcuts,
+}: WorkspaceMenuControls & { actions?: MenuAction[] }) {
+  const { t } = useTranslation("notes");
+  return (
+    <Menu>
+      <Menu.Trigger
+        aria-label={t("actions.more")}
+        title={t("actions.more")}
+        className={cn(
+          buttonVariants({ variant: "ghost", size: "icon-sm" }),
+          !actions?.length && "md:hidden",
+        )}
+      >
+        <Icon icon={MoreHorizontalIcon} />
+      </Menu.Trigger>
+      <Menu.Content align="end">
+        <Menu.Group className="md:hidden">
+          <Menu.Item onClick={onSwitcher}>
+            <Icon icon={Note01Icon} />
+            {t("actions.quickSwitcher")}
+          </Menu.Item>
+          <Menu.Item onClick={onBack}>
+            <Icon icon={ArrowLeft01Icon} className="rtl:rotate-180" />
+            {t("actions.back")}
+          </Menu.Item>
+          <Menu.Item onClick={onForward}>
+            <Icon icon={ArrowRight01Icon} className="rtl:rotate-180" />
+            {t("actions.forward")}
+          </Menu.Item>
+          <Menu.Item onClick={onGraph}>
+            <Icon icon={HierarchyCircle01Icon} />
+            {t("actions.graph")}
+          </Menu.Item>
+          <Menu.Item onClick={onShortcuts}>
+            <Icon icon={KeyboardIcon} />
+            {t("actions.shortcuts")}
+          </Menu.Item>
+        </Menu.Group>
+        {onDetails ? (
+          <Menu.Item onClick={onDetails} className="lg:hidden">
+            <Icon icon={SidebarRightIcon} />
+            {t("panes.show")}
+          </Menu.Item>
+        ) : null}
+        {actions ? <MenuActions actions={actions} /> : null}
+      </Menu.Content>
+    </Menu>
+  );
+}
+
+function ActiveNoteMenu({
+  note,
+  vaults,
+  onOpenTab,
+  onDeleted,
+  ...controls
+}: Omit<WorkspaceMenuProps, "note"> & { note: Note }) {
+  const { actions, dialogs } = useNoteActions(note, vaults, { onOpenTab, onDeleted });
+  return (
+    <>
+      <NoteMore {...controls} actions={actions} />
+      {dialogs}
+    </>
   );
 }
 
@@ -658,7 +856,7 @@ function NoteTitle({ note, autoFocus }: { note: Note; autoFocus: boolean }) {
           event.currentTarget.blur();
         }
       }}
-      className="mx-auto w-full max-w-[46rem] bg-transparent px-6 pt-6 text-3xl font-bold tracking-tight outline-none placeholder:text-muted-foreground"
+      className="w-full min-w-0 bg-transparent text-[2rem] leading-tight font-bold tracking-tight outline-none placeholder:text-muted-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring sm:text-[2.55rem]"
       placeholder={t("untitled")}
     />
   );

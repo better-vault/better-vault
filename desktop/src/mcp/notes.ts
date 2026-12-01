@@ -27,6 +27,8 @@ export function registerNoteTools(ctx: ToolContext) {
     vault: vaultName(store, note.vaultId),
     folder: note.folder || undefined,
     tags: note.tags,
+    createdBy: note.createdBy,
+    updatedBy: note.updatedBy,
     updatedAt: new Date(note.updatedAt).toISOString(),
   });
 
@@ -160,6 +162,7 @@ export function registerNoteTools(ctx: ToolContext) {
               body,
               ...analyse(body),
               folder: folder ?? existing.folder,
+              updatedBy: client,
               updatedAt: now,
             }
           : {
@@ -170,6 +173,8 @@ export function registerNoteTools(ctx: ToolContext) {
               folder: folder ?? "",
               notebookId: null,
               ...analyse(body),
+              createdBy: client,
+              updatedBy: client,
               createdAt: now,
               updatedAt: now,
             };

@@ -27,7 +27,9 @@
   "modes": {
     "edit": "Editing",
     "read": "Reading",
-    "toggle": "Switch between editing and reading"
+    "toggle": "Switch between editing and reading",
+    "editButton": "Edit",
+    "readButton": "Read"
   },
   "panes": {
     "label": "Note details",
@@ -40,7 +42,11 @@
     "noOutline": "Headings you write appear here.",
     "link": "Link",
     "show": "Show details",
-    "hide": "Hide details"
+    "hide": "Hide details",
+    "localGraph": "Notes linked to this one",
+    "backlinkCount_one": "{{count}} note links here",
+    "backlinkCount_other": "{{count}} notes link here",
+    "seeGraph": "See the graph"
   },
   "tabs": {
     "close": "Close tab",
@@ -65,7 +71,11 @@
     "quickSwitcher": "Quick switcher",
     "back": "Back",
     "forward": "Forward",
-    "newFolder": "New folder"
+    "newFolder": "New folder",
+    "openLink": "Open",
+    "more": "More note actions",
+    "showList": "Back to notes",
+    "resume": "Return to the open view"
   },
   "delete": {
     "title": "Delete “{{title}}”?",
@@ -217,7 +227,8 @@
       "moveUp": "Move up",
       "moveDown": "Move down",
       "delete": "Delete"
-    }
+    },
+    "formatting": "Note formatting"
   },
   "table": {
     "addRow": "Add a row",
@@ -232,5 +243,11 @@
     "alignCenter": "Align centre",
     "alignRight": "Align right",
     "source": "Edit as Markdown"
+  },
+  "firstNote": "Write the first note",
+  "author": {
+    "by": "By {{name}}",
+    "editedBy": "Edited by {{name}} {{time}}",
+    "bot": "Bot"
   }
 }

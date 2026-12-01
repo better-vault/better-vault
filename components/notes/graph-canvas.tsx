@@ -1,3 +1,4 @@
+import { BookOpen01Icon, File01Icon } from "@hugeicons/core-free-icons";
 import {
   forceCenter,
   forceCollide,
@@ -11,6 +12,8 @@ import {
   type SimulationNodeDatum,
 } from "d3-force";
 import { useEffect, useRef } from "react";
+import { Icon } from "@/components/icon";
+import { NoteAuthorMark, type NoteAuthors } from "./note-author";
 import type { GraphEdge, GraphNode } from "@/lib/notes/graph";
 import {
   builtInGraphStyles,
@@ -35,6 +38,8 @@ interface GraphCanvasProps {
   /** Changes whenever the view should be fitted again. */
   fitKey?: number;
   label: string;
+  authors: NoteAuthors;
+  compact?: boolean;
   /** How the graph is laid out and drawn (Settings → Appearance, or a plugin's). */
   look?: GraphStyle;
 }
@@ -43,8 +48,13 @@ interface GraphCanvasProps {
 const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim() || "currentColor";
 
-const baseRadius = (node: GraphNode) =>
-  (node.kind === "tag" ? 3 : 4) + Math.min(10, Math.sqrt(node.degree) * 2.2);
+function nodeRadius(node: GraphNode, focus: string | null | undefined) {
+  if (node.id === `note:${focus}`) return 21;
+  if (node.createdBy || node.kind === "notebook" || node.kind === "source") return 16;
+  if (node.kind === "tag") return 10;
+  if (node.kind === "missing") return 7;
+  return 6 + Math.min(10, Math.sqrt(node.degree) * 2.4);
+}
 
 const FONTS = {
   sans: "ui-sans-serif, system-ui, sans-serif",
@@ -75,9 +85,13 @@ export function GraphCanvas({
   onOpen,
   fitKey = 0,
   label,
+  authors,
+  compact = false,
   look = builtInGraphStyles.classic,
 }: GraphCanvasProps) {
-  const radius = (node: GraphNode) => baseRadius(node) * look.node.size;
+  const radius = (node: GraphNode) => nodeRadius(node, focusId) * look.node.size;
+  const marks = useRef(new Map<string, HTMLSpanElement>());
+  const tagWidths = useRef(new Map<string, number>());
   const canvas = useRef<HTMLCanvasElement>(null);
   const state = useRef({
     view: { x: 0, y: 0, k: 1 },
@@ -121,9 +135,12 @@ export function GraphCanvas({
     const lit = hover ? new Set([hover.id, ...(neighbours.get(hover.id) ?? [])]) : null;
     const search = query.trim().toLowerCase();
     const matches = (node: SimNode) => !search || node.label.toLowerCase().includes(search);
-    const border = token("border");
+    const card = token("card");
+    const mutedSurface = token("muted");
+    const pad = token("pad");
+    const onPad = token("on-pad");
     const linkColour = resolveColour(style.link.color, token);
-    const labelColour = resolveColour(style.label.color, token);
+    const labelColour = compact ? onPad : resolveColour(style.label.color, token);
     const muted = token("muted-foreground");
     const primary = token("primary");
     const foreground = token("foreground");
@@ -133,7 +150,7 @@ export function GraphCanvas({
       const a = link.source as SimNode;
       const b = link.target as SimNode;
       const on = lit && lit.has(a.id) && lit.has(b.id);
-      context.strokeStyle = on ? primary : linkColour;
+      context.strokeStyle = on ? (compact ? onPad : primary) : linkColour;
       context.globalAlpha = on ? 1 : (lit ? 0.25 : search ? 0.4 : 1) * style.link.opacity;
       const [ax, ay, bx, by] = [a.x ?? 0, a.y ?? 0, b.x ?? 0, b.y ?? 0];
       context.beginPath();
@@ -160,83 +177,126 @@ export function GraphCanvas({
       context.stroke();
     }
 
+    const hub = simNodes.find((node) => node.id === hubId);
+    const radial = style.layout === "radial";
+    tagWidths.current.clear();
+
     for (const node of simNodes) {
+      const open = node.id === `note:${focus}`;
+      const source = node.kind === "source";
+      const notebook = node.kind === "notebook";
+      const tag = node.kind === "tag";
+      const missing = node.kind === "missing";
+      const author = !!node.createdBy && !open;
       const faded = (lit && !lit.has(node.id)) || !matches(node);
-      context.globalAlpha = faded ? 0.2 : 1;
+      const opacity = faded ? 0.23 : 1;
+      context.globalAlpha = opacity;
       const colour =
-        node.kind === "tag"
-          ? muted
-          : node.kind === "missing"
-            ? border
-            : style.node.color === "vault"
-              ? token(colors[node.vaultId ?? ""] ?? "chart-2")
-              : resolveColour(style.node.color, token);
-      context.fillStyle = colour;
-      context.beginPath();
+        style.node.color === "vault"
+          ? token(colors[node.vaultId ?? ""] ?? "bird")
+          : resolveColour(style.node.color, token);
+      const [x, y] = [node.x ?? 0, node.y ?? 0];
       const r = radius(node);
-      if (node.kind === "notebook" || node.kind === "source") {
-        context.roundRect((node.x ?? 0) - r, (node.y ?? 0) - r, r * 2, r * 2, r * 0.4);
-      } else {
-        context.arc(node.x ?? 0, node.y ?? 0, r, 0, Math.PI * 2);
-      }
-      context.fill();
-      if (node.kind === "missing") {
-        context.strokeStyle = muted;
-        context.setLineDash([2 / view.k, 2 / view.k]);
-        context.stroke();
-        context.setLineDash([]);
-      }
+      const text = style.label.uppercase ? node.label.toUpperCase() : node.label;
+      const fontSize = compact ? 11 : style.label.size;
+      context.font = `${open && !compact ? "600 " : ""}${fontSize / view.k}px ${FONTS[style.label.font]}`;
+
       if (style.node.hubRing && node.id === hubId) {
-        // A soft halo and a thin ring around the hub.
-        context.globalAlpha = faded ? 0.1 : 0.18;
+        context.fillStyle = colour;
+        context.globalAlpha = opacity * 0.18;
         context.beginPath();
-        context.arc(node.x ?? 0, node.y ?? 0, r * 2.6, 0, Math.PI * 2);
+        context.arc(x, y, r * 1.65, 0, Math.PI * 2);
         context.fill();
-        context.globalAlpha = faded ? 0.2 : 0.7;
+        context.globalAlpha = opacity * 0.7;
         context.strokeStyle = colour;
         context.lineWidth = 1 / view.k;
         context.beginPath();
-        context.arc(node.x ?? 0, node.y ?? 0, r * 3.6, 0, Math.PI * 2);
+        context.arc(x, y, r * 2.2, 0, Math.PI * 2);
         context.stroke();
-        context.globalAlpha = faded ? 0.2 : 1;
+        context.globalAlpha = opacity;
       }
-      if (node.id === `note:${focus}` || node === hover) {
-        context.strokeStyle = primary;
-        context.lineWidth = 2 / view.k;
-        context.beginPath();
-        context.arc(node.x ?? 0, node.y ?? 0, r + 3 / view.k, 0, Math.PI * 2);
-        context.stroke();
-        context.lineWidth = 1 / view.k;
-      }
-    }
 
-    // Labels: always near the pointer and the open note, the rest once zoomed in.
-    const hub = simNodes.find((node) => node.id === hubId);
-    const radial = style.layout === "radial";
-    context.font = `${style.label.size / view.k}px ${FONTS[style.label.font]}`;
-    for (const node of simNodes) {
-      const near =
-        (lit && lit.has(node.id)) || node.id === `note:${focus}` || (search && matches(node));
-      if (!near && view.k < 0.9) continue;
-      if (lit && !lit.has(node.id)) continue;
-      context.globalAlpha = near ? 1 : Math.min(1, (view.k - 0.9) * 3 + 0.3);
-      context.fillStyle =
-        node.kind === "tag" || node.kind === "missing" ? muted : near ? foreground : labelColour;
-      const text = style.label.uppercase ? node.label.toUpperCase() : node.label;
-      const [x, y] = [node.x ?? 0, node.y ?? 0];
-      if (radial && hub && node !== hub) {
-        // Beside the node, pointing away from the hub.
+      if (open || node === hover) {
+        context.fillStyle = pad;
+        context.beginPath();
+        context.arc(x, y, r + (compact ? 4 : 6) / view.k, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.beginPath();
+      if (tag) {
+        const half = context.measureText(text).width / 2 + 8 / view.k;
+        tagWidths.current.set(node.id, half);
+        context.roundRect(x - half, y - r, half * 2, r * 2, Math.min(8 / view.k, r));
+      } else if (notebook || source) {
+        const half = source ? r * 0.78 : r;
+        context.roundRect(x - half, y - r, half * 2, r * 2, r * 0.48);
+      } else {
+        context.arc(x, y, r, 0, Math.PI * 2);
+      }
+      context.fillStyle = open
+        ? onPad
+        : author
+          ? card
+          : notebook
+            ? token("sky")
+            : source
+              ? token("peach")
+              : tag
+                ? mutedSurface
+                : missing
+                  ? compact
+                    ? pad
+                    : card
+                  : colour;
+      context.fill();
+      if (author || missing || ((source || notebook) && style.node.color !== "vault")) {
+        context.strokeStyle = missing ? muted : colour;
+        context.lineWidth = (missing ? 1 : 1.8) / view.k;
+        if (missing) context.setLineDash([2 / view.k, 2 / view.k]);
+        context.stroke();
+        context.setLineDash([]);
+      }
+
+      const mark = marks.current.get(node.id);
+      if (mark) {
+        mark.style.transform = `translate(${view.x + x * view.k}px, ${view.y + y * view.k}px) translate(-50%, -50%) scale(${(r * view.k) / 16})`;
+        mark.style.opacity = String(opacity);
+      }
+
+      const near = open || (lit && lit.has(node.id)) || (search && matches(node));
+      if (!tag && !near && !compact && view.k < 0.75) continue;
+      context.fillStyle = tag
+        ? muted
+        : missing && !compact
+          ? muted
+          : near && !compact
+            ? foreground
+            : labelColour;
+      context.textAlign = "center";
+      context.textBaseline = tag ? "middle" : "top";
+      if (tag) {
+        context.fillText(text, x, y);
+      } else if (compact && hub && node !== hub) {
+        const above = y < (hub.y ?? 0);
+        context.textBaseline = above ? "bottom" : "top";
+        const maxWidth = Math.min(106, width / 2) / view.k;
+        const left = maxWidth / 2 + 3 / view.k - view.x / view.k;
+        const right = (width - view.x) / view.k - maxWidth / 2 - 3 / view.k;
+        context.fillText(
+          text,
+          Math.max(left, Math.min(x, right)),
+          y + (above ? -1 : 1) * (r + 4 / view.k),
+          maxWidth,
+        );
+      } else if (radial && hub && node !== hub) {
         const angle = Math.atan2(y - (hub.y ?? 0), x - (hub.x ?? 0));
-        const right = Math.cos(angle) >= 0;
-        const gap = radius(node) + 5 / view.k;
-        context.textAlign = right ? "left" : "right";
+        const gap = r + 5 / view.k;
+        context.textAlign = Math.cos(angle) >= 0 ? "left" : "right";
         context.textBaseline = "middle";
         context.fillText(text, x + Math.cos(angle) * gap, y + Math.sin(angle) * gap);
       } else {
-        context.textAlign = "center";
-        context.textBaseline = "top";
-        const ring = style.node.hubRing && node.id === hubId ? 3.6 : 1;
-        context.fillText(text, x, y + radius(node) * ring + 4 / view.k);
+        const gap = style.node.hubRing && node.id === hubId ? r * 2.2 : r;
+        context.fillText(text, x, y + gap + (open ? 9 : 5) / view.k);
       }
     }
     context.globalAlpha = 1;
@@ -258,10 +318,13 @@ export function GraphCanvas({
     const width = element.clientWidth;
     const height = element.clientHeight;
     const k = Math.min(
-      2,
+      compact ? 0.72 : 1.2,
       Math.max(
         0.2,
-        Math.min((width - 80) / (maxX - minX || 1), (height - 80) / (maxY - minY || 1)),
+        Math.min(
+          (width - (compact ? 80 : 125)) / (maxX - minX || 1),
+          (height - (compact ? 65 : 110)) / (maxY - minY || 1),
+        ),
       ),
     );
     state.current.view = {
@@ -297,13 +360,13 @@ export function GraphCanvas({
       neighbours.set(edge.target, new Set([...(neighbours.get(edge.target) ?? []), edge.source]));
     }
     state.current.sim?.stop();
-    const radial = look.layout === "radial";
+    const radial = compact || look.layout === "radial";
     const hubId = radial ? (radialHub(simNodes, focusId) ?? null) : null;
     let fresh = simNodes.some((node) => node.x === undefined);
     const sim = forceSimulation(simNodes);
     if (radial) {
       // Each node is pulled to its place in the radial tree; dragging still works.
-      const places = radialLayout(simNodes, edges, hubId, 90 * look.node.size + 40);
+      const places = radialLayout(simNodes, edges, hubId, compact ? 77 : 90 * look.node.size + 40);
       for (const node of simNodes) {
         const place = places.get(node.id);
         if (fresh || node.x === undefined) Object.assign(node, { x: place?.x, y: place?.y });
@@ -323,10 +386,10 @@ export function GraphCanvas({
           "link",
           forceLink<SimNode, SimLink>(links)
             .id((node) => node.id)
-            .distance(60)
+            .distance(125)
             .strength(0.6),
         )
-        .force("charge", forceManyBody().strength(-160))
+        .force("charge", forceManyBody().strength(-260))
         .force("center", forceCenter(0, 0).strength(0.05))
         .force(
           "collide",
@@ -350,16 +413,18 @@ export function GraphCanvas({
     Object.assign(state.current, {
       sim,
       nodes: simNodes,
+      hover: null,
       links,
       neighbours,
       hubId: hubId ?? radialHub(simNodes, focusId),
     });
-    if (fresh) setTimeout(() => fit.current(), 450);
+    const initialFit = fresh ? setTimeout(() => fit.current(), 350) : undefined;
     return () => {
+      clearTimeout(initialFit);
       sim.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt on the layout, not every style tweak
-  }, [nodes, edges, look.layout, look.node.size, look.layout === "radial" ? focusId : null]);
+  }, [nodes, edges, look.layout, look.node.size, focusId, compact]);
 
   useEffect(() => {
     fit.current();
@@ -393,7 +458,12 @@ export function GraphCanvas({
     let bestDistance = Infinity;
     for (const node of state.current.nodes) {
       const d = Math.hypot((node.x ?? 0) - point.x, (node.y ?? 0) - point.y);
-      if (d < radius(node) + 6 / state.current.view.k && d < bestDistance) {
+      const tagWidth = tagWidths.current.get(node.id);
+      const hit = tagWidth
+        ? Math.abs(point.x - (node.x ?? 0)) <= tagWidth &&
+          Math.abs(point.y - (node.y ?? 0)) <= radius(node)
+        : d < radius(node) + 6 / state.current.view.k;
+      if (hit && d < bestDistance) {
         best = node;
         bestDistance = d;
       }
@@ -402,77 +472,118 @@ export function GraphCanvas({
   };
 
   return (
-    <canvas
-      ref={canvas}
-      role="img"
-      aria-label={label}
-      className="size-full cursor-grab touch-none active:cursor-grabbing"
-      onPointerDown={(event) => {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        const node = nodeAt(event.clientX, event.clientY);
-        state.current.moved = false;
-        if (node) {
-          state.current.dragging = node;
-          node.fx = node.x;
-          node.fy = node.y;
-          state.current.sim?.alphaTarget(0.2).restart();
-        } else {
+    <div className="relative min-h-0 flex-1 overflow-hidden">
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={label}
+        className="size-full cursor-grab touch-none active:cursor-grabbing"
+        onPointerDown={(event) => {
+          event.currentTarget.setPointerCapture(event.pointerId);
+          const node = nodeAt(event.clientX, event.clientY);
+          state.current.moved = false;
+          if (node) {
+            state.current.dragging = node;
+            node.fx = node.x;
+            node.fy = node.y;
+            state.current.sim?.alphaTarget(0.2).restart();
+          } else {
+            const { view } = state.current;
+            state.current.panning = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y };
+          }
+        }}
+        onPointerMove={(event) => {
+          const current = state.current;
+          if (current.dragging) {
+            const point = toGraph(event.clientX, event.clientY);
+            current.dragging.fx = point.x;
+            current.dragging.fy = point.y;
+            current.moved = true;
+            return;
+          }
+          if (current.panning) {
+            current.view.x = current.panning.vx + event.clientX - current.panning.x;
+            current.view.y = current.panning.vy + event.clientY - current.panning.y;
+            current.moved = true;
+            draw.current();
+            return;
+          }
+          const hover = nodeAt(event.clientX, event.clientY);
+          if (hover !== current.hover) {
+            current.hover = hover;
+            event.currentTarget.style.cursor = hover ? "pointer" : "";
+            draw.current();
+          }
+        }}
+        onPointerUp={() => {
+          const current = state.current;
+          if (current.dragging) {
+            const node = current.dragging;
+            node.fx = null;
+            node.fy = null;
+            current.sim?.alphaTarget(0);
+            if (!current.moved) props.current.onOpen(node);
+          }
+          current.dragging = null;
+          current.panning = null;
+        }}
+        onPointerCancel={() => {
+          const current = state.current;
+          if (current.dragging) {
+            current.dragging.fx = null;
+            current.dragging.fy = null;
+            current.sim?.alphaTarget(0);
+          }
+          current.dragging = null;
+          current.panning = null;
+        }}
+        onPointerLeave={() => {
+          state.current.hover = null;
+          draw.current();
+        }}
+        onWheel={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
           const { view } = state.current;
-          state.current.panning = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y };
-        }
-      }}
-      onPointerMove={(event) => {
-        const current = state.current;
-        if (current.dragging) {
-          const point = toGraph(event.clientX, event.clientY);
-          current.dragging.fx = point.x;
-          current.dragging.fy = point.y;
-          current.moved = true;
-          return;
-        }
-        if (current.panning) {
-          current.view.x = current.panning.vx + event.clientX - current.panning.x;
-          current.view.y = current.panning.vy + event.clientY - current.panning.y;
-          current.moved = true;
+          const k = Math.min(4, Math.max(0.15, view.k * Math.exp(-event.deltaY * 0.0015)));
+          const px = event.clientX - box.left;
+          const py = event.clientY - box.top;
+          state.current.view = {
+            k,
+            x: px - ((px - view.x) / view.k) * k,
+            y: py - ((py - view.y) / view.k) * k,
+          };
           draw.current();
-          return;
-        }
-        const hover = nodeAt(event.clientX, event.clientY);
-        if (hover !== current.hover) {
-          current.hover = hover;
-          event.currentTarget.style.cursor = hover ? "pointer" : "";
-          draw.current();
-        }
-      }}
-      onPointerUp={() => {
-        const current = state.current;
-        if (current.dragging) {
-          const node = current.dragging;
-          node.fx = null;
-          node.fy = null;
-          current.sim?.alphaTarget(0);
-          if (!current.moved) props.current.onOpen(node);
-        }
-        current.dragging = null;
-        current.panning = null;
-      }}
-      onPointerLeave={() => {
-        state.current.hover = null;
-        draw.current();
-      }}
-      onWheel={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        const { view } = state.current;
-        const k = Math.min(4, Math.max(0.15, view.k * Math.exp(-event.deltaY * 0.0015)));
-        const px = event.clientX - box.left;
-        const py = event.clientY - box.top;
-        state.current.view = {
-          k,
-          x: px - ((px - view.x) / view.k) * k,
-          y: py - ((py - view.y) / view.k) * k,
-        };
-        draw.current();
-      }}
-    />
+        }}
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        {nodes.map((node) => {
+          const author = node.id !== `note:${focusId}` ? node.createdBy : undefined;
+          const icon =
+            node.kind === "notebook" ? BookOpen01Icon : node.kind === "source" ? File01Icon : null;
+          if (!author && !icon) return null;
+          return (
+            <span
+              key={node.id}
+              ref={(element) => {
+                if (element) marks.current.set(node.id, element);
+                else marks.current.delete(node.id);
+              }}
+              className={
+                author
+                  ? "absolute top-0 left-0 text-foreground"
+                  : "absolute top-0 left-0 text-on-pad"
+              }
+              style={{ opacity: 0 }}
+            >
+              {author ? (
+                <NoteAuthorMark id={author} authors={authors} size={20} />
+              ) : icon ? (
+                <Icon icon={icon} size={17} />
+              ) : null}
+            </span>
+          );
+        })}
+      </div>
+    </div>
   );
 }

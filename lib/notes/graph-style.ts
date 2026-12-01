@@ -13,7 +13,10 @@ export { graphStyleSchema, type GraphStyle };
  * (a name such as "chart-4") or, from plugins, plain colours.
  */
 export const builtInGraphStyles = {
-  classic: graphStyleSchema.parse({}),
+  classic: graphStyleSchema.parse({
+    link: { color: "bird", opacity: 0.5 },
+    label: { size: 14 },
+  }),
   constellation: graphStyleSchema.parse({
     layout: "radial",
     node: { color: "chart-4", size: 0.8, hubRing: true },

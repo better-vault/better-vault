@@ -4,26 +4,38 @@ import { Segmented } from "@/components/common/segmented";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { Note } from "@/lib/db/types";
 import { backlinksOf, unlinkedMentionsOf, type LinkWorld } from "@/lib/notes/resolve";
+import { buildGraph, type GraphNode } from "@/lib/notes/graph";
+import { builtInGraphStyles } from "@/lib/notes/graph-style";
 import { extractHeadings } from "@/lib/notes/syntax";
 import { cn } from "@/lib/utils";
+import { GraphCanvas } from "./graph-canvas";
+import type { NoteAuthors } from "./note-author";
 
 type Pane = "backlinks" | "outline";
 
-/** A short piece of `body` around the first place `names` appear. */
-function snippet(body: string, names: string[]): string {
-  const lower = body.toLowerCase();
-  const at = Math.max(
-    0,
-    Math.min(
-      ...names.map((name) => lower.indexOf(name.toLowerCase())).filter((index) => index >= 0),
-      body.length,
-    ),
+/** A short excerpt around the first matching link or mention. */
+function snippet(body: string, names: string[], linked = false) {
+  const alternatives = names
+    .filter(Boolean)
+    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
+  const pattern = linked
+    ? new RegExp(`\\[\\[(?:[^\\[\\]\\n]+/)?(${alternatives})(?:[#^|][^\\[\\]\\n]*)?\\]\\]`, "iu")
+    : new RegExp(`(${alternatives})`, "iu");
+  const match = pattern.exec(body);
+  if (!match) return body.slice(0, 140).trim();
+  const start = Math.max(0, match.index - 48);
+  const end = match.index + match[0].length;
+  const snippetEnd = Math.min(body.length, end + 78);
+  return (
+    <>
+      {start > 0 ? "…" : ""}
+      {body.slice(start, match.index).replace(/\s+/g, " ")}
+      <mark className="rounded bg-ice px-0.5 text-on-pad">{match[1]}</mark>
+      {body.slice(end, snippetEnd).replace(/\s+/g, " ")}
+      {snippetEnd < body.length ? "…" : ""}
+    </>
   );
-  const start = Math.max(0, at - 50);
-  return `${start > 0 ? "…" : ""}${body
-    .slice(start, at + 90)
-    .replace(/\s+/g, " ")
-    .trim()}…`;
 }
 
 /**
@@ -36,6 +48,9 @@ export function NoteDetails({
   onOpen,
   onLinkMention,
   onHeading,
+  authors,
+  vaultColors,
+  onGraphNode,
 }: {
   note: Note;
   world: LinkWorld;
@@ -43,35 +58,64 @@ export function NoteDetails({
   /** Turns a plain mention of the title in another note into a link. */
   onLinkMention: (other: Note) => void;
   onHeading: (offset: number) => void;
+  authors: NoteAuthors;
+  vaultColors: Record<string, string>;
+  onGraphNode: (node: GraphNode) => void;
 }) {
   const { t } = useTranslation("notes");
   const [pane, setPane] = useState<Pane>("backlinks");
   const linked = useMemo(() => backlinksOf(note, world), [note, world]);
   const unlinked = useMemo(() => unlinkedMentionsOf(note, world), [note, world]);
   const headings = useMemo(() => extractHeadings(note.body), [note.body]);
+  const graph = useMemo(
+    () =>
+      buildGraph(world, {
+        vaults: null,
+        showTags: false,
+        showOrphans: true,
+        showSources: true,
+        around: { noteId: note.id, depth: 1 },
+      }),
+    [note.id, world],
+  );
   const names = [note.title, ...note.aliases];
 
   return (
-    <aside aria-label={t("panes.label")} className="flex min-h-0 flex-col">
-      <div className="px-3 pt-3 pb-2">
-        <Segmented<Pane>
-          aria-label={t("panes.label")}
-          size="sm"
-          value={pane}
-          onValueChange={setPane}
-          className="w-full *:flex-1"
-          options={[
-            { value: "backlinks", label: `${t("panes.backlinks")} ${linked.length || ""}`.trim() },
-            { value: "outline", label: t("panes.outline") },
-          ]}
-        />
-      </div>
+    <aside aria-label={t("panes.label")} className="flex min-h-0 flex-1 flex-col">
       <ScrollArea className="min-h-0 flex-1">
-        <div className="flex flex-col gap-4 px-3 pb-4">
+        <div className="flex flex-col gap-4 px-3 pt-1 pb-5 xl:px-4">
+          <div className="flex h-48 shrink-0 flex-col overflow-hidden rounded-[1.375rem] bg-pad">
+            <GraphCanvas
+              {...graph}
+              focusId={note.id}
+              onOpen={onGraphNode}
+              authors={authors}
+              vaultColors={vaultColors}
+              label={t("panes.localGraph")}
+              look={builtInGraphStyles.classic}
+              compact
+            />
+          </div>
+          <Segmented<Pane>
+            aria-label={t("panes.label")}
+            size="sm"
+            value={pane}
+            onValueChange={setPane}
+            className="w-full *:flex-1"
+            options={[
+              { value: "backlinks", label: t("panes.backlinks") },
+              { value: "outline", label: t("panes.outline") },
+            ]}
+          />
           {pane === "backlinks" ? (
             <>
               <section className="flex flex-col gap-1.5">
-                <h3 className="text-xs font-medium text-muted-foreground">{t("panes.linked")}</h3>
+                <h3 className="flex items-center justify-between gap-1 text-sm font-semibold">
+                  {t("panes.linked")}{" "}
+                  <span className="font-mono text-xs font-normal text-muted-foreground">
+                    {linked.length}
+                  </span>
+                </h3>
                 {linked.length === 0 ? (
                   <p className="text-xs text-muted-foreground">{t("panes.noBacklinks")}</p>
                 ) : (
@@ -80,28 +124,30 @@ export function NoteDetails({
                       key={other.id}
                       type="button"
                       onClick={() => onOpen(other.id)}
-                      className="flex cursor-pointer flex-col gap-0.5 rounded-lg px-2 py-1.5 text-start outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
+                      className="flex cursor-pointer flex-col gap-0.5 border-t px-1 py-2 text-start outline-none hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <span className="truncate text-sm font-medium">{other.title}</span>
                       <span className="line-clamp-2 text-xs text-muted-foreground">
-                        {snippet(
-                          other.body,
-                          names.map((name) => `[[${name}`),
-                        )}
+                        {snippet(other.body, names, true)}
                       </span>
                     </button>
                   ))
                 )}
               </section>
               <section className="flex flex-col gap-1.5">
-                <h3 className="text-xs font-medium text-muted-foreground">{t("panes.unlinked")}</h3>
+                <h3 className="flex items-center justify-between gap-1 text-sm font-semibold">
+                  {t("panes.unlinked")}{" "}
+                  <span className="font-mono text-xs font-normal text-muted-foreground">
+                    {unlinked.length}
+                  </span>
+                </h3>
                 {unlinked.length === 0 ? (
                   <p className="text-xs text-muted-foreground">{t("panes.noUnlinked")}</p>
                 ) : (
                   unlinked.map((other) => (
                     <div
                       key={other.id}
-                      className="flex items-start gap-1 rounded-lg px-2 py-1.5 hover:bg-accent/60"
+                      className="flex items-start gap-1 border-t px-1 py-2 hover:bg-accent/60"
                     >
                       <button
                         type="button"

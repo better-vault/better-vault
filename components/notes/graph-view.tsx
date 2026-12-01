@@ -11,6 +11,7 @@ import { useGraphStyle } from "@/lib/notes/use-graph-style";
 import type { LinkWorld } from "@/lib/notes/resolve";
 import { itemColor } from "@/lib/notebooks/colors";
 import { cn } from "@/lib/utils";
+import type { NoteAuthors } from "./note-author";
 import { GraphCanvas } from "./graph-canvas";
 
 /**
@@ -23,11 +24,13 @@ export function GraphView({
   vaultColors,
   focusId,
   onOpen,
+  authors,
 }: {
   world: LinkWorld;
   vaultColors: Record<string, string>;
   focusId: string | null;
   onOpen: (node: GraphNode) => void;
+  authors: NoteAuthors;
 }) {
   const { t } = useTranslation("notes");
   const [scope, setScope] = useState<"global" | "local">(focusId ? "local" : "global");
@@ -57,7 +60,26 @@ export function GraphView({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
-      <div className="absolute inset-x-3 top-3 z-10 flex flex-wrap items-center gap-2">
+      {graph.nodes.length === 0 ? (
+        <p className="m-auto max-w-xs text-center text-sm text-muted-foreground">
+          {t("graph.empty")}
+        </p>
+      ) : (
+        <GraphCanvas
+          nodes={graph.nodes}
+          edges={graph.edges}
+          vaultColors={vaultColors}
+          focusId={focusId}
+          highlight={highlight}
+          onOpen={onOpen}
+          authors={authors}
+          fitKey={fitKey}
+          label={t("graph.title")}
+          look={look.current.style}
+        />
+      )}
+
+      <div className="z-10 mx-3 mb-3 flex max-w-full shrink-0 flex-wrap items-center justify-center gap-2 self-center rounded-2xl border bg-card p-1.5 shadow-sm">
         <Segmented
           aria-label={t("graph.title")}
           size="sm"
@@ -106,7 +128,7 @@ export function GraphView({
             ))}
           </Select.Content>
         </Select>
-        <div className="ms-auto flex items-center gap-3 rounded-full bg-card/90 px-3 py-1 text-xs ring-1 ring-border backdrop-blur">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-2 text-xs">
           <label className="flex cursor-pointer items-center gap-1.5">
             <Switch size="xs" checked={showTags} onCheckedChange={setShowTags} />
             {t("graph.showTags")}
@@ -133,26 +155,8 @@ export function GraphView({
         </div>
       </div>
 
-      {graph.nodes.length === 0 ? (
-        <p className="m-auto max-w-xs text-center text-sm text-muted-foreground">
-          {t("graph.empty")}
-        </p>
-      ) : (
-        <GraphCanvas
-          nodes={graph.nodes}
-          edges={graph.edges}
-          vaultColors={vaultColors}
-          focusId={focusId}
-          highlight={highlight}
-          onOpen={onOpen}
-          fitKey={fitKey}
-          label={t("graph.title")}
-          look={look.current.style}
-        />
-      )}
-
       {vaultsShown.length > 1 ? (
-        <div className="absolute start-3 bottom-3 flex flex-wrap items-center gap-3 rounded-full bg-card/90 px-3 py-1 text-xs ring-1 ring-border backdrop-blur">
+        <div className="mb-2 flex flex-wrap items-center justify-center gap-3 px-3 py-1 text-xs">
           <span className="text-muted-foreground">{t("graph.legend")}</span>
           {vaultsShown.map((vault) => (
             <span key={vault.id} className="flex items-center gap-1.5">

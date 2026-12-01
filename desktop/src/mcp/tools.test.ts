@@ -118,12 +118,18 @@ describe("MCP tools", () => {
     expect((await call("list_notebooks")).error).toBe(false);
   });
 
-  it("writes notes, finds backlinks and deletes them", async () => {
+  it("attributes note writes, finds backlinks and deletes notes", async () => {
     await call("write_note", { title: "Cells", body: "The basic unit of life." });
     await call("write_note", {
       title: "Biology",
       body: "Everything starts with [[Cells]]. #science",
     });
+    const cells = store.listNotes().find((note) => note.title === "Cells")!;
+    expect(cells).toMatchObject({ createdBy: "tester", updatedBy: "tester" });
+    store.putNote({ ...cells, createdBy: undefined, updatedBy: undefined });
+    await call("write_note", { title: "Cells", body: "Updated." });
+    expect(store.getNote(cells.id)).toMatchObject({ body: "Updated.", updatedBy: "tester" });
+    expect(store.getNote(cells.id)?.createdBy).toBeUndefined();
     const back = await call("list_backlinks", { title: "Cells" });
     expect((back.value as { title: string }[]).map((note) => note.title)).toEqual(["Biology"]);
     const deleted = await call("delete_note", { title: "Biology" });

@@ -71,6 +71,15 @@ const toggleTask: StateCommand = ({ state, dispatch }) => {
   return true;
 };
 
+export const noteFormatCommands = {
+  bold: toggleWrap("**"),
+  italic: toggleWrap("*"),
+  strike: toggleWrap("~~"),
+  highlight: toggleWrap("=="),
+  link: insertLink,
+  task: toggleTask,
+};
+
 /** The `[[link]]` the cursor is in, if any. */
 export function linkAtCursor(view: EditorView): NoteLink | null {
   const pos = view.state.selection.main.head;
@@ -86,12 +95,12 @@ export function linkAtCursor(view: EditorView): NoteLink | null {
 /** Obsidian's editing keys. Keys that belong to the whole workspace (⌘E, ⌘O, ⌘G…) live there. */
 export function notesKeymap(openLink: (link: NoteLink) => void): KeyBinding[] {
   return [
-    { key: "Mod-b", run: toggleWrap("**") },
-    { key: "Mod-i", run: toggleWrap("*") },
-    { key: "Mod-Shift-x", run: toggleWrap("~~") },
-    { key: "Mod-Shift-h", run: toggleWrap("==") },
-    { key: "Mod-k", run: insertLink },
-    { key: "Mod-l", run: toggleTask },
+    { key: "Mod-b", run: noteFormatCommands.bold },
+    { key: "Mod-i", run: noteFormatCommands.italic },
+    { key: "Mod-Shift-x", run: noteFormatCommands.strike },
+    { key: "Mod-Shift-h", run: noteFormatCommands.highlight },
+    { key: "Mod-k", run: noteFormatCommands.link },
+    { key: "Mod-l", run: noteFormatCommands.task },
     { key: "Mod-d", run: deleteLine },
     { key: "Mod-]", run: indentMore },
     { key: "Mod-[", run: indentLess },

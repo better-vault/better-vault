@@ -363,6 +363,27 @@ describe.each(backends)("%s store", (name, create) => {
       expect([a.title, b.title, c.title]).toEqual(["Untitled", "Untitled 1", "Untitled"]);
     });
 
+    it("preserves the creator, tracks the last editor and round-trips authors", async () => {
+      const legacy = await createNote({ vaultId: DEFAULT_VAULT });
+      const note = await createNote({ vaultId: DEFAULT_VAULT, createdBy: "Claude Code" });
+      expect(await store().getNote(note.id)).toMatchObject({
+        createdBy: "Claude Code",
+        updatedBy: "Claude Code",
+      });
+      await saveNoteBody(note.id, "Updated by a bot", "bot-id");
+      const backup = JSON.parse(JSON.stringify(await exportBackup()));
+      await deleteAllData();
+      await importBackup(backup);
+      expect(await store().getNote(note.id)).toMatchObject({
+        createdBy: "Claude Code",
+        updatedBy: "bot-id",
+      });
+      expect((await store().getNote(legacy.id))?.createdBy).toBeUndefined();
+      await saveNoteBody(note.id, "Updated by the person");
+      expect((await store().getNote(note.id))?.createdBy).toBe("Claude Code");
+      expect((await store().getNote(note.id))?.updatedBy).toBeUndefined();
+    });
+
     it("saves bodies, deletes notes with their vault and keeps them in backups", async () => {
       const work = await createVault({ name: "Work" });
       const kept = await createNote({ vaultId: DEFAULT_VAULT, title: "Kept" });

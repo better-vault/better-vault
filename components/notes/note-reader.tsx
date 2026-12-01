@@ -3,12 +3,15 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Root, Element, ElementContent } from "hast";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/panelui/button";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import type { NoteLink } from "@/lib/db/types";
 import { resolveLink, type LinkWorld } from "@/lib/notes/resolve";
 import {
   LINK,
   blockOf,
   maskIgnored,
+  notePropertyText,
   parseLinkInner,
   readFrontmatter,
   sectionOf,
@@ -117,6 +120,7 @@ interface NoteReaderProps {
   /** How deep embeds go; embeds inside embeds stop here. */
   depth?: number;
   className?: string;
+  metadata?: ReactNode;
 }
 
 /** A note read as formatted text (⌘E): links, embeds, callouts, tags and highlights. */
@@ -128,6 +132,7 @@ export function NoteReader({
   onTag,
   depth = 0,
   className,
+  metadata,
 }: NoteReaderProps) {
   const { t } = useTranslation("notes");
   const { data, content } = useMemo(() => readFrontmatter(body), [body]);
@@ -152,19 +157,34 @@ export function NoteReader({
         }
         if (href.startsWith("wl:")) {
           const link = parseLinkInner(decodeURIComponent(href.slice(3)));
-          const exists =
-            resolveLink(link, world, vaultId) !== null || (!link.target && !!link.heading);
-          return (
+          const target = resolveLink(link, world, vaultId);
+          const exists = target !== null || (!link.target && !!link.heading);
+          const trigger = (
             <button
               type="button"
               onClick={() => onOpenLink(link)}
+              data-note-link
               className={cn(
-                "cursor-pointer text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary",
-                !exists && "decoration-dashed opacity-60",
+                "cursor-pointer font-medium text-primary hover:underline focus-visible:underline",
+                !exists && "underline decoration-dashed opacity-60",
               )}
             >
               {children}
             </button>
+          );
+          if (target?.kind !== "note") return trigger;
+          const text = readFrontmatter(target.note.body).content.trim();
+          return (
+            <HoverCard>
+              <HoverCardTrigger delay={250} closeDelay={120} render={trigger} />
+              <HoverCardContent sideOffset={6} className="w-72 rounded-2xl p-3">
+                <p className="text-sm font-semibold">{target.note.title}</p>
+                {text ? <p className="line-clamp-2 text-sm text-muted-foreground">{text}</p> : null}
+                <Button size="sm" variant="ghost" className="mt-1" onClick={() => onOpenLink(link)}>
+                  {t("actions.openLink")}
+                </Button>
+              </HoverCardContent>
+            </HoverCard>
           );
         }
         if (href.startsWith("embed:")) {
@@ -188,6 +208,11 @@ export function NoteReader({
           </a>
         );
       },
+      table: ({ children }) => (
+        <div className="max-w-full overflow-x-auto">
+          <table className="table!">{children}</table>
+        </div>
+      ),
       blockquote: ({ node, children }) => {
         const callout = node?.properties?.dataCallout as string | undefined;
         if (!callout) return <blockquote>{children}</blockquote>;
@@ -200,8 +225,8 @@ export function NoteReader({
           <div
             data-callout={callout}
             className={cn(
-              "rounded-lg border-s-4 px-4 py-2 not-italic [&_[data-callout-title]]:font-semibold",
-              tone,
+              "rounded-xl px-4 py-2 not-italic [&_[data-callout-title]]:font-semibold",
+              callout === "note" ? "bg-ice text-on-pad dark:bg-info/20 dark:text-foreground" : tone,
             )}
           >
             {children}
@@ -209,23 +234,51 @@ export function NoteReader({
         );
       },
     }),
-    [world, vaultId, depth, onOpenLink, onTag],
+    [world, vaultId, depth, onOpenLink, onTag, t],
   );
 
-  const properties = Object.entries(data).filter(
-    ([, value]) => value !== null && value !== undefined,
-  );
+  const properties = Object.entries(data)
+    .filter(([, value]) => value !== null && value !== undefined)
+    .sort(([left], [right]) => Number(right === "status") - Number(left === "status"));
   return (
     <div className={cn("markdown", className)}>
-      {properties.length > 0 && depth === 0 ? (
-        <dl className="not-prose mb-4 grid grid-cols-[minmax(6rem,auto)_1fr] gap-x-4 gap-y-1 rounded-xl border p-3 text-sm">
-          <dt className="col-span-2 pb-1 text-xs font-medium text-muted-foreground">
-            {t("properties")}
-          </dt>
-          {properties.map(([key, value]) => (
-            <PropertyRow key={key} name={key} value={value} />
-          ))}
-        </dl>
+      {depth === 0 && (properties.length > 0 || metadata) ? (
+        <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <dl
+            aria-label={t("properties")}
+            className="not-prose flex min-w-0 flex-wrap gap-1.5 text-sm"
+          >
+            {properties.map(([key, value]) => {
+              if (key === "tags" && Array.isArray(value))
+                return (
+                  <div key={key} className="flex flex-wrap gap-1.5">
+                    <dt className="sr-only">{t("tags")}</dt>
+                    {value.map((tag, at) => (
+                      <dd key={at} className="rounded-xl bg-muted px-2.5 py-1">
+                        #{notePropertyText(tag).replace(/^#/, "")}
+                      </dd>
+                    ))}
+                  </div>
+                );
+              return (
+                <div
+                  key={key}
+                  className="inline-flex max-w-full items-baseline gap-1.5 rounded-xl bg-muted px-2.5 py-1"
+                >
+                  <dt className={key === "status" ? "sr-only" : "text-muted-foreground"}>{key}</dt>
+                  {key === "status" ? (
+                    <span
+                      aria-hidden
+                      className="size-1.5 shrink-0 self-center rounded-full bg-bird dark:bg-bird-cyan"
+                    />
+                  ) : null}
+                  <dd className="min-w-0">{notePropertyText(value)}</dd>
+                </div>
+              );
+            })}
+          </dl>
+          {metadata}
+        </div>
       ) : null}
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
@@ -236,20 +289,6 @@ export function NoteReader({
         {markdown}
       </ReactMarkdown>
     </div>
-  );
-}
-
-function PropertyRow({ name, value }: { name: string; value: unknown }) {
-  const shown = Array.isArray(value)
-    ? value.join(", ")
-    : typeof value === "object"
-      ? JSON.stringify(value)
-      : String(value);
-  return (
-    <>
-      <dt className="text-muted-foreground">{name}</dt>
-      <dd className="min-w-0 truncate">{shown}</dd>
-    </>
   );
 }
 

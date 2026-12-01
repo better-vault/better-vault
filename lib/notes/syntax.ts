@@ -39,6 +39,22 @@ export function readFrontmatter(text: string): Frontmatter {
   return { data, content: text.slice(match[0].length), length: match[0].length };
 }
 
+/** Display frontmatter values without changing the YAML they came from. */
+export function notePropertyText(value: unknown): string {
+  if (typeof value !== "object" || value === null) return String(value);
+  try {
+    return Array.isArray(value)
+      ? value
+          .map((item) =>
+            item !== null && typeof item === "object" ? JSON.stringify(item) : String(item),
+          )
+          .join(", ")
+      : JSON.stringify(value);
+  } catch {
+    return "";
+  }
+}
+
 /** A string or a list of strings in frontmatter, as Obsidian accepts both. */
 function stringList(value: unknown): string[] {
   if (typeof value === "string")

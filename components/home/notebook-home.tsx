@@ -378,6 +378,7 @@ export function NotebookHome() {
           className={cn(
             "flex h-16 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8",
             fullPage && "md:hidden",
+            section === "notes" && "h-12 border-b",
           )}
         >
           <div className="flex items-center gap-2 md:hidden">
@@ -495,7 +496,7 @@ export function NotebookHome() {
         </header>
 
         {fullPage ? (
-          <main className="min-h-0 flex-1 px-2 pb-2 md:p-2 md:ps-2">
+          <main className={cn("min-h-0 flex-1", section !== "notes" && "px-2 pb-2 md:p-2 md:ps-2")}>
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">

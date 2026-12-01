@@ -78,6 +78,7 @@ class BlockHandle {
   indicator: HTMLElement;
   block: Block | null = null;
   dragging = false;
+  frame: number | undefined;
   /** Where the pointer last was, to put the handle back after the page re-lays out. */
   last: { x: number; y: number } | null = null;
 
@@ -251,11 +252,17 @@ class BlockHandle {
       return;
     }
     // The page re-laid out (live preview drew a line differently): put the handle back.
-    if (update.geometryChanged || update.viewportChanged)
-      this.view.requestMeasure({ read: () => null, write: () => this.place() });
+    if (update.geometryChanged || update.viewportChanged) {
+      if (this.frame !== undefined) cancelAnimationFrame(this.frame);
+      this.frame = requestAnimationFrame(() => {
+        this.frame = undefined;
+        if (!this.dragging) this.place();
+      });
+    }
   }
 
   destroy() {
+    if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.view.scrollDOM.removeEventListener("mousemove", this.onMove);
     this.view.scrollDOM.removeEventListener("mouseleave", this.onLeave);
     this.dom.remove();

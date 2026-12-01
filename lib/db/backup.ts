@@ -89,7 +89,17 @@ const backupSchema = z.object({
     .array(z.object({ id: z.string(), botId: z.string(), createdAt: z.number() }).loose())
     .optional(),
   notes: z
-    .array(z.object({ id: z.string(), vaultId: z.string(), body: z.string() }).loose())
+    .array(
+      z
+        .object({
+          id: z.string(),
+          vaultId: z.string(),
+          body: z.string(),
+          createdBy: z.string().optional(),
+          updatedBy: z.string().optional(),
+        })
+        .loose(),
+    )
     .optional(),
   skills: z
     .array(z.object({ id: z.string(), vaultId: z.string(), name: z.string() }).loose())

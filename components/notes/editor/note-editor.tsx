@@ -3,12 +3,13 @@ import {
   closeBrackets,
   closeBracketsKeymap,
   completionKeymap,
+  startCompletion,
 } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { foldKeymap, indentOnInput } from "@codemirror/language";
 import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
-import { EditorState } from "@codemirror/state";
+import { Annotation, EditorState, Transaction } from "@codemirror/state";
 import {
   drawSelection,
   EditorView,
@@ -18,12 +19,19 @@ import {
 import {
   ArrowDown01Icon,
   ArrowUp01Icon,
+  CheckListIcon,
   Copy01Icon,
   Delete02Icon,
+  HighlighterIcon,
   Layers01Icon,
+  Link01Icon,
+  TextBoldIcon,
+  TextItalicIcon,
 } from "@hugeicons/core-free-icons";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "@/components/icon";
+import { Button } from "@/components/panelui/button";
 import type { NoteLink } from "@/lib/db/types";
 import { linkCompletion, tagCompletion, type CompletionWorld } from "./completion";
 import { blockAt, blockHandle, moveBlock, type Block } from "./block-handle";
@@ -37,10 +45,22 @@ import {
 } from "./block-items";
 import { BlockMenu, type MenuEntry } from "./block-menu";
 import { blockPreview } from "./block-previews";
-import { notesKeymap } from "./keymap";
+import { noteFormatCommands, notesKeymap } from "./keymap";
 import { livePreview } from "./live-preview";
-import { richBlocks } from "./rich-blocks";
+import { frontmatterField, richBlocks } from "./rich-blocks";
 import { notesHighlight, notesTheme } from "./theme";
+
+const externalUpdate = Annotation.define<boolean>();
+
+const formatButtons = [
+  { id: "bold", icon: TextBoldIcon },
+  { id: "italic", icon: TextItalicIcon },
+  { id: "highlight", icon: HighlighterIcon },
+  { id: "link", icon: Link01Icon },
+  { id: "task", icon: CheckListIcon },
+] as const;
+
+const toolbarBlocks = blockItems.filter(({ id }) => ["h2", "table", "diagram"].includes(id));
 
 export interface NoteEditorHandle {
   focus: () => void;
@@ -112,6 +132,7 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
         }),
         livePreview({ resolves: (link) => latest.current.resolves(link), open }),
         richBlocks({
+          properties: t("properties"),
           addRow: t("table.addRow"),
           addColumn: t("table.addColumn"),
           rowAbove: t("table.rowAbove"),
@@ -174,7 +195,8 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
         placeholder ? placeholderText(placeholder) : [],
         EditorView.contentAttributes.of({ "aria-label": label, spellcheck: "true" }),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) latest.current.onChange(update.state.doc.toString());
+          if (update.docChanged && !update.transactions.some((tr) => tr.annotation(externalUpdate)))
+            latest.current.onChange(update.state.doc.toString());
         }),
       ],
     });
@@ -194,7 +216,10 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
     if (!current) return;
     const text = current.state.doc.toString();
     if (text !== value && !current.hasFocus) {
-      current.dispatch({ changes: { from: 0, to: text.length, insert: value } });
+      current.dispatch({
+        changes: { from: 0, to: text.length, insert: value },
+        annotations: [externalUpdate.of(true), Transaction.addToHistory.of(false)],
+      });
     }
   }, [value]);
 
@@ -202,7 +227,60 @@ export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(function
 
   return (
     <>
-      <div ref={host} className="h-full min-h-0" />
+      <div className="relative h-full min-h-0">
+        <div ref={host} className="h-full min-h-0" />
+        <div
+          role="group"
+          aria-label={t("blocks.formatting")}
+          className="absolute inset-x-0 bottom-3 mx-auto flex w-fit max-w-full flex-wrap justify-center gap-0.5 rounded-2xl border bg-card p-1 shadow-sm"
+        >
+          {formatButtons.map(({ id, icon }) => (
+            <Button
+              key={id}
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t(`shortcuts.items.${id}`)}
+              title={t(`shortcuts.items.${id}`)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                const current = view.current;
+                if (!current) return;
+                noteFormatCommands[id](current);
+                current.focus();
+                if (id === "link") startCompletion(current);
+              }}
+            >
+              <Icon icon={icon} />
+            </Button>
+          ))}
+          {toolbarBlocks.map((item) => (
+            <Button
+              key={item.id}
+              variant="ghost"
+              size="icon-sm"
+              aria-label={itemLabel(t, item)}
+              title={itemLabel(t, item)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                const current = view.current;
+                if (!current) return;
+                const { state } = current;
+                const { length } = state.field(frontmatterField);
+                const line = state.doc.lineAt(Math.max(length, state.selection.main.head));
+                if (item.prefix !== undefined) {
+                  turnInto(current, { from: line.from, to: line.to }, item);
+                } else {
+                  const range = { from: line.to, to: line.to };
+                  const text = line.text.trim() ? `\n\n${item.text}\n` : item.text;
+                  insertItem(current, range, { ...item, text });
+                }
+              }}
+            >
+              <Icon icon={item.icon} />
+            </Button>
+          ))}
+        </div>
+      </div>
       {menu && view.current ? (
         <BlockMenu
           anchor={menu.anchor}
