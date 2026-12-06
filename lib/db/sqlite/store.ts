@@ -12,6 +12,7 @@ import type {
   Note,
   Skill,
   Plugin,
+  Automation,
   VaultFile,
   CalendarEntry,
   Bot,
@@ -61,6 +62,7 @@ const columns: Record<DocTable, Record<string, string>> = {
   },
   skills: { vault_id: "vaultId", name: "name" },
   plugins: {},
+  automations: {},
   files: { vault_id: "vaultId" },
   bots: { sort: "order" },
   botMessages: { bot_id: "botId", created_at: "createdAt" },
@@ -157,6 +159,10 @@ const migrations: string[] = [
   ALTER TABLE notes ADD COLUMN created_by TEXT;
   ALTER TABLE notes ADD COLUMN updated_by TEXT;
   `,
+  // 11: automations.
+  `
+  CREATE TABLE automations (id TEXT PRIMARY KEY, doc TEXT NOT NULL);
+  `,
 ];
 
 /** The schema version a database has once migrated. */
@@ -239,6 +245,7 @@ export function createSqliteStore(db: SqliteDatabase): SyncBackend {
     "notes",
     "skills",
     "plugins",
+    "automations",
     "files",
     "bots",
     "botMessages",
@@ -353,6 +360,14 @@ export function createSqliteStore(db: SqliteDatabase): SyncBackend {
     getPlugin: (id) => get<Plugin>("plugins", id),
     putPlugin: (plugin) => {
       put("plugins", plugin);
+    },
+    listAutomations: () => docs<Automation>(db.prepare("SELECT doc FROM automations").all()),
+    getAutomation: (id) => get<Automation>("automations", id),
+    putAutomation: (automation) => {
+      put("automations", automation);
+    },
+    deleteAutomation: (id) => {
+      deleteWhere("automations", "id", id);
     },
     deletePlugin: (id) => {
       deleteWhere("plugins", "id", id);
@@ -562,6 +577,7 @@ export function createSqliteStore(db: SqliteDatabase): SyncBackend {
       notes: docs(db.prepare("SELECT doc FROM notes").all()),
       skills: docs(db.prepare("SELECT doc FROM skills").all()),
       plugins: docs(db.prepare("SELECT doc FROM plugins").all()),
+      automations: docs(db.prepare("SELECT doc FROM automations").all()),
       files: docs(db.prepare("SELECT doc FROM files").all()),
       bots: docs(db.prepare("SELECT doc FROM bots").all()),
       botMessages: docs(db.prepare("SELECT doc FROM botMessages").all()),
@@ -580,6 +596,7 @@ export function createSqliteStore(db: SqliteDatabase): SyncBackend {
         for (const row of data.notes) put("notes", row);
         for (const row of data.skills) put("skills", row);
         for (const row of data.plugins) put("plugins", row);
+        for (const row of data.automations) put("automations", row);
         for (const row of data.files) put("files", row);
         for (const row of data.bots) put("bots", row);
         for (const row of data.botMessages) put("botMessages", row);

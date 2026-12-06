@@ -15,6 +15,7 @@ import type {
   BotMessage,
   Plugin,
   VaultFile,
+  Automation,
 } from "./types";
 
 /**
@@ -76,6 +77,13 @@ export interface Backend {
   /** Installs a plugin or replaces it. */
   putPlugin(plugin: Plugin): Promise<void>;
   deletePlugin(id: string): Promise<void>;
+
+  /** Every automation. */
+  listAutomations(): Promise<Automation[]>;
+  getAutomation(id: string): Promise<Automation | undefined>;
+  /** Adds an automation or replaces it. */
+  putAutomation(automation: Automation): Promise<void>;
+  deleteAutomation(id: string): Promise<void>;
 
   /** Every bot, in roster order. */
   listBots(): Promise<Bot[]>;
@@ -163,6 +171,7 @@ export interface StoreContent {
   notes: Note[];
   skills: Skill[];
   plugins: Plugin[];
+  automations: Automation[];
   files: VaultFile[];
   bots: Bot[];
   botMessages: BotMessage[];
@@ -181,6 +190,7 @@ export const tableNames = [
   "notes",
   "skills",
   "plugins",
+  "automations",
   "files",
   "bots",
   "botMessages",
@@ -228,6 +238,8 @@ export const writes = {
   deleteFile: ["files", "blobs"],
   putPlugin: ["plugins"],
   deletePlugin: ["plugins"],
+  putAutomation: ["automations"],
+  deleteAutomation: ["automations"],
   putBot: ["bots"],
   deleteBot: ["bots", "botMessages"],
   saveBotThread: ["bots", "botMessages"],
@@ -255,6 +267,7 @@ export const writes = {
     "notes",
     "skills",
     "plugins",
+    "automations",
     "files",
     "bots",
     "botMessages",
@@ -273,6 +286,7 @@ export const writes = {
     "notes",
     "skills",
     "plugins",
+    "automations",
     "files",
     "bots",
     "botMessages",
@@ -318,6 +332,10 @@ export const backendMethods = [
   "getPlugin",
   "putPlugin",
   "deletePlugin",
+  "listAutomations",
+  "getAutomation",
+  "putAutomation",
+  "deleteAutomation",
   "listBots",
   "getBot",
   "putBot",

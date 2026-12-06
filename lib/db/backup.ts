@@ -19,6 +19,7 @@ import type {
   Bot,
   BotMessage,
   Plugin,
+  Automation,
   VaultFile,
 } from "./types";
 
@@ -33,19 +34,21 @@ export type BackupBlob = Omit<StoredBlob, "data"> & { data: string };
 export interface Backup {
   app: "better-vault";
   /**
-   * 8 adds plugins; 7 added bots and their threads; 6 added notes and skills; 5 added calendar entries; 4 added vaults; 3 added folders and files; 2
+   * 10 adds automations; 9 added loose files; 8 added plugins; 7 added bots and their threads; 6 added notes and skills; 5 added calendar entries; 4 added vaults; 3 added folders and files; 2
    * added conversations. Older backups still import: format 1 (one chat per
    * notebook), format 2 (no folders), format 3 (no vaults: everything is in
    * the default vault), format 4 (no calendar), format 5 (no notes or skills), format 6 (no bots)
-   * and format 7 (no plugins). Plugins in a backup are checked again and come back turned off.
+   * format 7 (no plugins) and formats 8 and 9 (no automations). Plugins in a backup are checked
+   * again and come back turned off; automations come back paused.
    */
-  format: 9;
+  format: 10;
   exportedAt: number;
   calendar: CalendarEntry[];
   vaults: Vault[];
   notes: Note[];
   skills: Skill[];
   plugins: Plugin[];
+  automations: Automation[];
   files: VaultFile[];
   bots: Bot[];
   botMessages: BotMessage[];
@@ -70,7 +73,11 @@ const backupSchema = z.object({
     z.literal(7),
     z.literal(8),
     z.literal(9),
+    z.literal(10),
   ]),
+  automations: z
+    .array(z.object({ id: z.string(), name: z.string(), tool: z.string() }).loose())
+    .optional(),
   plugins: z.array(z.object({ id: z.string() }).loose()).optional(),
   files: z
     .array(
@@ -130,7 +137,7 @@ export async function exportBackup(): Promise<Backup> {
   const { blobs, ...content } = await store().exportAll();
   return {
     app: "better-vault",
-    format: 9,
+    format: 10,
     exportedAt: Date.now(),
     ...content,
     blobs: blobs.map((blob) => ({ ...blob, data: toBase64(blob.data) })),
@@ -158,6 +165,7 @@ export async function importBackup(raw: unknown): Promise<number> {
       notes: backup.notes,
       skills: backup.skills,
       plugins: backup.plugins,
+      automations: backup.automations,
       files: backup.files,
       bots: backup.bots,
       botMessages: backup.botMessages,
@@ -185,12 +193,14 @@ type OldBackup = Omit<
   | "notes"
   | "skills"
   | "plugins"
+  | "automations"
   | "files"
   | "bots"
   | "botMessages"
 > & {
-  format: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+  format: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
   plugins?: unknown[];
+  automations?: Automation[];
   files?: VaultFile[];
   bots?: Bot[];
   botMessages?: BotMessage[];
@@ -232,8 +242,14 @@ function upgradeBackup(backup: OldBackup): Backup {
   }
   return {
     ...backup,
-    format: 9,
+    format: 10,
     calendar: backup.calendar ?? [],
+    // Restored paused, from now on, so a backup never sets off a run by itself.
+    automations: (backup.automations ?? []).map((automation) => ({
+      ...automation,
+      enabled: false,
+      checkedAt: Date.now(),
+    })),
     files: backup.files ?? [],
     plugins: (backup.plugins ?? []).flatMap(restorePlugin),
     bots: backup.bots ?? [],

@@ -12,6 +12,7 @@ export function createDexieBackend(db = new BetterVaultDatabase()): Backend & {
     db.notes,
     db.skills,
     db.plugins,
+    db.automations,
     db.files,
     db.bots,
     db.botMessages,
@@ -97,6 +98,12 @@ export function createDexieBackend(db = new BetterVaultDatabase()): Backend & {
       await db.plugins.put(plugin);
     },
     deletePlugin: (id) => db.plugins.delete(id),
+    listAutomations: () => db.automations.toArray(),
+    getAutomation: (id) => db.automations.get(id),
+    putAutomation: async (automation) => {
+      await db.automations.put(automation);
+    },
+    deleteAutomation: (id) => db.automations.delete(id),
 
     listBots: () => db.bots.orderBy("order").toArray(),
     getBot: (id) => db.bots.get(id),
@@ -263,6 +270,7 @@ export function createDexieBackend(db = new BetterVaultDatabase()): Backend & {
         notes,
         skills,
         plugins,
+        automations,
         files,
         bots,
         botMessages,
@@ -279,6 +287,7 @@ export function createDexieBackend(db = new BetterVaultDatabase()): Backend & {
         db.notes.toArray(),
         db.skills.toArray(),
         db.plugins.toArray(),
+        db.automations.toArray(),
         db.files.toArray(),
         db.bots.toArray(),
         db.botMessages.toArray(),
@@ -296,6 +305,7 @@ export function createDexieBackend(db = new BetterVaultDatabase()): Backend & {
         notes,
         skills,
         plugins,
+        automations,
         files,
         bots,
         botMessages,
@@ -315,6 +325,7 @@ export function createDexieBackend(db = new BetterVaultDatabase()): Backend & {
         await db.notes.bulkPut(data.notes);
         await db.skills.bulkPut(data.skills);
         await db.plugins.bulkPut(data.plugins);
+        await db.automations.bulkPut(data.automations);
         await db.files.bulkPut(data.files);
         await db.bots.bulkPut(data.bots);
         await db.botMessages.bulkPut(data.botMessages);

@@ -18,6 +18,7 @@ import type {
   Bot,
   BotMessage,
   Plugin,
+  Automation,
   VaultFile,
 } from "./types";
 
@@ -41,6 +42,7 @@ export class BetterVaultDatabase extends Dexie {
   notes!: EntityTable<Note, "id">;
   skills!: EntityTable<Skill, "id">;
   plugins!: EntityTable<Plugin, "id">;
+  automations!: EntityTable<Automation, "id">;
   files!: EntityTable<VaultFile, "id">;
   bots!: EntityTable<Bot, "id">;
   botMessages!: EntityTable<BotMessage, "id">;
@@ -157,6 +159,10 @@ export class BetterVaultDatabase extends Dexie {
     // Version 11: loose files in a vault (their bytes are blobs).
     this.version(11).stores({
       files: "id, vaultId",
+    });
+    // Version 12: automations.
+    this.version(12).stores({
+      automations: "id",
     });
   }
 }

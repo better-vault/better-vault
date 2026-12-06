@@ -4,6 +4,7 @@ import type { ModelRef } from "@/lib/ai/catalog";
 import type { ChatMessage } from "@/lib/chat/types";
 import type { PluginManifest, PluginPermission } from "@/lib/plugins/manifest";
 import type { SourceFormat, SourceKind } from "@/lib/sources/formats";
+import type { StudioToolId } from "@/studio/tools";
 
 export interface Notebook {
   id: string;
@@ -330,4 +331,80 @@ export interface StudioOutput {
 export interface SettingRow {
   key: string;
   value: unknown;
+}
+
+/**
+ * What starts an automation: a time of day on some days of the week, a
+ * source added to one of its notebooks, or a calendar entry coming up.
+ */
+export type AutomationTrigger =
+  | {
+      kind: "schedule";
+      /** Days of the week, 0 for Sunday; every day when empty. */
+      days: number[];
+      /** The local time, "HH:MM". */
+      time: string;
+    }
+  | {
+      kind: "source";
+      /** Which sources count: any, or only files of one sort. */
+      sources: "any" | "pdf" | "link" | "video";
+    }
+  | {
+      kind: "calendar";
+      /** How many days before the entry it runs. */
+      daysBefore: number;
+      /** A word the entry's title must hold, such as "exam"; any entry when empty. */
+      match: string;
+    };
+
+/** One time an automation ran, or wants to and waits for the person's OK. */
+export interface AutomationRun {
+  id: string;
+  /** When it was started, or asked for. */
+  at: number;
+  status: "waiting" | "running" | "done" | "failed" | "skipped";
+  notebookId: string;
+  /** The sources it was made from. */
+  sourceIds: string[];
+  /** What started it, in words ("Monday 8:00", "Added: Chapter 9"). */
+  reason: string;
+  outputId?: string;
+  noteId?: string;
+  error?: string;
+}
+
+/**
+ * Something that happens on its own (lib/automations): when its trigger
+ * fires, it makes a Studio output in its notebooks, and can keep a report as
+ * a note too. It runs in the page while the app is open, on this device.
+ */
+export interface Automation {
+  id: string;
+  name: string;
+  /** The sentence it was made from, when it was described rather than filled in. */
+  prompt?: string;
+  trigger: AutomationTrigger;
+  /** The Studio tool it runs, with that tool's options. */
+  tool: StudioToolId;
+  options: unknown;
+  /** For a report: also saved as a note in the notebook's vault. */
+  asNote?: boolean;
+  /** What the output should be about; everything when empty. */
+  focus: string;
+  /** Its notebooks; all of them when empty. */
+  notebooks: string[];
+  /** "new": only sources added since it last ran; "all": every selected source. */
+  scope: "new" | "all";
+  /** The chat model that writes it; the prompt bar's when absent. */
+  model?: ModelRef;
+  /** Each run waits for the person's OK before it starts. */
+  askFirst: boolean;
+  enabled: boolean;
+  /** Everything up to this time has been looked at: sources, entries and schedules. */
+  checkedAt: number;
+  /** The latest runs, newest first. */
+  runs: AutomationRun[];
+  createdAt: number;
+  updatedAt: number;
 }

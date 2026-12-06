@@ -31,6 +31,16 @@ import { recentWork } from "./recent";
 import { deleteVaultFile, listFiles, loadVaultFile, saveVaultFile } from "./files";
 import { createSkill, deleteSkill, saveSkill } from "./skills";
 import { installPlugin, listPlugins, removePlugin, setPluginEnabled } from "./plugins";
+import {
+  addRun,
+  createAutomation,
+  deleteAutomation,
+  listAutomations,
+  markChecked,
+  patchRun,
+  updateAutomation,
+  KEPT_RUNS,
+} from "./automations";
 import { parsePluginBundle } from "@/lib/plugins/manifest";
 import {
   createBot,
@@ -461,6 +471,66 @@ describe.each(backends)("%s store", (name, create) => {
     });
   });
 
+  describe("automations", () => {
+    const quiz = {
+      name: "Sunday quiz",
+      trigger: { kind: "schedule" as const, days: [0], time: "19:00" },
+      tool: "quiz" as const,
+      options: { amount: "standard", difficulty: "medium" },
+      focus: "",
+      notebooks: [],
+      scope: "new" as const,
+      askFirst: false,
+    };
+
+    it("keeps its runs, newest first, and only the latest few", async () => {
+      const automation = await createAutomation(quiz);
+      expect([automation.enabled, automation.runs]).toEqual([true, []]);
+      for (let at = 0; at < KEPT_RUNS + 2; at += 1)
+        await addRun(automation.id, {
+          at,
+          status: "done",
+          notebookId: "n",
+          sourceIds: [],
+          reason: `run ${at}`,
+        });
+      let [saved] = await listAutomations();
+      expect(saved.runs).toHaveLength(KEPT_RUNS);
+      expect(saved.runs[0].reason).toBe(`run ${KEPT_RUNS + 1}`);
+
+      await patchRun(automation.id, saved.runs[0].id, { status: "failed", error: "No key" });
+      [saved] = await listAutomations();
+      expect([saved.runs[0].status, saved.runs[0].error]).toEqual(["failed", "No key"]);
+    });
+
+    it("starts from now when turned back on, and never moves its clock back", async () => {
+      const automation = await createAutomation({ ...quiz, enabled: false });
+      await markChecked(automation.id, automation.checkedAt + 1000);
+      await markChecked(automation.id, automation.checkedAt);
+      let [saved] = await listAutomations();
+      expect(saved.checkedAt).toBe(automation.checkedAt + 1000);
+
+      await updateAutomation(automation.id, { enabled: true, name: "Quiz" });
+      [saved] = await listAutomations();
+      expect([saved.enabled, saved.name]).toEqual([true, "Quiz"]);
+      expect(saved.checkedAt).toBeGreaterThanOrEqual(automation.checkedAt);
+    });
+
+    it("comes back paused from a backup, and is deleted with the rest", async () => {
+      await createAutomation(quiz);
+      const backup = await exportBackup();
+      expect(backup.automations).toHaveLength(1);
+      await deleteAllData();
+      expect(await listAutomations()).toEqual([]);
+      await importBackup(JSON.parse(JSON.stringify(backup)));
+      const [restored] = await listAutomations();
+      expect([restored.name, restored.enabled]).toEqual(["Sunday quiz", false]);
+
+      await deleteAutomation(restored.id);
+      expect(await store().count("automations")).toBe(0);
+    });
+  });
+
   describe("plugins", () => {
     const bundle = (permissions: string[]) => {
       const parsed = parsePluginBundle({
@@ -650,7 +720,7 @@ describe.each(backends)("%s store", (name, create) => {
       const notebookId = await createNotebook("Kept");
       await saveChat({ id: id("backup-c"), notebookId }, [userMessage("a", "Hello there")]);
       const backup = await exportBackup();
-      expect(backup.format).toBe(9);
+      expect(backup.format).toBe(10);
       await deleteAllData();
       await importBackup(JSON.parse(JSON.stringify(backup)));
       expect((await store().getConversation(id("backup-c")))?.title).toBe("Hello there");
