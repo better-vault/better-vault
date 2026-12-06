@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-06
+
 ### Added
 
 - Automations: things better-vault makes on its own while it is open. Describe one in a sentence ("every Sunday, quiz me on what I added this week") and check it before it turns on, or start from a template. It runs on a schedule, when a source is added, or days before a calendar entry such as an exam, and makes a quiz, flashcards, an Audio Overview, a digest note or any other Studio output, with your own keys. Each one's sheet has Run now, its runs and, when it asks first, runs waiting for your OK.
@@ -327,7 +329,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - i18next localisation with typed keys, a language registry ready for right-to-left languages, and `npm run i18n:check`.
 - Project documentation: README, AGENTS.md, CLAUDE.md, contributing guide, code of conduct, security policy, issue and pull request templates, and CI.
 
-[Unreleased]: https://github.com/better-vault/better-vault/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/better-vault/better-vault/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/better-vault/better-vault/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/better-vault/better-vault/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/better-vault/better-vault/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/better-vault/better-vault/compare/v0.9.0...v0.10.0
