@@ -1,0 +1,46 @@
+---
+title: "Automations"
+description: "Automations in better-vault make quizzes, flashcards, Audio Overviews and digest notes on their own: on a schedule, when a source is added, or before an exam."
+---
+
+Automations make things on their own while better-vault is open: a quiz every Sunday, flashcards for each new source, or a quiz two days before an exam.
+
+Open **Automations** in the sidebar of the notebooks page, under Bots. The page has a box to describe an automation in a sentence, the list of yours, and templates to start from.
+
+## Describe an automation
+
+Write what you want in the box, such as "Every Sunday evening, quiz me on what I added this week", and press send. Your model turns the sentence into an automation, and better-vault shows what will run before it turns on: when it runs, which sources it reads and what it makes. Press **Turn it on**, or **Edit details** to change it first.
+
+The buttons under the box choose the notebooks it works in, whether each run waits for your OK, and the model that reads your sentence. Describing an automation needs a model; templates and **New automation** work without one.
+
+## What starts an automation
+
+Each automation starts in one of three ways.
+
+| Start             | When it runs                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------- |
+| On a schedule     | On the days and at the time you choose, such as Sundays at 19:00 or every weekday at 7:30      |
+| A source is added | Each time you add a source to one of its notebooks: any source, PDFs, links or YouTube videos  |
+| Before an exam    | Some days before a calendar entry whose title holds a word you choose, such as "exam", at 8:00 |
+
+An automation before an exam works in the notebooks you chose, or, if you chose none, in the notebooks whose names share a word with the entry, so "Biology exam" finds "Biology 201".
+
+## What it makes
+
+An automation makes one thing with a Studio tool: a quiz, flashcards, an Audio Overview, a report, a mind map, a data table, a slide deck, an infographic or an anatomy figure. A **digest note** is a short report that is also kept as a note in the notebook's vault.
+
+The tool's own options are in the automation's dialog, the same ones you see in the Studio. What it makes is saved in the Studio of the notebook it ran for, like anything you make there.
+
+By default an automation reads only the sources added since it last ran, and it skips a run when there is nothing new. Turn off **Only sources added since the last run** to use every selected source instead.
+
+## Runs, approvals and history
+
+Choose an automation in the list to open its sheet. It has a switch to pause or resume it, **Run now**, **Edit**, its settings and its runs, with a link to what each run made.
+
+When **Ask before each run** is on, a run waits in the sheet under **Waiting for your OK** until you press **Allow** or **Skip**, and a message tells you one is waiting.
+
+## Where automations run
+
+Automations run in better-vault itself, on your device, with your own keys, like anything you make in the Studio. Nothing runs on a server, so they run only while the app is open: in the desktop app, or in a browser tab with the web app. When you open the app after a while, a schedule that was due runs once, for the last time it was due, rather than once for every time it missed.
+
+Agents connected over [MCP](/docs/mcp) can list your automations, add new ones, pause and delete them. An automation an agent adds arrives paused, for you to check and turn on.

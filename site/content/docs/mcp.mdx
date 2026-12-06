@@ -5,7 +5,10 @@ description: "Keep shared SKILL.md skills in a vault and let agents like Claude 
 
 Skills are instructions for AI agents that you keep in a vault, and MCP lets agents on your computer use them, along with everything else in better-vault.
 
-<Screenshot name="mcp" alt="The MCP sheet in the desktop app's Settings, with a switch for each thing agents may change" />
+<Screenshot
+  name="mcp"
+  alt="The MCP sheet in the desktop app's Settings, with a switch for each thing agents may change"
+/>
 
 ## Skills
 
@@ -23,7 +26,7 @@ The dialog lists every skill it finds in that repository, the same ones the skil
 
 ## Connect an agent with MCP
 
-The desktop app runs a [Model Context Protocol](https://modelcontextprotocol.io) server on your computer, so agents can use your notebooks, sources, notes, skills, calendar, chats, Studio outputs, bots and plugins. It is off until you turn it on, it listens only on your computer, and every request needs a token. Your settings and API keys are never shared.
+The desktop app runs a [Model Context Protocol](https://modelcontextprotocol.io) server on your computer, so agents can use your notebooks, sources, notes, skills, calendar, automations, chats, Studio outputs, bots and plugins. It is off until you turn it on, it listens only on your computer, and every request needs a token. Your settings and API keys are never shared.
 
 <Steps>
 
@@ -43,15 +46,16 @@ Ask your agent about your notebooks. It starts with `describe_app`, which tells 
 
 ## What agents can do
 
-| Part          | Read                                                                                     | Change (when allowed)                                                                  |
-| ------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Notebooks** | `list_vaults`, `list_folders`, `list_notebooks`, `list_files`, `read_file`               | `create_notebook`, `rename_notebook`                                                   |
-| **Sources**   | `search_sources`, `read_source`                                                          | `add_source` (text, a link or a YouTube video), `set_source_selected`, `delete_source` |
-| **Notes**     | `list_notes`, `search_notes`, `read_note`, `list_backlinks`                              | `write_note`, `delete_note`                                                            |
-| **Skills**    | `list_skills`, `read_skill`, and each skill as a prompt                                  | `write_skill`, `delete_skill`                                                          |
-| **Calendar**  | `list_events`                                                                            | `create_event`, `update_event`, `delete_event`                                         |
-| **Activity**  | `list_chats`, `read_chat`, `list_outputs`, `read_output`, `list_bots`, `read_bot_thread` | —                                                                                      |
-| **Plugins**   | `list_plugins`, `read_plugin`                                                            | `install_plugin`, `update_plugin`, `remove_plugin`                                     |
+| Part            | Read                                                                                     | Change (when allowed)                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Notebooks**   | `list_vaults`, `list_folders`, `list_notebooks`, `list_files`, `read_file`               | `create_notebook`, `rename_notebook`                                                   |
+| **Sources**     | `search_sources`, `read_source`                                                          | `add_source` (text, a link or a YouTube video), `set_source_selected`, `delete_source` |
+| **Notes**       | `list_notes`, `search_notes`, `read_note`, `list_backlinks`                              | `write_note`, `delete_note`                                                            |
+| **Skills**      | `list_skills`, `read_skill`, and each skill as a prompt                                  | `write_skill`, `delete_skill`                                                          |
+| **Calendar**    | `list_events`                                                                            | `create_event`, `update_event`, `delete_event`                                         |
+| **Automations** | `list_automations`                                                                       | `create_automation` (arrives paused), `set_automation_enabled`, `delete_automation`    |
+| **Activity**    | `list_chats`, `read_chat`, `list_outputs`, `read_output`, `list_bots`, `read_bot_thread` | —                                                                                      |
+| **Plugins**     | `list_plugins`, `read_plugin`                                                            | `install_plugin`, `update_plugin`, `remove_plugin`                                     |
 
 Notes, sources and skills are also resources, at `note://`, `source://` and `skill://` addresses. [Creator mode](/docs/creator-mode) explains how an agent builds plugins.
 
@@ -72,4 +76,3 @@ return read.map((note) => ({ title: note.title, words: note.body.split(/\s+/).le
 ```
 
 Scripts run in a sandbox with no network, files or Node.js APIs, for at most 30 seconds. They reach your vault only through the same tools, so **Read only** and each area's switch still apply: a change that isn't allowed comes back as `{ error }` instead of being made.
-

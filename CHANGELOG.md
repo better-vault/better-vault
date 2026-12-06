@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Automations: things better-vault makes on its own while it is open. Describe one in a sentence ("every Sunday, quiz me on what I added this week") and check it before it turns on, or start from a template. It runs on a schedule, when a source is added, or days before a calendar entry such as an exam, and makes a quiz, flashcards, an Audio Overview, a digest note or any other Studio output, with your own keys. Each one's sheet has Run now, its runs and, when it asks first, runs waiting for your OK.
+- The command menu (⌘K) does more: make a quiz, flashcards or an Audio Overview in the notebook you are in, switch model, turn the web on or off, open Automations, and press Tab to ask your whole vault a question, with citations, then save the answer as a note or carry it on as a chat.
+- The empty vault shows its shortcuts in its buttons (N for a new notebook, I to import files) and three ways to start: paste a link, drop a PDF, or connect an agent.
+- MCP: an Automations area, so agents can list automations, add ones that arrive paused, pause, resume and delete them, with its own switch in Settings → MCP.
 - YouTube sources follow along: while the video plays in the reader, the phrase being spoken is marked in the transcript and kept in view. Scrolling yourself pauses that until you press **Follow along** or a time, and pressing a time now jumps the playing video there instead of reloading it.
 
 ### Changed
