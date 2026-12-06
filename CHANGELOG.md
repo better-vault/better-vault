@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - YouTube sources follow along: while the video plays in the reader, the phrase being spoken is marked in the transcript and kept in view. Scrolling yourself pauses that until you press **Follow along** or a time, and pressing a time now jumps the playing video there instead of reloading it.
 
+### Changed
+
+- The video in a YouTube source's reader is smaller and centred, with rounder corners, so more of the transcript fits beside it.
+
 ### Fixed
 
 - Settings → MCP says the server is running as soon as it is, instead of "Off" until the sheet is opened again.

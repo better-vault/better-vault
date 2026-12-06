@@ -234,7 +234,7 @@ function VideoTranscript({
 
   return (
     <>
-      <div ref={playerRef} className="sticky top-0 z-10 -mx-1 mb-4 bg-background px-1 pb-3">
+      <div ref={playerRef} className="sticky top-0 z-10 -mx-1 mb-4 bg-popover px-1 pb-3">
         <iframe
           ref={frameRef}
           key={frameKey}
@@ -244,7 +244,7 @@ function VideoTranscript({
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
-          className="aspect-video w-full rounded-2xl bg-muted"
+          className="mx-auto block aspect-video w-full max-w-[25.5rem] overflow-hidden rounded-[1.25rem] bg-muted ring-1 ring-border"
         />
       </div>
       <div
