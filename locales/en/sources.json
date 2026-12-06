@@ -36,6 +36,7 @@
   "openPage": "Open page",
   "openVideo": "Open on YouTube",
   "playFrom": "Play from {{time}}",
+  "followAlong": "Follow along",
   "rename": {
     "title": "Rename source",
     "label": "Name"

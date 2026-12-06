@@ -1,16 +1,34 @@
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight01Icon, PlayIcon } from "@hugeicons/core-free-icons";
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
 import { Markdown } from "@/components/chat/markdown";
 import { Dialog } from "@/components/panelui/dialog";
+import { Button } from "@/components/panelui/button";
 import { Sheet } from "@/components/panelui/sheet";
+import { useYouTubeClock } from "@/components/sources/youtube-player";
 import { loadBlob } from "@/lib/db/blobs";
 import { useSourceWithChunks } from "@/lib/db/sources";
 import type { Chunk, Source, SourceImage } from "@/lib/db/types";
 import { countWords } from "@/lib/format";
 import { sourceFormatOf } from "@/lib/sources/formats";
-import { secondsOf, youTubeId } from "@/lib/sources/youtube";
+import {
+  isSpoken,
+  paragraphStarts,
+  timeParagraphs,
+  type TimedParagraph,
+} from "@/lib/sources/follow-along";
+import { youTubeId } from "@/lib/sources/youtube";
 import { reflow } from "@/lib/sources/reflow";
 import { cn } from "@/lib/utils";
 
@@ -40,8 +58,6 @@ function ReaderBody({ sourceId, passage }: { sourceId: string; passage?: string 
   const source = read?.source;
   const chunks = read?.chunks;
   const highlighted = useRef<HTMLDivElement>(null);
-  // Where the video player starts: null until a time in the transcript is pressed.
-  const [start, setStart] = useState<number | null>(null);
   const placed = useMemo(
     () => (source && chunks ? imagesByChunk(source, chunks) : new Map<string, PlacedImage[]>()),
     [source, chunks],
@@ -75,98 +91,255 @@ function ReaderBody({ sourceId, passage }: { sourceId: string; passage?: string 
         ) : null}
       </Sheet.Header>
       <Sheet.Body>
-        {video ? <YouTubePlayer id={video} start={start} title={source.title} /> : null}
-        <div className="flex flex-col gap-3 pb-6 text-[0.9375rem] leading-7">
-          {chunks?.map((chunk) => {
-            const active = chunk.id === passage;
-            return (
-              <Fragment key={chunk.id}>
-                <div
-                  ref={active ? highlighted : undefined}
-                  className={cn(
-                    "flex flex-col gap-3 rounded-xl transition-colors",
-                    active && "-mx-3 bg-info/10 px-3 py-2 ring-1 ring-info/30",
-                  )}
-                >
-                  {source.kind === "markdown" ? (
-                    <Markdown text={chunk.text} bare />
-                  ) : video ? (
-                    <TranscriptText text={chunk.text} onSeek={setStart} />
-                  ) : (
-                    <ChunkWithPictures
-                      text={chunk.text}
-                      images={placed.get(chunk.id) ?? []}
-                      title={source.title}
-                    />
-                  )}
-                </div>
-                {source.kind === "markdown"
-                  ? placed
-                      .get(chunk.id)
-                      ?.map(({ image }) => (
-                        <SourcePicture key={image.blobId} image={image} title={source.title} />
-                      ))
-                  : null}
-              </Fragment>
-            );
-          })}
-        </div>
+        {video && chunks ? (
+          <VideoTranscript
+            id={video}
+            source={source}
+            chunks={chunks}
+            passage={passage}
+            highlighted={highlighted}
+          />
+        ) : (
+          <div className="flex flex-col gap-3 pb-6 text-[0.9375rem] leading-7">
+            {chunks?.map((chunk) => {
+              const active = chunk.id === passage;
+              return (
+                <Fragment key={chunk.id}>
+                  <div
+                    ref={active ? highlighted : undefined}
+                    className={cn(
+                      "flex flex-col gap-3 rounded-xl transition-colors",
+                      active && "-mx-3 bg-info/10 px-3 py-2 ring-1 ring-info/30",
+                    )}
+                  >
+                    {source.kind === "markdown" ? (
+                      <Markdown text={chunk.text} bare />
+                    ) : (
+                      <ChunkWithPictures
+                        text={chunk.text}
+                        images={placed.get(chunk.id) ?? []}
+                        title={source.title}
+                      />
+                    )}
+                  </div>
+                  {source.kind === "markdown"
+                    ? placed
+                        .get(chunk.id)
+                        ?.map(({ image }) => (
+                          <SourcePicture key={image.blobId} image={image} title={source.title} />
+                        ))
+                    : null}
+                </Fragment>
+              );
+            })}
+          </div>
+        )}
       </Sheet.Body>
     </>
   );
 }
 
-/**
- * A YouTube video, from YouTube's privacy-enhanced address (no cookies until
- * it plays). Pressing a time in the transcript starts it there.
- */
-function YouTubePlayer({ id, start, title }: { id: string; start: number | null; title: string }) {
-  const params = new URLSearchParams({ rel: "0", modestbranding: "1" });
-  if (start !== null) {
-    params.set("start", String(start));
-    params.set("autoplay", "1");
+/** The spoken phrase: which passage it is in and when it starts. */
+interface Spoken {
+  chunk: number;
+  start: number;
+}
+
+function spokenAt(timed: TimedParagraph[][], time: number | null): Spoken | null {
+  if (time === null) return null;
+  for (let chunk = 0; chunk < timed.length; chunk++)
+    for (const paragraph of timed[chunk])
+      for (const phrase of paragraph.phrases)
+        if (isSpoken(phrase, time)) return { chunk, start: phrase.start };
+  return null;
+}
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The nearest ancestor that scrolls. */
+function scrollParent(element: HTMLElement): HTMLElement | null {
+  for (let at = element.parentElement; at; at = at.parentElement) {
+    const { overflowY } = getComputedStyle(at);
+    if ((overflowY === "auto" || overflowY === "scroll") && at.scrollHeight > at.clientHeight)
+      return at;
   }
+  return null;
+}
+
+/**
+ * Scrolls the spoken phrase into the part of the sheet the sticky player
+ * leaves visible, about a third of the way down, when it has left the middle
+ * of that part; within it, the text stays still so it can be read.
+ */
+function keepInView(phrase: HTMLElement, player: HTMLElement) {
+  const scroller = scrollParent(phrase);
+  if (!scroller) return;
+  const top = player.getBoundingClientRect().bottom;
+  const bottom = scroller.getBoundingClientRect().bottom;
+  const height = bottom - top;
+  const at = phrase.getBoundingClientRect().top;
+  if (at > top + height * 0.15 && at < top + height * 0.7) return;
+  scroller.scrollBy({
+    top: at - (top + height * 0.3),
+    behavior: reducedMotion() ? "auto" : "smooth",
+  });
+}
+
+/**
+ * A YouTube source: the video, and its transcript following along as it
+ * plays. The phrase being spoken is marked and kept in view; scrolling the
+ * transcript yourself stops that until you press "Follow along" or a time.
+ */
+function VideoTranscript({
+  id,
+  source,
+  chunks,
+  passage,
+  highlighted,
+}: {
+  id: string;
+  source: Source;
+  chunks: Chunk[];
+  passage?: string;
+  highlighted: RefObject<HTMLDivElement | null>;
+}) {
+  const { t } = useTranslation("sources");
+  const { time, playing, seek: seekTo, ref: frameRef, src, frameKey, onLoad } = useYouTubeClock(id);
+  const starts = useMemo(() => paragraphStarts(source.text), [source.text]);
+  const timed = useMemo(
+    () => chunks.map((chunk) => timeParagraphs(chunk.text, starts)),
+    [chunks, starts],
+  );
+  const spoken = spokenAt(timed, time);
+  const spokenRef = useRef<HTMLSpanElement>(null);
+  const [following, setFollowing] = useState(true);
+
+  const playerRef = useRef<HTMLDivElement>(null);
+  const spokenKey = spoken ? `${spoken.chunk}:${spoken.start}` : null;
+  useEffect(() => {
+    if (following && playing && spokenKey && spokenRef.current && playerRef.current)
+      keepInView(spokenRef.current, playerRef.current);
+  }, [spokenKey, following, playing]);
+
+  const seek = useCallback(
+    (seconds: number) => {
+      setFollowing(true);
+      seekTo(seconds);
+    },
+    [seekTo],
+  );
+  const stopFollowing = () => {
+    if (playing) setFollowing(false);
+  };
+
   return (
-    <div className="sticky top-0 z-10 -mx-1 mb-4 bg-background px-1 pb-3">
-      <iframe
-        key={start ?? "start"}
-        src={`https://www.youtube-nocookie.com/embed/${id}?${params}`}
-        title={title}
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        allowFullScreen
-        referrerPolicy="strict-origin-when-cross-origin"
-        className="aspect-video w-full rounded-2xl bg-muted"
-      />
-    </div>
+    <>
+      <div ref={playerRef} className="sticky top-0 z-10 -mx-1 mb-4 bg-background px-1 pb-3">
+        <iframe
+          ref={frameRef}
+          key={frameKey}
+          src={src}
+          onLoad={onLoad}
+          title={source.title}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="aspect-video w-full rounded-2xl bg-muted"
+        />
+      </div>
+      <div
+        className="flex flex-col gap-3 pb-6 text-[0.9375rem] leading-7"
+        onWheel={stopFollowing}
+        onTouchMove={stopFollowing}
+      >
+        {chunks.map((chunk, index) => {
+          const active = chunk.id === passage;
+          return (
+            <div
+              key={chunk.id}
+              ref={active ? highlighted : undefined}
+              className={cn(
+                "flex flex-col gap-3 rounded-xl transition-colors",
+                active && "-mx-3 bg-info/10 px-3 py-2 ring-1 ring-info/30",
+              )}
+            >
+              <TranscriptText
+                paragraphs={timed[index]}
+                spoken={spoken?.chunk === index ? spoken.start : null}
+                spokenRef={spokenRef}
+                onSeek={seek}
+              />
+            </div>
+          );
+        })}
+        {playing && !following ? (
+          <Button
+            type="button"
+            variant="default"
+            size="sm"
+            shape="pill"
+            onClick={() => setFollowing(true)}
+            className="sticky bottom-4 mx-auto shadow-md"
+          >
+            <Icon icon={PlayIcon} size={14} />
+            {t("followAlong")}
+          </Button>
+        ) : null}
+      </div>
+    </>
   );
 }
 
-/** A transcript passage: one paragraph per time mark, each mark a button that starts the video there. */
-function TranscriptText({ text, onSeek }: { text: string; onSeek: (seconds: number) => void }) {
+/**
+ * A transcript passage: one paragraph per time mark, each mark a button that
+ * plays the video from there, and the phrase being spoken marked.
+ */
+const TranscriptText = memo(function TranscriptText({
+  paragraphs,
+  spoken,
+  spokenRef,
+  onSeek,
+}: {
+  paragraphs: TimedParagraph[];
+  /** The start of the phrase being spoken, when it is in this passage. */
+  spoken: number | null;
+  spokenRef: RefObject<HTMLSpanElement | null>;
+  onSeek: (seconds: number) => void;
+}) {
   const { t } = useTranslation("sources");
-  return text
-    .split(/\n{2,}/)
-    .filter((paragraph) => paragraph.trim())
-    .map((paragraph, index) => {
-      const match = /^\[((?:\d+:)?\d{1,2}:\d{2})\]\s*/.exec(paragraph);
-      const seconds = match ? secondsOf(match[1]) : null;
-      return (
-        <p key={index}>
-          {match && seconds !== null ? (
-            <button
-              type="button"
-              onClick={() => onSeek(seconds)}
-              aria-label={t("playFrom", { time: match[1] })}
-              className="me-2 inline-flex h-6 cursor-pointer items-center rounded-md bg-muted px-1.5 align-[0.1em] font-mono text-xs text-muted-foreground tabular-nums outline-none hover:bg-info hover:text-info-foreground focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {match[1]}
-            </button>
-          ) : null}
-          {match ? paragraph.slice(match[0].length) : paragraph}
-        </p>
-      );
-    });
-}
+  return paragraphs.map((paragraph, index) => (
+    <p key={index}>
+      {paragraph.mark && paragraph.start !== null ? (
+        <button
+          type="button"
+          onClick={() => onSeek(paragraph.start ?? 0)}
+          aria-label={t("playFrom", { time: paragraph.mark })}
+          className="me-2 inline-flex h-6 cursor-pointer items-center rounded-md bg-muted px-1.5 align-[0.1em] font-mono text-xs text-muted-foreground tabular-nums outline-none hover:bg-info hover:text-info-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {paragraph.mark}
+        </button>
+      ) : null}
+      {paragraph.phrases.length === 0
+        ? paragraph.text
+        : paragraph.phrases.map((phrase, at) => {
+            const on = phrase.start === spoken;
+            return (
+              <span
+                key={at}
+                ref={on ? spokenRef : undefined}
+                aria-current={on ? "true" : undefined}
+                className={cn(
+                  "rounded-[0.3em] box-decoration-clone transition-colors duration-200 motion-reduce:transition-none",
+                  on && "bg-info/20 text-foreground ring-2 ring-info/20",
+                )}
+              >
+                {phrase.text}
+              </span>
+            );
+          })}
+    </p>
+  ));
+});
 
 /** A passage as paragraphs, with the lines a PDF broke joined again. */
 function ChunkText({ text }: { text: string }) {
