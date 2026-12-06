@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - The video in a YouTube source's reader is smaller and centred, with rounder corners, so more of the transcript fits beside it.
+- The selected row in the vault sidebar is a solid pill instead of a card with a line at its edge.
 
 ### Fixed
 

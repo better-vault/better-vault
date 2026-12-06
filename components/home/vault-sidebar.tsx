@@ -64,10 +64,7 @@ interface VaultSidebarProps {
 }
 
 const row =
-  "relative flex h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-start text-sm text-muted-foreground outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-card aria-[current=page]:font-medium aria-[current=page]:text-foreground aria-[current=page]:shadow-xs aria-[current=page]:ring-1 aria-[current=page]:ring-border [&[aria-current=page]>svg]:text-foreground";
-
-const activeMark =
-  "before:absolute before:inset-y-2.5 before:start-1 before:w-0.5 before:rounded-full before:bg-foreground";
+  "relative flex h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-start text-sm text-muted-foreground outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-foreground aria-[current=page]:font-medium aria-[current=page]:text-background aria-[current=page]:hover:bg-foreground [&[aria-current=page]>svg]:text-background";
 
 /**
  * The notebooks page's side panel, laid out like Finder's: the library
@@ -123,7 +120,7 @@ export function VaultSidebar({
               type="button"
               aria-current={section === "recents" ? "page" : undefined}
               onClick={() => onSection("recents")}
-              className={cn(row, section === "recents" && activeMark)}
+              className={row}
             >
               <Icon icon={Clock01Icon} size={18} className="text-muted-foreground" />
               {t("vaults.recent")}
@@ -133,11 +130,7 @@ export function VaultSidebar({
               aria-current={section === "all" ? "page" : undefined}
               onClick={() => onSection("all")}
               {...drop.props}
-              className={cn(
-                row,
-                section === "all" && activeMark,
-                drop.over && "ring-1 ring-primary",
-              )}
+              className={cn(row, drop.over && "ring-1 ring-primary")}
             >
               <Icon icon={GridViewIcon} size={18} className="text-muted-foreground" />
               {t("vaults.all")}
@@ -146,7 +139,7 @@ export function VaultSidebar({
               type="button"
               aria-current={section === "notes" ? "page" : undefined}
               onClick={() => onSection("notes")}
-              className={cn(row, section === "notes" && activeMark)}
+              className={row}
             >
               <Icon icon={Note01Icon} size={18} className="text-muted-foreground" />
               {tNotes("title")}
@@ -155,7 +148,7 @@ export function VaultSidebar({
               type="button"
               aria-current={section === "skills" ? "page" : undefined}
               onClick={() => onSection("skills")}
-              className={cn(row, section === "skills" && activeMark)}
+              className={row}
             >
               <Icon icon={MagicWand01Icon} size={18} className="text-muted-foreground" />
               {tNotes("skillsTitle")}
@@ -164,7 +157,7 @@ export function VaultSidebar({
               type="button"
               aria-current={section === "calendar" ? "page" : undefined}
               onClick={() => onSection("calendar")}
-              className={cn(row, section === "calendar" && activeMark)}
+              className={row}
             >
               <Icon icon={Calendar03Icon} size={18} className="text-muted-foreground" />
               {t("calendar.title")}
@@ -173,7 +166,7 @@ export function VaultSidebar({
               type="button"
               aria-current={section === "bot" ? "page" : undefined}
               onClick={() => onSection("bot")}
-              className={cn(row, section === "bot" && activeMark)}
+              className={row}
             >
               <Icon icon={BotIcon} size={18} className="text-muted-foreground" />
               {t("bot.title")}
@@ -334,7 +327,7 @@ function VaultRow({
         <ContextMenuTrigger
           className={cn(
             "group flex items-center rounded-xl transition-colors",
-            active ? "bg-card shadow-xs ring-1 ring-border" : "hover:bg-foreground/5",
+            active ? "bg-foreground text-background" : "hover:bg-foreground/5",
           )}
         >
           <button
@@ -345,8 +338,7 @@ function VaultRow({
               row,
               "hover:bg-transparent",
               current && "font-medium text-foreground",
-              active &&
-                cn(activeMark, "aria-[current=page]:shadow-none aria-[current=page]:ring-0"),
+              active && "aria-[current=page]:bg-transparent",
             )}
           >
             <span
@@ -363,7 +355,10 @@ function VaultRow({
             <Menu>
               <Menu.Trigger
                 aria-label={t("vaults.menu")}
-                className="me-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className={cn(
+                  "me-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                  active && "text-background/70",
+                )}
               >
                 <Icon icon={MoreHorizontalIcon} size={16} />
               </Menu.Trigger>
