@@ -34,6 +34,7 @@ export type McpPermission =
   | "allowNotes"
   | "allowSkills"
   | "allowCalendar"
+  | "allowAutomations"
   | "allowPlugins";
 
 /** The desktop app's MCP server (desktop/src/mcp/), as Settings → MCP shows it. */

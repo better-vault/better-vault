@@ -5,6 +5,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createSqliteStore, type SyncBackend } from "../../../lib/db/sqlite/store";
 import { registerActivityTools } from "./activity";
+import { registerAutomationTools } from "./automations";
 import { registerCalendarTools } from "./calendar";
 import type { McpArea, ToolContext } from "./context";
 import { registerDescribeTool } from "./describe";
@@ -32,6 +33,7 @@ async function connect() {
   registerNotebookTools(ctx);
   registerNoteTools(ctx);
   registerCalendarTools(ctx);
+  registerAutomationTools(ctx);
   registerActivityTools(ctx);
   registerPluginTools(ctx);
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
@@ -63,7 +65,7 @@ async function call(name: string, args: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   store = createSqliteStore(new DatabaseSync(":memory:"));
-  allowed = new Set(["notebooks", "sources", "notes", "skills", "calendar"]);
+  allowed = new Set(["notebooks", "sources", "notes", "skills", "calendar", "automations"]);
   changes = [];
 });
 
@@ -156,6 +158,35 @@ describe("MCP tools", () => {
     });
     await call("delete_event", { id });
     expect(store.listCalendar()).toHaveLength(0);
+  });
+
+  it("adds automations paused, pauses, resumes and deletes them, only when allowed", async () => {
+    const made = await call("create_automation", {
+      name: "Sunday quiz",
+      trigger: { kind: "schedule", days: [0], time: "19:00" },
+      tool: "quiz",
+    });
+    expect(made.error).toBe(false);
+    const id = (made.value.created as { id: string }).id;
+    expect(store.getAutomation(id)).toMatchObject({ enabled: false, scope: "new", notebooks: [] });
+    expect(store.getAutomation(id)?.options).toBeTruthy();
+    expect(changes).toContain("automations");
+    const listed = await call("list_automations");
+    expect(listed.value).toHaveLength(1);
+    await call("set_automation_enabled", { id, enabled: true });
+    expect(store.getAutomation(id)?.enabled).toBe(true);
+    const unknown = await call("create_automation", {
+      name: "Elsewhere",
+      trigger: { kind: "source", sources: "pdf" },
+      tool: "flashcards",
+      notebooks: ["missing"],
+    });
+    expect(unknown.error).toBe(true);
+    allowed.delete("automations");
+    expect((await call("delete_automation", { id })).raw).toContain("turned off");
+    allowed.add("automations");
+    await call("delete_automation", { id });
+    expect(store.listAutomations()).toHaveLength(0);
   });
 
   it("installs plugins turned off, only when allowed, and checks them", async () => {

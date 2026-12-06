@@ -9,6 +9,7 @@ import type { TableName } from "../../../lib/db/backend";
 import type { SyncBackend } from "../../../lib/db/sqlite/store";
 import type { McpActivity, McpPermission, McpState } from "../../../lib/desktop/bridge";
 import { registerActivityTools } from "./activity";
+import { registerAutomationTools } from "./automations";
 import { registerCalendarTools } from "./calendar";
 import type { McpArea, ToolContext } from "./context";
 import { registerDescribeTool } from "./describe";
@@ -20,7 +21,7 @@ import { captureTools, registerScriptTools, type CapturedTool } from "./script";
 /**
  * A Model Context Protocol server in the desktop app, so AI agents (Claude
  * Code, Cursor, Codex, Claude Desktop…) can use everything in better-vault:
- * notebooks and sources, notes, skills, the calendar, chats, Studio outputs,
+ * notebooks and sources, notes, skills, the calendar, automations, chats, Studio outputs,
  * bots and plugins. It listens on 127.0.0.1 only, needs a token, refuses
  * requests from web pages, and is off until turned on in Settings → MCP.
  * Agents may always read; each area's changes can be turned off, and Read
@@ -47,6 +48,7 @@ const permissionKeys = [
   "allowNotes",
   "allowSkills",
   "allowCalendar",
+  "allowAutomations",
   "allowPlugins",
 ] as const satisfies readonly McpPermission[];
 
@@ -56,6 +58,7 @@ const areaPermission: Record<McpArea, McpPermission> = {
   notes: "allowNotes",
   skills: "allowSkills",
   calendar: "allowCalendar",
+  automations: "allowAutomations",
   plugins: "allowPlugins",
 };
 
@@ -76,6 +79,7 @@ function loadSettings(): McpSettings {
     allowNotes: true,
     allowSkills: true,
     allowCalendar: true,
+    allowAutomations: true,
     // Plugins run code in the app: agents install them only once the user allows it.
     allowPlugins: false,
   };
@@ -164,6 +168,7 @@ export function startMcp(
     registerNotebookTools(ctx);
     registerNoteTools(ctx);
     registerCalendarTools(ctx);
+    registerAutomationTools(ctx);
     registerActivityTools(ctx);
     registerPluginTools(ctx);
     for (const group of groups) group(ctx);

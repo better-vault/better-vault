@@ -46,6 +46,14 @@ export const areaGuide: Record<
     writes: ["create_event", "update_event", "delete_event"],
     record: "{ id, title, start, end, allDay?, description?, location?, recurring? }",
   },
+  automations: {
+    about:
+      "What runs on its own while the app is open: a schedule, a new source or a calendar entry starts a Studio tool. Ones you create arrive paused, for the user to check and turn on.",
+    reads: ["list_automations"],
+    writes: ["create_automation", "set_automation_enabled", "delete_automation"],
+    record:
+      "{ id, name, enabled, trigger, tool, asNote?, focus?, notebooks[], scope, askFirst, lastRun? }",
+  },
   plugins: {
     about:
       "Plugins: panels and themes that run sandboxed inside the app. describe_app's `plugins` section has the manifest, bridge methods, slots and theme tokens.",

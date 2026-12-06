@@ -1,5 +1,6 @@
 import {
   Calendar03Icon,
+  FlashIcon,
   CodeIcon,
   FilterHorizontalIcon,
   Copy01Icon,
@@ -85,6 +86,7 @@ const areas: { key: McpPermission; icon: IconSvgElement }[] = [
   { key: "allowNotes", icon: Note01Icon },
   { key: "allowSkills", icon: MagicWand01Icon },
   { key: "allowCalendar", icon: Calendar03Icon },
+  { key: "allowAutomations", icon: FlashIcon },
   { key: "allowPlugins", icon: PuzzleIcon },
 ];
 

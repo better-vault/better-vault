@@ -473,6 +473,10 @@
         "label": "Calendar",
         "hint": "Add, change and delete events"
       },
+      "allowAutomations": {
+        "label": "Automations",
+        "hint": "Add, pause and delete automations"
+      },
       "allowPlugins": {
         "label": "Plugins",
         "hint": "Install plugins, turned off until you enable them"

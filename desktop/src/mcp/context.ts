@@ -4,7 +4,15 @@ import type { SyncBackend } from "../../../lib/db/sqlite/store";
 import { sameName } from "../../../lib/notes/syntax";
 
 /** What agents may change, each turned on or off in Settings → MCP. */
-export const mcpAreas = ["notebooks", "sources", "notes", "skills", "calendar", "plugins"] as const;
+export const mcpAreas = [
+  "notebooks",
+  "sources",
+  "notes",
+  "skills",
+  "calendar",
+  "automations",
+  "plugins",
+] as const;
 export type McpArea = (typeof mcpAreas)[number];
 
 /** Everything a group of tools needs: the store, who is calling, and the permissions. */
