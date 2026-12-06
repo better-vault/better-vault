@@ -10,6 +10,9 @@ import {
   Menu01Icon,
   MoreHorizontalIcon,
   Search01Icon,
+  File01Icon,
+  Link01Icon,
+  PlugSocketIcon,
 } from "@hugeicons/core-free-icons";
 import {
   Suspense,
@@ -31,7 +34,8 @@ import { Icon } from "@/components/icon";
 import { NibEmpty } from "@/components/nib/nib-empty";
 import { Button } from "@/components/panelui/button";
 import { Menu } from "@/components/panelui/menu";
-import { SettingsSheet } from "@/components/settings/settings-sheet";
+import { SettingsSheet, type SettingsPage } from "@/components/settings/settings-sheet";
+import { Kbd } from "@/components/common/kbd";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { openCommandPalette } from "@/lib/command";
 import type { Folder } from "@/lib/db/database";
@@ -136,6 +140,7 @@ export function NotebookHome() {
   const [sort, setSort] = useState<Sort>(() => saved(sortKey, ["recent", "name"], "recent"));
   const [view, setView] = useState<HomeView>(() => saved(viewKey, ["grid", "list"], "grid"));
   const [creating, setCreating] = useState<{ files: File[] } | null>(null);
+  const [settingsPage, setSettingsPage] = useState<SettingsPage | null>(null);
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [fileDrag, setFileDrag] = useState(false);
   const dragDepth = useRef(0);
@@ -299,6 +304,37 @@ export function NotebookHome() {
     shownNotebooks.length === 0 &&
     shownFolders.length === 0 &&
     shownFiles.length === 0;
+
+  /** A new notebook, opened at Add source on the link or upload tab. */
+  async function startWith(how: "url" | "file") {
+    const id = await createNotebook(t("untitled"), {
+      ...(vaultId !== DEFAULT_VAULT ? { vaultId } : {}),
+      ...(current ? { folderId: current } : {}),
+    });
+    navigate(`${routes.notebook(id)}?add=source&how=${how}`);
+  }
+
+  // N makes a notebook and I imports files, as the buttons show; not while typing or in a dialog.
+  useEffect(() => {
+    if (!listing) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest(
+          "input, textarea, select, [contenteditable=true], [role=dialog], [role=menu]",
+        )
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (key === "n") setCreating({ files: [] });
+      else if (key === "i") importInput.current?.click();
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [listing]);
   const pinned = (notebooks ?? []).filter((notebook) => notebook.pinned);
 
   /** What a folder holds, for its tile. */
@@ -576,6 +612,9 @@ export function NotebookHome() {
                       <Button size="lg" onClick={() => setCreating({ files: [] })}>
                         <Icon icon={Add01Icon} size={16} />
                         {t("newNotebook")}
+                        <Kbd className="ms-1 bg-background/15 text-primary-foreground ring-primary-foreground/25">
+                          N
+                        </Kbd>
                       </Button>
                       <Button
                         size="lg"
@@ -584,7 +623,42 @@ export function NotebookHome() {
                       >
                         <Icon icon={FileImportIcon} size={16} />
                         {t("vaults.importFiles")}
+                        <Kbd className="ms-1">I</Kbd>
                       </Button>
+                      {section === "recents" || current ? null : (
+                        <ul
+                          aria-label={t("vaults.waysIn")}
+                          className="mt-6 grid w-full max-w-[45rem] basis-full gap-3 sm:grid-cols-3"
+                        >
+                          {(
+                            [
+                              ["pasteLink", Link01Icon, () => void startWith("url")],
+                              ["dropPdf", File01Icon, () => void startWith("file")],
+                              ["connectAgent", PlugSocketIcon, () => setSettingsPage("mcp")],
+                            ] as const
+                          ).map(([key, icon, run]) => (
+                            <li key={key}>
+                              <button
+                                type="button"
+                                onClick={run}
+                                className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-card px-4 py-3.5 text-start ring-1 ring-border transition-shadow outline-none hover:ring-foreground/25 focus-visible:ring-2 focus-visible:ring-ring"
+                              >
+                                <Icon
+                                  icon={icon}
+                                  size={18}
+                                  className="shrink-0 text-muted-foreground"
+                                />
+                                <span className="flex min-w-0 flex-col">
+                                  <span className="text-sm font-medium">{t(`vaults.${key}`)}</span>
+                                  <span className="truncate text-xs text-muted-foreground">
+                                    {t(`vaults.${key}Hint`)}
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </NibEmpty>
                   ) : view === "grid" ? (
                     <>
@@ -786,6 +860,13 @@ export function NotebookHome() {
           for (const failure of failures) toast.error(failure);
           navigate(routes.notebook(id));
         }}
+      />
+      {/* Settings opened at a page from here: "Connect an agent" opens MCP. */}
+      <SettingsSheet
+        open={settingsPage !== null}
+        onOpenChange={(next) => !next && setSettingsPage(null)}
+        page={settingsPage}
+        trigger={<button type="button" hidden aria-hidden tabIndex={-1} />}
       />
       <FolderDialog
         open={creatingFolder}

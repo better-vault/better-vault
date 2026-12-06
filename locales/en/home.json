@@ -145,7 +145,14 @@
     "itemCount_one": "{{count}} item",
     "itemCount_other": "{{count}} items",
     "pickUp": "Pick up where you left off",
-    "onDevice": "Saved on this device"
+    "onDevice": "Saved on this device",
+    "waysIn": "Ways to start",
+    "pasteLink": "Paste a link",
+    "pasteLinkHint": "A page or a video",
+    "dropPdf": "Drop a PDF",
+    "dropPdfHint": "Or Word, EPUB, slides",
+    "connectAgent": "Connect an agent",
+    "connectAgentHint": "Claude Code over MCP"
   },
   "noSources": "No sources yet",
   "work": {

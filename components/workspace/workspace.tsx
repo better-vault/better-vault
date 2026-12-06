@@ -52,6 +52,7 @@ function WorkspaceLayout() {
     readSource,
     openOutput,
     openTool,
+    openAddSource,
   } = useWorkspace();
   const { setMode } = useChatSession();
   const { t } = useTranslation();
@@ -68,14 +69,28 @@ function WorkspaceLayout() {
       readSource(source, params.get("passage") ?? undefined);
     } else if (output) openOutput(output);
     else if (view === "chat" || view === "sources" || view === "studio") setTab(view);
-    if (params.get("add") === "source") setAddSourceOpen(true);
+    if (params.get("add") === "source") {
+      const how = params.get("how");
+      if (how === "url" || how === "file") openAddSource(how);
+      else setAddSourceOpen(true);
+    }
     // From the command palette: a Studio tool's dialog, or the chat's mode.
     const tool = params.get("tool");
     if (isStudioToolId(tool)) openTool(tool);
     const mode = params.get("mode");
     if (mode === "web" || mode === "sources") setMode(mode);
     setParams({}, { replace: true });
-  }, [params, setParams, setTab, readSource, openOutput, setAddSourceOpen, openTool, setMode]);
+  }, [
+    params,
+    setParams,
+    setTab,
+    readSource,
+    openOutput,
+    setAddSourceOpen,
+    openTool,
+    setMode,
+    openAddSource,
+  ]);
 
   useEffect(() => {
     document.title = `${notebook.title} · ${t("appName")}`;
