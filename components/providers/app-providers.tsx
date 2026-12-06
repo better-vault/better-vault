@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { AccountWatcher } from "@/components/account/welcome-dialog";
 import { CloudSyncRunner } from "@/components/account/cloud-sync-runner";
+import { AutomationRunner } from "@/components/automations/automation-runner";
 import { CommandPalette } from "@/components/command/command-palette";
 import { OnboardingGate } from "@/components/onboarding/onboarding";
 import { PluginDialogs } from "@/components/plugins/plugin-dialog";
@@ -27,6 +28,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
           <UpdatesHost />
           <AccountWatcher />
           <CloudSyncRunner />
+          <AutomationRunner />
           <PluginThemes />
           <PluginMods />
           <PluginDialogs />

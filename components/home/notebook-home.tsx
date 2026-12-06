@@ -81,6 +81,7 @@ import { useVaultName } from "./vault-name";
 const CalendarView = lazy(() => import("@/components/calendar/calendar-view"));
 /** The Bot section loads the first time it is opened too. */
 const BotView = lazy(() => import("@/components/bot/bot-view"));
+const AutomationsView = lazy(() => import("@/components/automations/automations-view"));
 const NotesWorkspace = lazy(() => import("@/components/notes/notes-workspace"));
 const SkillsWorkspace = lazy(() => import("@/components/skills/skills-workspace"));
 
@@ -108,6 +109,7 @@ export function NotebookHome() {
   const { t, i18n } = useTranslation("home");
   const { t: tCommon } = useTranslation();
   const { t: tNotes } = useTranslation("notes");
+  const { t: tAutomations } = useTranslation("automations");
   const { t: tStudio } = useTranslation("studio");
   const tSources = useTranslation("sources").t;
   const navigate = useNavigate();
@@ -143,6 +145,7 @@ export function NotebookHome() {
     viewParam === "recents" ||
     viewParam === "calendar" ||
     viewParam === "bot" ||
+    viewParam === "automations" ||
     viewParam === "vault" ||
     viewParam === "notes" ||
     viewParam === "skills"
@@ -150,7 +153,11 @@ export function NotebookHome() {
       : "all";
   // The calendar and notes fill the page: they have bars of their own.
   const fullPage =
-    section === "calendar" || section === "bot" || section === "notes" || section === "skills";
+    section === "calendar" ||
+    section === "bot" ||
+    section === "automations" ||
+    section === "notes" ||
+    section === "skills";
   // "vault" shows the same list as "all"; it only records that the vault was
   // chosen in the sidebar, so the sidebar highlights the vault instead.
   const listing = section === "all" || section === "vault";
@@ -170,9 +177,11 @@ export function NotebookHome() {
           ? t("calendar.title")
           : section === "bot"
             ? t("bot.title")
-            : section === "recents"
-              ? t("vaults.recent")
-              : (currentFolder?.name ?? (vault ? vaultName(vault) : ""));
+            : section === "automations"
+              ? tAutomations("title")
+              : section === "recents"
+                ? t("vaults.recent")
+                : (currentFolder?.name ?? (vault ? vaultName(vault) : ""));
 
   useEffect(() => {
     document.title = title ? `${title} · ${tCommon("appName")}` : tCommon("appName");
@@ -534,6 +543,8 @@ export function NotebookHome() {
                 <SkillsWorkspace />
               ) : section === "bot" ? (
                 <BotView />
+              ) : section === "automations" ? (
+                <AutomationsView />
               ) : (
                 <div className="h-full overflow-hidden rounded-3xl bg-card ring-1 ring-border">
                   <CalendarView />

@@ -1,3 +1,4 @@
+import enAutomations from "@/locales/en/automations.json";
 import enBot from "@/locales/en/bot.json";
 import enChat from "@/locales/en/chat.json";
 import enCommon from "@/locales/en/common.json";
@@ -23,5 +24,6 @@ export const resources = {
     chat: enChat,
     sources: enSources,
     bot: enBot,
+    automations: enAutomations,
   },
 } as const;

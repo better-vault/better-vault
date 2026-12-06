@@ -1,0 +1,204 @@
+{
+  "title": "Automations",
+  "heading": "What should happen on its own?",
+  "lead": "Describe it in a sentence. Better Vault sets it up, and you check it before it turns on.",
+  "new": "New automation",
+  "prompt": {
+    "label": "Describe an automation",
+    "placeholder": "Every Sunday evening, quiz me on what I added this week",
+    "send": "Set it up",
+    "stop": "Stop",
+    "menu": "Start from",
+    "askFirst": "Ask before each run",
+    "context": "Runs on this device while better-vault is open",
+    "drafting": "Setting it up…",
+    "noModel": "Add a model in Settings to describe automations in your own words.",
+    "openSettings": "Open settings",
+    "failed": "It couldn't be set up: {{error}}"
+  },
+  "yours": "Yours",
+  "summary": "{{on}} on · {{paused}} paused",
+  "empty": "Nothing runs on its own yet. Describe something above, or start from a template.",
+  "templates": {
+    "title": "Start from a template",
+    "filters": {
+      "all": "All",
+      "study": "Study",
+      "reading": "Reading",
+      "notes": "Notes"
+    },
+    "readLater": {
+      "name": "Read later, summarised",
+      "description": "A saved link gets a short summary, kept as a note."
+    },
+    "morningListen": {
+      "name": "Morning listen",
+      "description": "Yesterday's sources as an Audio Overview at 7:30."
+    },
+    "pdfMindMap": {
+      "name": "New PDF, new mind map",
+      "description": "Each PDF you add gets a mind map of its chapters."
+    },
+    "examQuiz": {
+      "name": "Before every exam",
+      "description": "A quiz on that notebook, two days ahead."
+    },
+    "weeklyDigest": {
+      "name": "Weekly digest note",
+      "description": "Every Monday, a note on what changed in your notebooks."
+    },
+    "sourceFlashcards": {
+      "name": "Flashcards for new sources",
+      "description": "Every source you add gets a set of flashcards."
+    }
+  },
+  "when": {
+    "label": "When",
+    "schedule": "On a schedule",
+    "source": "A source is added",
+    "link": "A link is saved",
+    "calendar": "Before an exam"
+  },
+  "days": {
+    "label": "Days",
+    "every": "Every day",
+    "weekdays": "Weekdays",
+    "weekends": "Weekends",
+    "one": "Every {{day}}"
+  },
+  "time": "Time",
+  "sources": {
+    "label": "Which sources",
+    "any": "Any source",
+    "pdf": "PDFs",
+    "video": "YouTube videos"
+  },
+  "calendar": {
+    "daysBefore": "How early",
+    "daysBeforeValue_one": "{{count}} day before",
+    "daysBeforeValue_other": "{{count}} days before",
+    "match": "Entries with this word",
+    "matchPlaceholder": "exam"
+  },
+  "describe": {
+    "everyDay": "Every day at {{time}}",
+    "weekdays": "Weekdays at {{time}}",
+    "weekends": "Weekends at {{time}}",
+    "days": "{{days}} at {{time}}",
+    "everyOne": "Every {{day}} at {{time}}",
+    "sourceAny": "When a source is added",
+    "sourcePdf": "When a PDF is added",
+    "sourceLink": "When a link is saved",
+    "sourceVideo": "When a video is added",
+    "calendar_one": "{{count}} day before entries with “{{match}}”",
+    "calendar_other": "{{count}} days before entries with “{{match}}”",
+    "calendarAny_one": "{{count}} day before each calendar entry",
+    "calendarAny_other": "{{count}} days before each calendar entry"
+  },
+  "from": {
+    "label": "From",
+    "all": "All notebooks",
+    "newOnly": "Only sources added since the last run",
+    "summaryNew": "New sources, in {{notebooks}}",
+    "summaryAll": "Selected sources, in {{notebooks}}",
+    "calendarNotebooks": "Notebooks named like the entry",
+    "count_one": "{{count}} notebook",
+    "count_other": "{{count}} notebooks",
+    "allIn": "all notebooks",
+    "calendarIn": "notebooks named like the entry"
+  },
+  "make": {
+    "label": "Make",
+    "digest": "Digest note",
+    "more": "More",
+    "options": "Options",
+    "focus": "About",
+    "focusPlaceholder": "Everything in the sources",
+    "model": "Model",
+    "promptModel": "The prompt bar's model",
+    "asNote": "Saved in Studio, and as a note in the notebook's vault",
+    "inStudio": "Saved in Studio, in the notebook it ran for"
+  },
+  "askFirst": {
+    "label": "Ask before each run",
+    "hint": "Runs wait in its history until you allow them."
+  },
+  "dialog": {
+    "newTitle": "New automation",
+    "editTitle": "Edit automation",
+    "description": "Choose when it runs and what it makes.",
+    "name": "Name",
+    "namePlaceholder": "Sunday quiz",
+    "info": "Runs on this device while better-vault is open, with your own keys, like anything you make in the Studio.",
+    "create": "Create automation",
+    "save": "Save",
+    "incomplete": "Finish the options of {{tool}} first."
+  },
+  "check": {
+    "description": "Here is what will run. Check it, then turn it on.",
+    "when": "When",
+    "from": "From",
+    "makes": "Makes",
+    "firstRun": "First run: {{when}}. You can pause or edit it any time.",
+    "firstEvent": "It runs the next time this happens. You can pause or edit it any time.",
+    "edit": "Edit details",
+    "turnOn": "Turn it on",
+    "incomplete": "{{tool}} needs a few more options before it can run."
+  },
+  "sheet": {
+    "on": "On",
+    "paused": "Paused",
+    "next": "Next run {{when}}",
+    "nextEvent": "Waits for the next one",
+    "runNow": "Run now",
+    "edit": "Edit",
+    "settings": "Settings",
+    "model": "Model",
+    "waiting": "Waiting for your OK",
+    "waitingBody_one": "{{reason}} · {{count}} source in {{notebook}}",
+    "waitingBody_other": "{{reason}} · {{count}} sources in {{notebook}}",
+    "allow": "Allow",
+    "skip": "Skip",
+    "runs": "Runs",
+    "noRuns": "It hasn't run yet.",
+    "nothingToRun": "There are no sources to run it on yet.",
+    "started_one": "Started {{count}} run.",
+    "started_other": "Started {{count}} runs.",
+    "open": "Open",
+    "openNote": "Open note",
+    "delete": "Delete automation",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "It stops running. What it already made stays in your notebooks.",
+    "deleted": "Automation deleted",
+    "status": {
+      "waiting": "Waiting for your OK",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "yes": "Yes",
+    "no": "No"
+  },
+  "row": {
+    "ranAt": "Ran {{when}}",
+    "never": "Not run yet",
+    "paused": "Paused",
+    "waiting_one": "{{count}} waiting",
+    "waiting_other": "{{count}} waiting",
+    "open": "Open {{name}}"
+  },
+  "reason": {
+    "scheduled": "{{when}}",
+    "added": "Added: {{title}}",
+    "upcoming": "Coming up: {{title}}",
+    "manual": "Run by you"
+  },
+  "interrupted": "The app closed before it finished.",
+  "toast": {
+    "created": "{{name}} is on",
+    "waiting": "{{name}} is waiting for your OK",
+    "view": "View",
+    "done": "{{name}} made {{output}}"
+  }
+}

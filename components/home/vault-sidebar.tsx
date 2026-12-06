@@ -1,6 +1,7 @@
 import {
   Add01Icon,
   BotIcon,
+  FlashIcon,
   Calendar03Icon,
   Clock01Icon,
   Note01Icon,
@@ -50,7 +51,8 @@ import { useVaultName } from "./vault-name";
  * notebooks or the calendar. "vault" is "all" reached by choosing the vault
  * in the sidebar, so the sidebar highlights the vault row, not "All notebooks".
  */
-export type HomeSection = "all" | "vault" | "recents" | "calendar" | "bot" | "notes" | "skills";
+export type HomeSection =
+  "all" | "vault" | "recents" | "calendar" | "bot" | "automations" | "notes" | "skills";
 
 interface VaultSidebarProps {
   vaults: Vault[];
@@ -82,6 +84,7 @@ export function VaultSidebar({
   const { t } = useTranslation("home");
   const { t: tNotes } = useTranslation("notes");
   const { t: tSettings } = useTranslation("settings");
+  const { t: tAutomations } = useTranslation("automations");
   const profile = useProfile();
   const [creating, setCreating] = useState(false);
   const drop = useDropTarget(onDropCards);
@@ -170,6 +173,15 @@ export function VaultSidebar({
             >
               <Icon icon={BotIcon} size={18} className="text-muted-foreground" />
               {t("bot.title")}
+            </button>
+            <button
+              type="button"
+              aria-current={section === "automations" ? "page" : undefined}
+              onClick={() => onSection("automations")}
+              className={row}
+            >
+              <Icon icon={FlashIcon} size={18} className="text-muted-foreground" />
+              {tAutomations("title")}
             </button>
             {pinned.map((notebook) => (
               <Link

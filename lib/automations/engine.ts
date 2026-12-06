@@ -150,7 +150,8 @@ export async function fire(
     status: automation.askFirst ? "waiting" : "running",
     ...run,
   });
-  if (saved && !automation.askFirst) await perform(automation.id, saved.id, t);
+  // The run is saved before this returns; making the output goes on after it.
+  if (saved && !automation.askFirst) void perform(automation.id, saved.id, t);
   return saved;
 }
 
@@ -236,6 +237,6 @@ export async function checkAutomations(
     if (!automation.enabled) continue;
     const fires = await dueFires(automation, now, words);
     await markChecked(automation.id, now);
-    for (const each of fires) void fire({ ...automation, checkedAt: now }, each, t);
+    for (const each of fires) await fire({ ...automation, checkedAt: now }, each, t);
   }
 }
