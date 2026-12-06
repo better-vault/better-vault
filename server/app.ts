@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { setDesktopRuntime } from "@/lib/ai/server-config";
+import { POST as automationsDraft } from "./routes/automations-draft";
 import { POST as bot } from "./routes/bot";
 import { POST as calendarFetch } from "./routes/calendar-fetch";
 import { POST as chat } from "./routes/chat";
@@ -30,6 +31,7 @@ import { POST as whiteboardAi } from "./routes/whiteboard-ai";
 export function createApi({ desktop = false }: { desktop?: boolean } = {}) {
   setDesktopRuntime(desktop);
   const api = new Hono().basePath("/api");
+  api.post("/automations/draft", (c) => automationsDraft(c.req.raw));
   api.post("/bot", (c) => bot(c.req.raw));
   api.post("/calendar/fetch", (c) => calendarFetch(c.req.raw));
   api.post("/chat", (c) => chat(c.req.raw));
