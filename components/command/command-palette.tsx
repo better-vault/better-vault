@@ -9,6 +9,9 @@ import {
   Database01Icon,
   DashboardSquare01Icon,
   FileAddIcon,
+  FlashIcon,
+  Globe02Icon,
+  Search01Icon,
   Folder01Icon,
   Home01Icon,
   InformationCircleIcon,
@@ -29,7 +32,12 @@ import { Icon } from "@/components/icon";
 import { Command } from "@/components/panelui/command";
 import { useTheme, type Theme } from "@/components/providers/theme-provider";
 import { SettingsSheet, type SettingsPage } from "@/components/settings/settings-sheet";
+import { ProviderIcon } from "@/components/provider-icon";
+import { modelKey, providers, type ModelRef } from "@/lib/ai/catalog";
 import { onOpenCommandPalette } from "@/lib/command";
+import { activeModel, availableModels, updateSettings, useSettings } from "@/lib/db/settings";
+import { studioTools, type StudioToolId } from "@/studio/tools";
+import { AskVault } from "./ask-vault";
 import { useStoreQuery } from "@/lib/db/live";
 import { createNotebook } from "@/lib/db/notebooks";
 import { DEFAULT_VAULT, setCurrentVault, vaultOf } from "@/lib/db/vaults";
@@ -44,6 +52,9 @@ interface Action {
   icon: Parameters<typeof Icon>[0]["icon"];
   keywords?: string[];
   kind?: string;
+  /** Keeps the palette open: the action shows another list in it. */
+  keep?: boolean;
+  shortcut?: readonly string[];
   run: () => void;
 }
 
@@ -92,6 +103,12 @@ export function CommandPalette() {
   const [started, setStarted] = useState(false);
   const [search, setSearch] = useState("");
   const [settingsPage, setSettingsPage] = useState<SettingsPage | null>(null);
+  /** The question being asked of the vault, or the model list, instead of the search. */
+  const [panel, setPanel] = useState<{ kind: "ask"; question: string } | { kind: "models" } | null>(
+    null,
+  );
+  const settings = useSettings();
+  const { t: tStudio } = useTranslation("studio");
   const [, setVersion] = useState(0);
   const keys = shortcutKeys("k");
 
@@ -99,7 +116,10 @@ export function CommandPalette() {
   const changeOpen = (next: boolean) => {
     setOpen(next);
     if (next) setStarted(true);
-    else setSearch("");
+    else {
+      setSearch("");
+      setPanel(null);
+    }
   };
   useEffect(() => onOpenCommandPalette(() => changeOpen(true)), []);
   useEffect(() => searchIndex.subscribe(() => setVersion((n) => n + 1)), []);
@@ -146,6 +166,31 @@ export function CommandPalette() {
         run: () => go(`${routes.home}?view=bot`),
       },
       {
+        id: "automations",
+        label: t("command.automations"),
+        icon: FlashIcon,
+        keywords: ["automation", "schedule", "every", "trigger", "routine"],
+        run: () => go(`${routes.home}?view=automations`),
+      },
+      {
+        id: "new-automation",
+        label: t("command.newAutomation"),
+        icon: FlashIcon,
+        keywords: ["automation", "create", "schedule", "every"],
+        run: () => go(`${routes.home}?view=automations&new=1`),
+      },
+      {
+        id: "switch-model",
+        label: t("command.switchModel"),
+        icon: AiBrain02Icon,
+        keywords: ["model", "provider", "change", "llm"],
+        keep: true,
+        run: () => {
+          setSearch("");
+          setPanel({ kind: "models" });
+        },
+      },
+      {
         id: "new-notebook",
         label: tHome("newNotebook"),
         icon: Notebook01Icon,
@@ -169,6 +214,27 @@ export function CommandPalette() {
           icon: FileAddIcon,
           keywords: ["pdf", "file", "upload", "import"],
           run: () => go(`${routes.notebook(notebookId)}?add=source`),
+        },
+        ...(["quiz", "flashcards", "audio-overview"] as StudioToolId[]).map((tool) => ({
+          id: `make-${tool}`,
+          label: t("command.make", { tool: tStudio(`tools.${tool}.name`) }),
+          icon: studioTools[tool].icon,
+          keywords: ["studio", "create", "make", tool],
+          run: () => go(`${routes.notebook(notebookId)}?tool=${tool}`),
+        })),
+        {
+          id: "web-on",
+          label: t("command.webOn"),
+          icon: Globe02Icon,
+          keywords: ["web", "search", "internet", "mode"],
+          run: () => go(`${routes.notebook(notebookId)}?tab=chat&mode=web`),
+        },
+        {
+          id: "web-off",
+          label: t("command.webOff"),
+          icon: Book02Icon,
+          keywords: ["sources", "mode", "grounded"],
+          run: () => go(`${routes.notebook(notebookId)}?tab=chat&mode=sources`),
         },
         {
           id: "tab-chat",
@@ -206,7 +272,7 @@ export function CommandPalette() {
     return list;
     // `go` and `setTheme` are stable enough; the list follows the page and language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [notebookId, t, tHome, tSettings]);
+  }, [notebookId, t, tHome, tSettings, tStudio]);
 
   const settingsActions: Action[] = [
     { page: "providers", icon: AiBrain02Icon, keywords: ["ai", "model", "key", "api", "effort"] },
@@ -237,6 +303,22 @@ export function CommandPalette() {
       go(routes.home);
     },
   }));
+
+  const current = settings ? activeModel(settings) : null;
+  const modelGroups = (() => {
+    const all = settings ? availableModels(settings) : [];
+    const shown =
+      search.trim() && panel?.kind === "models"
+        ? all.filter((ref) =>
+            `${ref.modelId} ${providers[ref.provider].name}`
+              .toLowerCase()
+              .includes(search.trim().toLowerCase()),
+          )
+        : all;
+    const groups = new Map<ModelRef["provider"], ModelRef[]>();
+    for (const ref of shown) groups.set(ref.provider, [...(groups.get(ref.provider) ?? []), ref]);
+    return [...groups].map(([provider, models]) => ({ provider, models }));
+  })();
 
   const query = search.trim();
   const hits = query ? searchIndex.search(query) : [];
@@ -293,6 +375,8 @@ export function CommandPalette() {
       value={action.id}
       icon={<Icon icon={action.icon} size={18} />}
       kind={action.kind}
+      shortcut={action.shortcut}
+      closeOnSelect={!action.keep}
       onSelect={action.run}
     >
       {action.label}
@@ -319,93 +403,166 @@ export function CommandPalette() {
         hotkey="mod+k"
         label={t("command.label")}
       >
-        <Command variant="spotlight" filter={false} search={search} onSearchChange={setSearch}>
-          <Command.Input placeholder={t("command.placeholder")} />
-          <Command.List>
-            {query ? (
-              groups.map(({ kind, heading }) => {
-                const items = hits.filter((hit) => hit.kind === kind);
-                if (items.length === 0) return null;
-                return (
-                  <Command.Group key={kind} heading={heading}>
-                    {items.map((hit) => (
-                      <Command.Item
-                        key={hit.id}
-                        value={hit.id}
-                        icon={<Icon icon={hitIcon(hit)} size={18} />}
-                        subtitle={
-                          hit.kind === "passage" || hit.kind === "vault"
-                            ? undefined
-                            : hit.snippet
-                              ? hit.snippet && <Marked text={hit.snippet} terms={hit.terms} />
-                              : hit.kind !== "notebook" && hit.notebookId
-                                ? notebookTitle.get(hit.notebookId)
-                                : vaultName(hit.vaultId ?? DEFAULT_VAULT)
-                        }
-                        kind={hit.kind === "passage" ? hit.title : undefined}
-                        textValue={hit.title}
-                        onSelect={() => openHit(hit)}
-                      >
-                        {hit.kind === "passage" && hit.snippet ? (
-                          <span className="font-normal">
-                            <Marked text={hit.snippet} terms={hit.terms} />
-                          </span>
-                        ) : hit.kind === "vault" ? (
-                          vaultName(hit.vaultId ?? DEFAULT_VAULT)
-                        ) : (
-                          hit.title
-                        )}
-                      </Command.Item>
-                    ))}
-                  </Command.Group>
-                );
-              })
-            ) : recent.length > 0 ? (
-              <Command.Group heading={t("command.groups.recent")}>
-                {recent.map((notebook) => (
+        <Command
+          variant="spotlight"
+          filter={false}
+          search={search}
+          onSearchChange={setSearch}
+          onKeyDownCapture={(event) => {
+            // Tab asks the vault what was typed, as "Ask Linear" does in Linear's menu.
+            if (event.key === "Tab" && !event.shiftKey && query && !panel) {
+              event.preventDefault();
+              setPanel({ kind: "ask", question: query });
+            }
+            if (event.key === "Backspace" && panel && !search) setPanel(null);
+          }}
+        >
+          <Command.Input
+            placeholder={
+              panel?.kind === "models" ? t("command.switchModel") : t("command.placeholder")
+            }
+          />
+          {panel?.kind === "ask" ? (
+            <Command.List>
+              <AskVault
+                key={panel.question}
+                question={panel.question}
+                onClose={() => changeOpen(false)}
+              />
+            </Command.List>
+          ) : panel?.kind === "models" ? (
+            <Command.List>
+              <Command.Item
+                value="models-back"
+                icon={<Icon icon={Search01Icon} size={18} />}
+                closeOnSelect={false}
+                onSelect={() => setPanel(null)}
+              >
+                {t("command.modelsBack")}
+              </Command.Item>
+              {modelGroups.map(({ provider, models }) => (
+                <Command.Group key={provider} heading={providers[provider].name}>
+                  {models.map((ref) => (
+                    <Command.Item
+                      key={modelKey(ref)}
+                      value={modelKey(ref)}
+                      icon={<ProviderIcon provider={ref.provider} size={18} />}
+                      kind={
+                        current && modelKey(current) === modelKey(ref)
+                          ? t("command.current")
+                          : undefined
+                      }
+                      onSelect={() => void updateSettings((saved) => void (saved.model = ref))}
+                    >
+                      {ref.modelId}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              ))}
+            </Command.List>
+          ) : (
+            <Command.List>
+              {query ? (
+                groups.map(({ kind, heading }) => {
+                  const items = hits.filter((hit) => hit.kind === kind);
+                  if (items.length === 0) return null;
+                  return (
+                    <Command.Group key={kind} heading={heading}>
+                      {items.map((hit) => (
+                        <Command.Item
+                          key={hit.id}
+                          value={hit.id}
+                          icon={<Icon icon={hitIcon(hit)} size={18} />}
+                          subtitle={
+                            hit.kind === "passage" || hit.kind === "vault"
+                              ? undefined
+                              : hit.snippet
+                                ? hit.snippet && <Marked text={hit.snippet} terms={hit.terms} />
+                                : hit.kind !== "notebook" && hit.notebookId
+                                  ? notebookTitle.get(hit.notebookId)
+                                  : vaultName(hit.vaultId ?? DEFAULT_VAULT)
+                          }
+                          kind={hit.kind === "passage" ? hit.title : undefined}
+                          textValue={hit.title}
+                          onSelect={() => openHit(hit)}
+                        >
+                          {hit.kind === "passage" && hit.snippet ? (
+                            <span className="font-normal">
+                              <Marked text={hit.snippet} terms={hit.terms} />
+                            </span>
+                          ) : hit.kind === "vault" ? (
+                            vaultName(hit.vaultId ?? DEFAULT_VAULT)
+                          ) : (
+                            hit.title
+                          )}
+                        </Command.Item>
+                      ))}
+                    </Command.Group>
+                  );
+                })
+              ) : recent.length > 0 ? (
+                <Command.Group heading={t("command.groups.recent")}>
+                  {recent.map((notebook) => (
+                    <Command.Item
+                      key={notebook.id}
+                      value={`recent-${notebook.id}`}
+                      icon={<Icon icon={notebookIcon(notebook.icon)} size={18} />}
+                      subtitle={vaultName(vaultOf(notebook))}
+                      onSelect={() => go(routes.notebook(notebook.id))}
+                    >
+                      {notebook.title}
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+              ) : null}
+              {shownActions.length > 0 ? (
+                <Command.Group heading={t("command.groups.actions")}>
+                  {shownActions.map(renderAction)}
+                </Command.Group>
+              ) : null}
+              {shownVaults.length > 0 ? (
+                <Command.Group heading={t("command.groups.vaults")}>
+                  {shownVaults.map(renderAction)}
+                </Command.Group>
+              ) : null}
+              {shownSettings.length > 0 ? (
+                <Command.Group heading={tSettings("title")}>
+                  {shownSettings.map(renderAction)}
+                </Command.Group>
+              ) : null}
+              {query ? (
+                <Command.Group heading={t("command.groups.ask")}>
                   <Command.Item
-                    key={notebook.id}
-                    value={`recent-${notebook.id}`}
-                    icon={<Icon icon={notebookIcon(notebook.icon)} size={18} />}
-                    subtitle={vaultName(vaultOf(notebook))}
-                    onSelect={() => go(routes.notebook(notebook.id))}
+                    value="ask-vault"
+                    icon={<Icon icon={SparklesIcon} size={18} />}
+                    shortcut={["Tab"]}
+                    closeOnSelect={false}
+                    onSelect={() => setPanel({ kind: "ask", question: query })}
                   >
-                    {notebook.title}
+                    {t("command.ask.item", { query })}
                   </Command.Item>
-                ))}
-              </Command.Group>
-            ) : null}
-            {shownActions.length > 0 ? (
-              <Command.Group heading={t("command.groups.actions")}>
-                {shownActions.map(renderAction)}
-              </Command.Group>
-            ) : null}
-            {shownVaults.length > 0 ? (
-              <Command.Group heading={t("command.groups.vaults")}>
-                {shownVaults.map(renderAction)}
-              </Command.Group>
-            ) : null}
-            {shownSettings.length > 0 ? (
-              <Command.Group heading={tSettings("title")}>
-                {shownSettings.map(renderAction)}
-              </Command.Group>
-            ) : null}
-            {nothing ? (
-              <Command.Empty>
-                {searchIndex.ready ? (
-                  <NibEmpty
-                    pose="puzzled"
-                    size="s"
-                    title={t("command.empty", { query })}
-                    className="p-0"
-                  />
-                ) : (
-                  t("command.indexing")
-                )}
-              </Command.Empty>
-            ) : null}
-          </Command.List>
+                </Command.Group>
+              ) : null}
+              {nothing ? (
+                <Command.Empty>
+                  {searchIndex.ready ? (
+                    <NibEmpty
+                      pose="puzzled"
+                      size="s"
+                      title={t("command.empty", { query })}
+                      className="p-0"
+                    />
+                  ) : (
+                    t("command.indexing")
+                  )}
+                </Command.Empty>
+              ) : null}
+            </Command.List>
+          )}
           <Command.Footer lead={<Lead keys={keys}>{t("command.lead")}</Lead>}>
+            {query && !panel ? (
+              <Command.FooterAction keys={["Tab"]}>{t("command.ask.hint")}</Command.FooterAction>
+            ) : null}
             <Command.FooterAction keys={["↵"]}>{t("command.open")}</Command.FooterAction>
             <Command.FooterAction keys={["Esc"]} onClick={() => changeOpen(false)}>
               {t("actions.close")}

@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { buttonVariants } from "@/components/panelui/button";
-import { ChatProvider } from "@/components/chat/chat-provider";
+import { ChatProvider, useChatSession } from "@/components/chat/chat-provider";
 import { ConversationActionDialogs } from "@/components/chat/conversation-action-dialogs";
 import { PromptBar } from "@/components/chat/prompt-bar";
 import { Tabs } from "@/components/panelui/tabs";
@@ -13,6 +13,7 @@ import { NibEmpty } from "@/components/nib/nib-empty";
 import { AddSourceDialog } from "@/components/sources/add-source-dialog";
 import { SourceReader } from "@/components/sources/source-reader";
 import { useNotebook } from "@/lib/db/notebooks";
+import { isStudioToolId } from "@/studio/tools";
 import { ChatView } from "./chat-view";
 import { SourcesView } from "./sources-view";
 import { StudioView } from "./studio-view";
@@ -50,7 +51,9 @@ function WorkspaceLayout() {
     closeTool,
     readSource,
     openOutput,
+    openTool,
   } = useWorkspace();
+  const { setMode } = useChatSession();
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
 
@@ -66,8 +69,13 @@ function WorkspaceLayout() {
     } else if (output) openOutput(output);
     else if (view === "chat" || view === "sources" || view === "studio") setTab(view);
     if (params.get("add") === "source") setAddSourceOpen(true);
+    // From the command palette: a Studio tool's dialog, or the chat's mode.
+    const tool = params.get("tool");
+    if (isStudioToolId(tool)) openTool(tool);
+    const mode = params.get("mode");
+    if (mode === "web" || mode === "sources") setMode(mode);
     setParams({}, { replace: true });
-  }, [params, setParams, setTab, readSource, openOutput, setAddSourceOpen]);
+  }, [params, setParams, setTab, readSource, openOutput, setAddSourceOpen, openTool, setMode]);
 
   useEffect(() => {
     document.title = `${notebook.title} · ${t("appName")}`;

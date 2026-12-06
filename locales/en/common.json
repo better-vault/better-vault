@@ -92,10 +92,33 @@
       "passages": "In your sources",
       "outputs": "Studio outputs",
       "folders": "Folders",
-      "vaults": "Vaults"
+      "vaults": "Vaults",
+      "models": "Models",
+      "ask": "Ask"
     },
     "calendar": "Open the calendar",
-    "bot": "Open the bots"
+    "bot": "Open the bots",
+    "automations": "Open Automations",
+    "newAutomation": "New automation…",
+    "make": "Make {{tool}}",
+    "switchModel": "Switch model…",
+    "webOn": "Use the web in this chat",
+    "webOff": "Answer from sources only",
+    "ask": {
+      "item": "Ask your vault: “{{query}}”",
+      "hint": "to ask your vault",
+      "heading": "Asked across every notebook in this vault",
+      "reading": "Reading your sources…",
+      "noModel": "Set up a model in Settings first.",
+      "saveNote": "Save as note",
+      "continue": "Continue in a chat",
+      "copy": "Copy",
+      "copied": "Copied",
+      "saved": "Saved as a note",
+      "back": "Back to search"
+    },
+    "modelsBack": "Back",
+    "current": "Current"
   },
   "onboarding": {
     "label": "Welcome to better-vault",
