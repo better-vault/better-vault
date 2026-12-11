@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Nib's moving pictures, in the app and on the website, no longer flash a faint dashed line beside them while they move.
+
 ## [0.13.0] - 2026-12-06
 
 ### Added

@@ -37,7 +37,12 @@ void main(){
   vec2 p = uv * size; vec2 q = p;
   for (int i = 0; i < 6; i++) q = p - moved(q);
   vec2 t = q / size;
-  color = (t.x < 0. || t.y < 0. || t.x > 1. || t.y > 1.) ? vec4(0.) : texture(still, t);
+  // Sample every pixel, with the gradients of the unbent picture: a lookup
+  // skipped by some pixels of a 2x2 block leaves the others no gradient, and
+  // the GPU then draws a coarse mipmap as a faint line along the edge.
+  vec4 c = textureGrad(still, t, dFdx(uv), dFdy(uv));
+  vec2 inside = step(vec2(0.), t) * step(t, vec2(1.));
+  color = c * inside.x * inside.y;
 }`;
 
 interface Player {
