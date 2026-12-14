@@ -1,0 +1,204 @@
+{
+  "title": "الأتمتة",
+  "heading": "ما الذي ينبغي أن يحدث من تلقاء نفسه؟",
+  "lead": "صِفه في جملة واحدة. يُعدّه Better Vault، وتراجعه أنت قبل تشغيله.",
+  "new": "أتمتة جديدة",
+  "prompt": {
+    "label": "صِف أتمتة",
+    "placeholder": "كل مساء أحد، اختبرني فيما أضفته هذا الأسبوع",
+    "send": "أعدّه",
+    "stop": "أوقف",
+    "menu": "ابدأ من",
+    "askFirst": "اسأل قبل كل تشغيل",
+    "context": "يعمل على هذا الجهاز ما دام better-vault مفتوحًا",
+    "drafting": "جارٍ إعداده…",
+    "noModel": "أضف نموذجًا في الإعدادات لوصف الأتمتة بكلماتك.",
+    "openSettings": "افتح الإعدادات",
+    "failed": "تعذّر إعداده: {{error}}"
+  },
+  "yours": "أتمتاتك",
+  "summary": "{{on}} مفعّلة · {{paused}} متوقفة",
+  "empty": "لا شيء يعمل من تلقاء نفسه بعد. صِف شيئًا أعلاه، أو ابدأ من قالب.",
+  "templates": {
+    "title": "ابدأ من قالب",
+    "filters": {
+      "all": "الكل",
+      "study": "دراسة",
+      "reading": "قراءة",
+      "notes": "ملاحظات"
+    },
+    "readLater": {
+      "name": "اقرأ لاحقًا، مع ملخص",
+      "description": "يحصل الرابط المحفوظ على ملخص قصير، يُحفظ كملاحظة."
+    },
+    "morningListen": {
+      "name": "استماع الصباح",
+      "description": "مصادر أمس في نظرة صوتية عامة عند الساعة 7:30."
+    },
+    "pdfMindMap": {
+      "name": "ملف PDF جديد، خريطة ذهنية جديدة",
+      "description": "يحصل كل ملف PDF تضيفه على خريطة ذهنية لفصوله."
+    },
+    "examQuiz": {
+      "name": "قبل كل اختبار",
+      "description": "اختبار على ذلك الدفتر، قبل يومين."
+    },
+    "weeklyDigest": {
+      "name": "ملاحظة الملخص الأسبوعي",
+      "description": "كل يوم اثنين، ملاحظة عمّا تغيّر في دفاترك."
+    },
+    "sourceFlashcards": {
+      "name": "بطاقات للمصادر الجديدة",
+      "description": "يحصل كل مصدر تضيفه على مجموعة بطاقات."
+    }
+  },
+  "when": {
+    "label": "متى",
+    "schedule": "في موعد محدد",
+    "source": "أُضيف مصدر",
+    "link": "حُفظ رابط",
+    "calendar": "قبل اختبار"
+  },
+  "days": {
+    "label": "الأيام",
+    "every": "كل يوم",
+    "weekdays": "أيام العمل",
+    "weekends": "عطلة الأسبوع",
+    "one": "كل {{day}}"
+  },
+  "time": "الوقت",
+  "sources": {
+    "label": "أي المصادر",
+    "any": "أي مصدر",
+    "pdf": "ملفات PDF",
+    "video": "فيديوهات YouTube"
+  },
+  "calendar": {
+    "daysBefore": "كم قبل الموعد",
+    "daysBeforeValue_one": "قبل {{count}} يوم",
+    "daysBeforeValue_other": "قبل {{count}} أيام",
+    "match": "المواعيد التي تحتوي هذه الكلمة",
+    "matchPlaceholder": "اختبار"
+  },
+  "describe": {
+    "everyDay": "كل يوم عند {{time}}",
+    "weekdays": "أيام العمل عند {{time}}",
+    "weekends": "عطلة الأسبوع عند {{time}}",
+    "days": "{{days}} عند {{time}}",
+    "everyOne": "كل {{day}} عند {{time}}",
+    "sourceAny": "عند إضافة مصدر",
+    "sourcePdf": "عند إضافة ملف PDF",
+    "sourceLink": "عند حفظ رابط",
+    "sourceVideo": "عند إضافة فيديو",
+    "calendar_one": "قبل {{count}} يوم من المواعيد التي تحتوي «{{match}}»",
+    "calendar_other": "قبل {{count}} أيام من المواعيد التي تحتوي «{{match}}»",
+    "calendarAny_one": "قبل {{count}} يوم من كل موعد في التقويم",
+    "calendarAny_other": "قبل {{count}} أيام من كل موعد في التقويم"
+  },
+  "from": {
+    "label": "من",
+    "all": "كل الدفاتر",
+    "newOnly": "المصادر المضافة منذ آخر تشغيل فقط",
+    "summaryNew": "مصادر جديدة، في {{notebooks}}",
+    "summaryAll": "مصادر محددة، في {{notebooks}}",
+    "calendarNotebooks": "الدفاتر التي يشبه اسمها اسم الموعد",
+    "count_one": "{{count}} دفتر",
+    "count_other": "{{count}} دفترًا",
+    "allIn": "كل الدفاتر",
+    "calendarIn": "الدفاتر التي يشبه اسمها اسم الموعد"
+  },
+  "make": {
+    "label": "أنشئ",
+    "digest": "ملاحظة ملخص",
+    "more": "المزيد",
+    "options": "الخيارات",
+    "focus": "عن",
+    "focusPlaceholder": "كل ما في المصادر",
+    "model": "النموذج",
+    "promptModel": "نموذج شريط الطلب",
+    "asNote": "يُحفظ في الاستوديو، وكملاحظة في خزانة الدفتر",
+    "inStudio": "يُحفظ في الاستوديو، في الدفتر الذي عمل من أجله"
+  },
+  "askFirst": {
+    "label": "اسأل قبل كل تشغيل",
+    "hint": "تنتظر التشغيلات في سجله حتى تسمح بها."
+  },
+  "dialog": {
+    "newTitle": "أتمتة جديدة",
+    "editTitle": "تعديل الأتمتة",
+    "description": "اختر متى تعمل وما تنشئه.",
+    "name": "الاسم",
+    "namePlaceholder": "اختبار الأحد",
+    "info": "تعمل على هذا الجهاز ما دام better-vault مفتوحًا، بمفاتيحك، مثل أي شيء تنشئه في الاستوديو.",
+    "create": "أنشئ الأتمتة",
+    "save": "احفظ",
+    "incomplete": "أكمل خيارات {{tool}} أولًا."
+  },
+  "check": {
+    "description": "هذا ما سيعمل. راجعه، ثم شغّله.",
+    "when": "متى",
+    "from": "من",
+    "makes": "ينشئ",
+    "firstRun": "أول تشغيل: {{when}}. ويمكنك إيقافه أو تعديله في أي وقت.",
+    "firstEvent": "يعمل في المرة القادمة التي يحدث فيها ذلك. ويمكنك إيقافه أو تعديله في أي وقت.",
+    "edit": "عدّل التفاصيل",
+    "turnOn": "شغّله",
+    "incomplete": "يحتاج {{tool}} إلى بضعة خيارات أخرى قبل أن يعمل."
+  },
+  "sheet": {
+    "on": "مفعّلة",
+    "paused": "متوقفة",
+    "next": "التشغيل التالي {{when}}",
+    "nextEvent": "تنتظر المرة القادمة",
+    "runNow": "شغّل الآن",
+    "edit": "تعديل",
+    "settings": "الإعدادات",
+    "model": "النموذج",
+    "waiting": "في انتظار موافقتك",
+    "waitingBody_one": "{{reason}} · {{count}} مصدر في {{notebook}}",
+    "waitingBody_other": "{{reason}} · {{count}} مصدرًا في {{notebook}}",
+    "allow": "اسمح",
+    "skip": "تخطَّ",
+    "runs": "التشغيلات",
+    "noRuns": "لم تعمل بعد.",
+    "nothingToRun": "لا مصادر لتعمل عليها بعد.",
+    "started_one": "بدأ تشغيل {{count}}.",
+    "started_other": "بدأت {{count}} تشغيلات.",
+    "open": "فتح",
+    "openNote": "افتح الملاحظة",
+    "delete": "احذف الأتمتة",
+    "deleteTitle": "حذف «{{name}}»؟",
+    "deleteBody": "تتوقف عن العمل. ويبقى ما أنشأته في دفاترك.",
+    "deleted": "حُذفت الأتمتة",
+    "status": {
+      "waiting": "في انتظار موافقتك",
+      "running": "تعمل",
+      "done": "تم",
+      "failed": "فشلت",
+      "skipped": "تم تخطيها"
+    },
+    "yes": "نعم",
+    "no": "لا"
+  },
+  "row": {
+    "ranAt": "عملت {{when}}",
+    "never": "لم تعمل بعد",
+    "paused": "متوقفة",
+    "waiting_one": "{{count}} في الانتظار",
+    "waiting_other": "{{count}} في الانتظار",
+    "open": "افتح {{name}}"
+  },
+  "reason": {
+    "scheduled": "{{when}}",
+    "added": "أُضيف: {{title}}",
+    "upcoming": "قريبًا: {{title}}",
+    "manual": "بتشغيل منك"
+  },
+  "interrupted": "أُغلق التطبيق قبل أن ينتهي.",
+  "toast": {
+    "created": "{{name}} مفعّلة",
+    "waiting": "{{name}} في انتظار موافقتك",
+    "view": "عرض",
+    "done": "أنشأت {{name}} {{output}}"
+  }
+}

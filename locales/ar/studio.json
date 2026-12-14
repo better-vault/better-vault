@@ -1,0 +1,821 @@
+{
+  "title": "الاستوديو",
+  "description": "حوّل مصادرك المحددة إلى مواد دراسية.",
+  "created": "أُنشئ",
+  "empty": "لم يُنشأ شيء بعد. اختر أداة أعلاه.",
+  "status": {
+    "generating": "جارٍ الإنشاء…",
+    "failed": "فشل",
+    "interrupted": "انقطع: أُغلقت الصفحة قبل أن ينتهي."
+  },
+  "outputMenu": "خيارات {{title}}",
+  "rename": {
+    "title": "إعادة تسمية",
+    "label": "الاسم"
+  },
+  "delete": {
+    "title": "حذف «{{title}}»؟",
+    "body": "سيُزال من هذا الدفتر.",
+    "confirm": "حذف"
+  },
+  "tools": {
+    "report": {
+      "name": "التقارير",
+      "description": "ملفات إحاطة أو أدلة دراسة أو مقالات مدونة أو صيغتك الخاصة."
+    },
+    "flashcards": {
+      "name": "البطاقات",
+      "description": "بطاقات لاختبار نفسك، بوجه وظهر."
+    },
+    "quiz": {
+      "name": "اختبار",
+      "description": "أسئلة اختيار من متعدد مع تفسيرات."
+    },
+    "mind-map": {
+      "name": "خريطة ذهنية",
+      "description": "خريطة ذهنية أو مخطط آخر للأفكار."
+    },
+    "data-table": {
+      "name": "جدول بيانات",
+      "description": "حقائق من مصادرك، في صفوف وأعمدة."
+    },
+    "anatomy": {
+      "name": "تشريح",
+      "description": "شكل تفاعلي يمكنك تفكيكه لتتعلم كيف يعمل شيء ما."
+    },
+    "slide-deck": {
+      "name": "عرض شرائح",
+      "description": "عرض تقديمي مبني من مصادرك."
+    },
+    "infographic": {
+      "name": "إنفوجرافيك",
+      "description": "ملخص بصري في صفحة واحدة."
+    },
+    "whiteboard": {
+      "name": "السبورة",
+      "description": "لوحة فارغة للرسم والتخطيط والكتابة على الصور."
+    },
+    "audio-overview": {
+      "name": "نظرة صوتية عامة",
+      "description": "مذيعان أو راوٍ واحد يتحدثان عن مصادرك."
+    },
+    "notes": {
+      "name": "الملاحظات",
+      "description": "اكتب ملاحظات مترابطة بجانب هذا الدفتر."
+    },
+    "canvas": {
+      "name": "اللوحة",
+      "description": "رتّب الملاحظات والأفكار والروابط كبطاقات تصلها أسهم."
+    }
+  },
+  "view": {
+    "emptyTitle": "ماذا نصنع؟",
+    "emptyBody": "استخدم «إنشاء» في أعلى اليسار لصنع بطاقات أو نظرة صوتية عامة أو تقرير أو خريطة ذهنية وغيرها.",
+    "openStudio": "افتح الاستوديو",
+    "all": "كل المخرجات",
+    "generatingBody": "قد يستغرق هذا دقيقة. ويمكنك مواصلة عملك في الأثناء.",
+    "failedTitle": "لم ينجح هذا",
+    "retry": "حاول مرة أخرى"
+  },
+  "dialog": {
+    "create": "إنشاء",
+    "language": "لغة المخرجات",
+    "languageAuto": "مثل المصادر",
+    "sources": "المصادر",
+    "allSources": "كل المصادر",
+    "focus": "التركيز",
+    "optional": "اختياري",
+    "focusPlaceholder": "مثلًا: ركّز على تمويل مشروع جديد"
+  },
+  "errors": {
+    "noModel": "أعدّ نموذجًا في الإعدادات أولًا.",
+    "noSources": "اختر مصدرًا واحدًا على الأقل.",
+    "failed": "تعذّر إنشاؤه: {{error}}",
+    "noImageModel": "أضف مفتاح OpenAI أو Google في الإعدادات لرسم الصور.",
+    "noSpeechModel": "أضف مفتاح ElevenLabs في الإعدادات → مزوّدو الذكاء الاصطناعي لصنع النظرات الصوتية العامة."
+  },
+  "choices": {
+    "fewer": "أقل",
+    "standard": "قياسي",
+    "more": "أكثر",
+    "easy": "سهل",
+    "medium": "متوسط",
+    "hard": "صعب"
+  },
+  "report": {
+    "format": "الصيغة",
+    "templates": {
+      "briefing": {
+        "name": "ملف إحاطة",
+        "description": "نظرة عامة على مصادرك مع أهم الرؤى والاقتباسات."
+      },
+      "study-guide": {
+        "name": "دليل دراسة",
+        "description": "اختبار إجابات قصيرة وأسئلة مقالية ومعجم."
+      },
+      "blog-post": {
+        "name": "مقال مدونة",
+        "description": "أهم الأفكار في مقال سهل القراءة."
+      },
+      "custom": {
+        "name": "أنشئ صيغتك",
+        "description": "صِف البنية والأسلوب والنبرة التي تريدها."
+      }
+    },
+    "instructions": "صِف التقرير",
+    "instructionsPlaceholder": "مثلًا: ملخص في صفحة واحدة للمبتدئين، مع جدول بالمصطلحات الأساسية",
+    "length": "الطول",
+    "lengths": {
+      "short": "قصير",
+      "standard": "قياسي",
+      "long": "طويل"
+    },
+    "suggested": "مقترح لمصادرك",
+    "loadingSuggestions": "جارٍ إيجاد صيغ تناسب مصادرك…",
+    "viewer": {
+      "contents": "المحتويات",
+      "progress_one": "{{percent}}% · {{count}} دقيقة",
+      "progress_other": "{{percent}}% · {{count}} دقيقة",
+      "progressLabel": "تقدّم القراءة"
+    }
+  },
+  "flashcards": {
+    "amount": "عدد البطاقات",
+    "difficulty": "الصعوبة",
+    "focusLabel": "ما الذي ينبغي أن تغطيه؟",
+    "focusPlaceholder": "مثلًا: التعريفات في الفصل الثاني",
+    "viewer": {
+      "hint": "Space يقلب البطاقة؛ و← و→ تنتقلان بين البطاقات.",
+      "flip": "أظهر الجواب",
+      "flipBack": "أظهر السؤال",
+      "previous": "البطاقة السابقة",
+      "next": "البطاقة التالية",
+      "knew": "كنت أعرفها",
+      "missed": "لا أزال أتعلمها",
+      "progress": "{{current}} / {{total}}",
+      "shuffle": "اخلط",
+      "restart": "ابدأ من جديد",
+      "finished": "تم! عرفت {{known}} من {{total}}.",
+      "practiceMissed_one": "تدرّب على البطاقة التي أخطأت فيها",
+      "practiceMissed_other": "تدرّب على {{count}} التي أخطأت فيها",
+      "flipHint": "انقر أو اضغط مسافة للقلب"
+    }
+  },
+  "quiz": {
+    "amount": "عدد الأسئلة",
+    "difficulty": "الصعوبة",
+    "focusLabel": "ما الذي ينبغي أن يغطيه؟",
+    "focusPlaceholder": "مثلًا: مراحل إطلاق مشروع",
+    "viewer": {
+      "progress": "السؤال {{current}} من {{total}}",
+      "showHint": "أظهر تلميحًا",
+      "next": "السؤال التالي",
+      "finish": "اعرض النتائج",
+      "correct": "صحيح.",
+      "incorrect": "ليس تمامًا.",
+      "score": "أجبت إجابة صحيحة عن {{score}} من {{total}}",
+      "retry": "حاول مرة أخرى",
+      "answer": "الجواب: {{answer}}",
+      "hintOffer": "غير متأكد؟ هناك تلميح.",
+      "pick": "اختر جوابًا."
+    }
+  },
+  "data-table": {
+    "focusLabel": "صِف الجدول",
+    "focusPlaceholder": "مثلًا: كل مفهوم مع تعريفه ومثال عليه وموضع ظهوره",
+    "viewer": {
+      "rows_one": "{{count}} صف",
+      "rows_other": "{{count}} صفًا",
+      "copyMarkdown": "انسخ كـMarkdown",
+      "view": "العرض",
+      "views": {
+        "table": "جدول",
+        "cards": "بطاقات",
+        "chart": "رسم بياني"
+      },
+      "noNumbers": "لا يوجد في هذا الجدول عمود أرقام لرسمه.",
+      "find_one": "ابحث في {{count}} صف",
+      "find_other": "ابحث في {{count}} صفًا",
+      "findLabel": "ابحث في الجدول",
+      "noRows": "لا صف يحتوي ذلك.",
+      "openRow": "افتح {{name}}",
+      "sum": "المجموع {{value}}",
+      "yes": "{{count}} من {{total}} بنعم",
+      "kinds_one": "{{count}} نوع",
+      "kinds_other": "{{count}} نوعًا",
+      "chartOf": "{{column}} حسب {{name}}",
+      "rowOf": "الصف {{row}} من {{total}}",
+      "previousRow": "الصف السابق",
+      "nextRow": "الصف التالي",
+      "ask": "اسأل عن هذا الصف",
+      "question": "أخبرني المزيد عن «{{name}}» من المصادر. يقول الجدول: {{facts}}."
+    }
+  },
+  "mind-map": {
+    "diagram": "نوع المخطط",
+    "detail": "مستوى التفصيل",
+    "details": {
+      "concise": "موجز",
+      "standard": "قياسي",
+      "detailed": "مفصّل"
+    },
+    "focusLabel": "ما الذي ينبغي أن يعرضه؟",
+    "focusPlaceholder": "مثلًا: كيف تتحول فكرة عمل إلى شركة",
+    "diagrams": {
+      "mindmap": {
+        "name": "خريطة ذهنية",
+        "description": "الموضوع المحوري وفروعه"
+      },
+      "flowchart": {
+        "name": "مخطط انسيابي",
+        "description": "خطوات عملية وقراراتها"
+      },
+      "timeline": {
+        "name": "خط زمني",
+        "description": "الأحداث بالترتيب"
+      },
+      "sequence": {
+        "name": "تسلسل",
+        "description": "من يفعل ماذا، خطوة بخطوة"
+      },
+      "state": {
+        "name": "المراحل",
+        "description": "الحالات وما ينتقل بينها"
+      },
+      "class": {
+        "name": "نموذج مفاهيمي",
+        "description": "المفاهيم وخصائصها وعلاقاتها"
+      },
+      "er": {
+        "name": "العلاقات",
+        "description": "الأشياء وكيف ترتبط"
+      },
+      "quadrant": {
+        "name": "مخطط رباعي",
+        "description": "عناصر موضوعة على محورين"
+      },
+      "journey": {
+        "name": "رحلة",
+        "description": "مراحل تجربة وكيف تُشعر بها"
+      },
+      "ishikawa": {
+        "name": "السبب والنتيجة",
+        "description": "عظمة سمكة للأسباب وراء مشكلة"
+      },
+      "kanban": {
+        "name": "لوحة كانبان",
+        "description": "مهام مجمّعة في أعمدة"
+      },
+      "gantt": {
+        "name": "مخطط جانت",
+        "description": "المهام عبر الزمن"
+      }
+    },
+    "viewer": {
+      "zoomIn": "قرّب",
+      "zoomOut": "بعّد",
+      "fit": "لائم العرض",
+      "copyCode": "انسخ شيفرة Mermaid",
+      "renderError": "تعذّر رسم هذا المخطط: {{error}}",
+      "views": {
+        "tree": "شجرة",
+        "diagram": "مخطط"
+      },
+      "expandAll": "افرد الكل",
+      "collapseAll": "اطوِ الكل",
+      "expand": "أظهر فروع {{label}}",
+      "collapse": "أخفِ فروع {{label}}",
+      "ask": "اسأل عن {{label}} في المحادثة",
+      "hint": "انقر موضوعًا لتسأل عنه في المحادثة.",
+      "question": "ناقش ما تقوله المصادر عن «{{topic}}»، في سياق «{{parents}}».",
+      "questionRoot": "ناقش ما تقوله المصادر عن «{{topic}}»."
+    }
+  },
+  "anatomy": {
+    "detail": "مستوى التفصيل",
+    "details": {
+      "simple": "بسيط",
+      "standard": "قياسي",
+      "detailed": "مفصّل"
+    },
+    "detailHints": {
+      "simple": "نحو 20 إلى 35 جزءًا. الأسرع إنشاءً.",
+      "standard": "نحو 35 إلى 60 جزءًا.",
+      "detailed": "نحو 60 إلى 90 جزءًا. الأطول إنشاءً."
+    },
+    "focusLabel": "ما الذي ينبغي أن يشرحه؟",
+    "focusPlaceholder": "مثلًا: كيف تُختبر فكرة عمل قبل الإطلاق",
+    "viewer": {
+      "figure": "الشكل 1",
+      "hint": "أشر إلى جزء · ← → للتنقل · E للتفكيك",
+      "stageLabel": "شكل تفاعلي: {{title}}. استخدم ← و→ للتنقل في طريقة عمله، وE لتفكيكه.",
+      "previous": "الخطوة السابقة",
+      "next": "الخطوة التالية",
+      "play": "تشغيل",
+      "pause": "إيقاف مؤقت",
+      "explode": "فكّكه",
+      "assemble": "ركّبه",
+      "pointHint": "أشر إلى جزء في الشكل أو اختر واحدًا هنا لتقرأ وظيفته.",
+      "howItWorks": "كيف يعمل",
+      "roles": {
+        "base": "القاعدة",
+        "structure": "البنية",
+        "mechanism": "الآلية",
+        "control": "التحكم",
+        "subject": "الموضوع"
+      },
+      "stepShort": "{{current}} / {{total}}",
+      "partsTab": "الأجزاء"
+    }
+  },
+  "slide-deck": {
+    "format": "الصيغة",
+    "formats": {
+      "detailed": {
+        "name": "عرض مفصّل",
+        "description": "جمل كاملة والحقائق الأساسية، ليُقرأ دون متحدث."
+      },
+      "presenter": {
+        "name": "شرائح للمتحدث",
+        "description": "نقاط قصيرة على الشرائح، وما يُقال في ملاحظات المتحدث."
+      }
+    },
+    "length": "الطول",
+    "lengths": {
+      "short": "قصير",
+      "default": "افتراضي"
+    },
+    "focusLabel": "صِف عرض الشرائح الذي تريده",
+    "focusPlaceholder": "مثلًا: حديث لعشر دقائق لطلاب السنة الأولى عن المخاطر الرئيسية",
+    "viewer": {
+      "slides": "الشرائح",
+      "slide": "شريحة",
+      "slideLabel": "الشريحة {{current}} من {{total}}: {{title}}",
+      "previous": "الشريحة السابقة",
+      "next": "الشريحة التالية",
+      "keys": "← → للتنقل · F للعرض · N للملاحظات",
+      "notes": "الملاحظات",
+      "noNotes": "لا ملاحظات لهذه الشريحة.",
+      "present": "اعرض",
+      "presenting": "جارٍ العرض",
+      "exit": "اخرج من العرض"
+    }
+  },
+  "infographic": {
+    "orientation": "الاتجاه",
+    "orientations": {
+      "landscape": "أفقي",
+      "portrait": "عمودي",
+      "square": "مربع"
+    },
+    "detail": "مستوى التفصيل",
+    "details": {
+      "concise": "موجز",
+      "standard": "قياسي",
+      "detailed": "مفصّل"
+    },
+    "style": "الأسلوب البصري",
+    "styles": {
+      "auto": {
+        "name": "تلقائي",
+        "description": "ما يناسب الموضوع"
+      },
+      "professional": {
+        "name": "احترافي",
+        "description": "نظيف ومؤسسي ومتحفظ"
+      },
+      "editorial": {
+        "name": "تحريري",
+        "description": "خطوط جريئة، مثل مجلة"
+      },
+      "sketch-note": {
+        "name": "ملاحظة مرسومة",
+        "description": "مرسوم باليد، مع رسومات سريعة"
+      },
+      "playful": {
+        "name": "مرح",
+        "description": "زاهٍ وودود"
+      },
+      "scientific": {
+        "name": "علمي",
+        "description": "دقيق، مثل ملصق علمي"
+      },
+      "minimal": {
+        "name": "بسيط",
+        "description": "ألوان قليلة ومساحات كثيرة"
+      }
+    },
+    "imageModel": "نموذج الصور",
+    "who": "{{chat}} يكتب الموجز من مصادرك؛ و{{image}} يرسم الصورة. وتستخدم الصور أرصدة الصور لدى مزوّدك.",
+    "focusLabel": "ما الذي ينبغي أن يعرضه؟",
+    "focusPlaceholder": "مثلًا: مجالات الخطر الخمسة وما يهدده كل منها",
+    "noKey": {
+      "title": "تحتاج الإنفوجرافيك إلى نموذج صور",
+      "body": "ترسمها نماذج OpenAI (GPT Image) أو Google (Gemini image). أضف أي المفتاحين في الإعدادات؛ ويمكن أن يبقى نموذج محادثتك كما هو.",
+      "action": "افتح الإعدادات"
+    },
+    "viewer": {
+      "brief": "الموجز",
+      "details": "التفاصيل",
+      "spelling": "قد تخطئ نماذج الصور في تهجئة الكلمات. والموجز أدناه هو النص الموثوق، مع مصادره.",
+      "model": "نموذج الصور",
+      "size": "الحجم",
+      "prompt": "الطلب"
+    }
+  },
+  "viewer": {
+    "back": "كل المخرجات",
+    "download": "تنزيل",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "actions": "إجراءات المخرجات",
+    "meta": "{{sources}} · {{model}} · {{time}}",
+    "downloadAs": "نزّل بصيغة",
+    "formats": {
+      "docx": "مستند Word (.docx)",
+      "xlsx": "مصنف Excel (.xlsx)",
+      "csv": "ملف CSV (.csv)",
+      "md": "Markdown (.md)",
+      "svg": "صورة SVG (.svg)",
+      "png": "صورة PNG (.png)",
+      "mmd": "شيفرة Mermaid (.mmd)",
+      "pptx": "PowerPoint (.pptx)",
+      "pdf": "PDF (للطباعة)",
+      "json": "ملف لوحة (.json)",
+      "image": "الصورة الأصلية",
+      "mp3": "صوت (MP3)",
+      "canvas": "JSON Canvas (.canvas)"
+    },
+    "metaLocal": "حُرّر {{time}}",
+    "annotate": "دوّن عليه",
+    "saveTo": "احفظ في التخزين",
+    "saveToService": "احفظ في {{name}}",
+    "savedTo": "حُفظ في {{name}}"
+  },
+  "export": {
+    "question": "سؤال",
+    "answer": "جواب",
+    "answerKey": "مفتاح الأجوبة",
+    "sources": "المصادر"
+  },
+  "needsKey": "يحتاج مفتاحًا",
+  "whiteboard": {
+    "label": "السبورة",
+    "toolbar": "أدوات الرسم",
+    "toolLock": "أبقِ الأداة بعد الرسم",
+    "moveToolbar": "حرّك شريط الأدوات",
+    "keyHint": "{{tool}} · {{keys}}",
+    "or": "أو",
+    "tools": {
+      "hand": "اليد",
+      "selection": "تحديد",
+      "rectangle": "مستطيل",
+      "diamond": "معيّن",
+      "ellipse": "بيضاوي",
+      "arrow": "سهم",
+      "line": "خط",
+      "freedraw": "قلم",
+      "text": "نص",
+      "image": "صورة",
+      "eraser": "ممحاة"
+    },
+    "colors": {
+      "ink": "حبر",
+      "grey": "رمادي",
+      "red": "أحمر",
+      "green": "أخضر",
+      "blue": "أزرق",
+      "amber": "كهرماني",
+      "violet": "بنفسجي"
+    },
+    "properties": {
+      "title": "النمط",
+      "stroke": "الحد",
+      "background": "الخلفية",
+      "none": "بلا",
+      "fillStyle": "التعبئة",
+      "fillStyles": {
+        "hachure": "تظليل متوازٍ",
+        "cross-hatch": "تظليل متقاطع",
+        "solid": "مصمت"
+      },
+      "strokeWidth": "سماكة الحد",
+      "strokeWidths": {
+        "1": "رفيع",
+        "2": "عريض",
+        "4": "عريض جدًا"
+      },
+      "strokeStyle": "نمط الحد",
+      "strokeStyles": {
+        "solid": "متصل",
+        "dashed": "متقطع",
+        "dotted": "منقّط"
+      },
+      "sloppiness": "عدم الإتقان",
+      "roughness": {
+        "0": "معماري",
+        "1": "فني",
+        "2": "كرتوني"
+      },
+      "edges": "الحواف",
+      "edgeKinds": {
+        "sharp": "حادة",
+        "round": "مستديرة"
+      },
+      "arrowheads": "رؤوس الأسهم",
+      "start": "البداية",
+      "end": "النهاية",
+      "arrowheadKinds": {
+        "none": "بلا",
+        "arrow": "سهم",
+        "triangle": "مثلث",
+        "bar": "خط",
+        "dot": "نقطة"
+      },
+      "font": "الخط",
+      "fonts": {
+        "hand": "مرسوم باليد",
+        "normal": "عادي",
+        "code": "شيفرة"
+      },
+      "fontSize": "الحجم",
+      "fontSizes": {
+        "16": "صغير",
+        "20": "متوسط",
+        "28": "كبير",
+        "36": "كبير جدًا"
+      },
+      "align": "المحاذاة",
+      "aligns": {
+        "start": "البداية",
+        "center": "الوسط",
+        "end": "النهاية"
+      },
+      "opacity": "العتامة",
+      "layers": "الطبقات",
+      "layerMoves": {
+        "back": "أرسل إلى الخلف",
+        "backward": "أرسل خطوة للخلف",
+        "forward": "اجلب خطوة للأمام",
+        "front": "اجلب إلى الأمام"
+      },
+      "actions": "إجراءات"
+    },
+    "actions": {
+      "duplicate": "انسخ",
+      "delete": "حذف",
+      "group": "جمّع",
+      "ungroup": "فكّ التجميع",
+      "lock": "اقفل",
+      "unlock": "افتح القفل",
+      "undo": "تراجع",
+      "redo": "أعد",
+      "zoomIn": "قرّب",
+      "zoomOut": "بعّد",
+      "resetZoom": "أعد ضبط التقريب",
+      "fit": "قرّب للملاءمة",
+      "menu": "قائمة اللوحة",
+      "shortcuts": "اختصارات لوحة المفاتيح",
+      "unlockAll": "افتح قفل كل شيء",
+      "clear": "أفرغ اللوحة",
+      "selectAll": "حدّد الكل",
+      "copy": "نسخ",
+      "paste": "لصق",
+      "history": "السجل",
+      "zoom": "التقريب",
+      "download": "تنزيل",
+      "rename": "إعادة تسمية",
+      "deleteBoard": "احذف السبورة",
+      "toFront": "اجلب إلى الأمام",
+      "toBack": "أرسل إلى الخلف"
+    },
+    "background": "الخلفية",
+    "backgrounds": {
+      "dots": "نقاط",
+      "grid": "شبكة",
+      "none": "سادة"
+    },
+    "empty": {
+      "title": "ماذا نرسم؟",
+      "body": "اختر أداة، أو اختر «اسأل الذكاء الاصطناعي» من قائمة اللوحة ليرسم من مصادرك."
+    },
+    "imageError": "لا يمكن وضع ذلك الملف على اللوحة. استخدم صورة PNG أو JPEG أو WebP.",
+    "textLabel": "نص",
+    "announce": {
+      "tool": "أداة {{tool}}",
+      "selected_one": "حُدّد {{count}} عنصر",
+      "selected_other": "حُدّد {{count}} عنصرًا",
+      "deleted_one": "حُذف {{count}} عنصر",
+      "deleted_other": "حُذف {{count}} عنصرًا"
+    },
+    "annotateTitle": "{{title}}، مع تدوينات",
+    "annotating": "جارٍ فتح سبورة…",
+    "shortcuts": {
+      "title": "اختصارات لوحة المفاتيح",
+      "description": "⌘ هي Ctrl على Windows وLinux.",
+      "tools": "الأدوات",
+      "editing": "التحرير",
+      "view": "العرض",
+      "items": {
+        "toolLock": "أبقِ الأداة بعد الرسم",
+        "undo": "تراجع",
+        "redo": "أعد",
+        "selectAll": "حدّد الكل",
+        "duplicate": "انسخ",
+        "delete": "حذف",
+        "copy": "نسخ",
+        "paste": "لصق",
+        "group": "جمّع",
+        "ungroup": "فكّ التجميع",
+        "lock": "اقفل أو افتح القفل",
+        "forward": "اجلب خطوة للأمام",
+        "backward": "أرسل خطوة للخلف",
+        "front": "اجلب إلى الأمام",
+        "back": "أرسل إلى الخلف",
+        "nudge": "حرّك قليلًا (Shift: 10 خطوات)",
+        "editText": "حرّر النص",
+        "copyDrag": "اسحب نسخة",
+        "keepShape": "أبقِ النسب، وثبّت الزوايا",
+        "fromCenter": "غيّر الحجم من المركز",
+        "deselect": "ألغِ التحديد",
+        "pan": "تنقّل",
+        "zoom": "تقريب",
+        "zoomIn": "قرّب",
+        "zoomOut": "بعّد",
+        "resetZoom": "التقريب إلى 100 %",
+        "fit": "قرّب لملاءمة كل شيء",
+        "fitSelection": "قرّب إلى التحديد"
+      },
+      "keys": {
+        "drag": "سحب",
+        "wheel": "عجلة",
+        "space": "Space",
+        "arrows": "الأسهم",
+        "pinch": "قرص"
+      }
+    },
+    "groups": {
+      "navigate": "التنقل",
+      "shapes": "الأشكال",
+      "draw": "الرسم والكتابة"
+    },
+    "ai": {
+      "menu": "اسأل الذكاء الاصطناعي",
+      "placeholder": "اسأل أي شيء، وشاهده يُشرح على اللوحة",
+      "thinking": "يفكر…",
+      "writing": "جارٍ الكتابة على اللوحة…",
+      "send": "اسأل",
+      "stop": "أوقف",
+      "close": "أغلق «اسأل الذكاء الاصطناعي»",
+      "listening": "جارٍ الاستماع…",
+      "cancelRecording": "ألغِ التسجيل",
+      "finishRecording": "تم",
+      "voiceError": "تعذّر سماع ذلك: {{error}}",
+      "error": "تعذّرت الإجابة: {{error}}",
+      "setUp": "أعدّ نموذج محادثة لتسأل اللوحة.",
+      "setUpAction": "أعدّ",
+      "askAbout": "اسأل الذكاء الاصطناعي عن هذا…",
+      "quick": "أسئلة سريعة",
+      "about_one": "عن العنصر المحدد",
+      "about_other": "عن {{count}} عناصر محددة",
+      "clearAbout": "اسأل عن اللوحة كلها بدلًا من ذلك",
+      "presets": {
+        "explain": {
+          "label": "اشرح هذا",
+          "question": "اشرح ما حددته، خطوة بخطوة."
+        },
+        "table": {
+          "label": "حوّله إلى جدول",
+          "question": "نظّم ما حددته في جدول واضح."
+        },
+        "quiz": {
+          "label": "اختبرني في هذا",
+          "question": "اكتب اختبارًا قصيرًا (3–4 أسئلة مع أجوبتها) عمّا حددته."
+        },
+        "sources": {
+          "label": "تحقق منه على الويب",
+          "question": "تحقق مما حددته مقابل مصادر موثوقة على الويب، وصحّح أي خطأ، واذكر المصادر."
+        }
+      },
+      "placeholderAbout": "اسأل عن ما حددته",
+      "voice": "قل سؤالك",
+      "transcribing": "جارٍ كتابة ما قلته…",
+      "voiceLoading": "جارٍ تجهيز الصوت على هذا الجهاز… {{percent}}%"
+    }
+  },
+  "audio-overview": {
+    "format": "الصيغة",
+    "formats": {
+      "deep-dive": {
+        "name": "تعمّق",
+        "description": "محادثة حيّة تفتح المصادر.",
+        "soloName": "تعمّق",
+        "soloDescription": "صوت واحد يتعمّق في المصادر."
+      },
+      "brief": {
+        "name": "موجز",
+        "description": "النقاط الأساسية، بسرعة.",
+        "soloName": "موجز",
+        "soloDescription": "النقاط الأساسية، بسرعة، بصوت واحد."
+      },
+      "debate": {
+        "name": "مناظرة",
+        "description": "وجهان للأسئلة التي تطرحها المصادر.",
+        "soloName": "الوجهان",
+        "soloDescription": "صوت واحد يوازن بين حجج كل وجه."
+      }
+    },
+    "length": "الطول",
+    "lengths": {
+      "short": "قصير",
+      "medium": "متوسط",
+      "long": "طويل"
+    },
+    "minutes_one": "نحو {{count}} دقيقة",
+    "minutes_other": "نحو {{count}} دقيقة",
+    "host": "المذيع {{number}}",
+    "speechModel": "نموذج الصوت",
+    "loadingVoices": "جارٍ تحميل أصوات ElevenLabs…",
+    "voicesFailed": "تعذّر تحميل أصوات ElevenLabs: {{error}}",
+    "preview": "شغّل نموذجًا من هذا الصوت",
+    "stopPreview": "أوقف النموذج",
+    "noKey": {
+      "title": "تحتاج النظرات الصوتية العامة إلى ElevenLabs",
+      "body": "يكتب نموذج محادثتك المحادثة، وتتحدث بها أصوات ElevenLabs. أضف مفتاح ElevenLabs في الإعدادات.",
+      "action": "افتح الإعدادات"
+    },
+    "viewer": {
+      "missing": "تسجيل هذه النظرة العامة مفقود. أنشئها مرة أخرى للاستماع.",
+      "speaking": "{{name}} يتحدث",
+      "idle": "لا تشغيل",
+      "hosts": "مع {{a}} و{{b}}",
+      "seek": "الموضع في التسجيل",
+      "download": "نزّل التسجيل",
+      "back15": "إلى الخلف 15 ثانية",
+      "forward15": "إلى الأمام 15 ثانية",
+      "play": "تشغيل",
+      "pause": "إيقاف مؤقت",
+      "speed": "سرعة التشغيل {{speed}}×",
+      "transcript": "النص المفرّغ",
+      "turnOf": "الدور {{turn}} من {{total}}"
+    },
+    "speakers": "المتحدثون",
+    "speakerOptions": {
+      "two": "مذيعان",
+      "one": "راوٍ واحد"
+    },
+    "narrator": "الراوي",
+    "writer": "كتب النص",
+    "writerHint": "هذا النموذج يقرأ مصادرك ويكتب ما يُقال؛ ثم يتحدث به ElevenLabs.",
+    "noWriter": "لا نموذج محادثة بعد. أضف واحدًا في الإعدادات → مزوّدو الذكاء الاصطناعي."
+  },
+  "allHidden": "كل الأدوات معطّلة. فعّل بعضها مرة أخرى في الإعدادات → الاستوديو.",
+  "canvas": {
+    "empty": {
+      "title": "لوحة فارغة",
+      "body": "أضف بطاقات من الشريط أعلاه، أو انقر نقرًا مزدوجًا في أي مكان للكتابة."
+    },
+    "add": {
+      "text": "بطاقة نص",
+      "note": "بطاقة ملاحظة",
+      "link": "بطاقة رابط",
+      "choose": "اختر ملاحظة",
+      "noNotes": "لا ملاحظات في هذه الخزانة بعد.",
+      "url": "عنوان الويب",
+      "addLink": "أضف الرابط"
+    },
+    "card": {
+      "edit": "تعديل",
+      "color": "اللون",
+      "noColor": "بلا لون",
+      "delete": "حذف",
+      "openNote": "افتح الملاحظة",
+      "missingNote": "الملاحظة غير موجودة",
+      "label": "التسمية"
+    },
+    "edge": {
+      "label": "التسمية",
+      "delete": "احذف السهم"
+    },
+    "fit": "لائم الشاشة",
+    "zoomIn": "قرّب",
+    "zoomOut": "بعّد",
+    "hint": "اسحب نقطة بطاقة إلى بطاقة أخرى لتصلهما.",
+    "colors": {
+      "1": "أحمر",
+      "2": "برتقالي",
+      "3": "أصفر",
+      "4": "أخضر",
+      "5": "سماوي",
+      "6": "أرجواني"
+    },
+    "menu": "خيارات اللوحة",
+    "rename": "أعد تسمية اللوحة",
+    "delete": "احذف اللوحة"
+  },
+  "plugins": {
+    "title": "الإضافات",
+    "byline": "{{name}} · {{version}}",
+    "tag": "إضافة"
+  }
+}
