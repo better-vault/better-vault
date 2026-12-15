@@ -109,7 +109,7 @@ export const tools: SiteTool[] = [
     name: "Artifacts",
     body: "An interactive page to explore, simulate or practise.",
     icon: WebDesign01Icon,
-    tint: "text-chart-1",
+    tint: "text-chart-3",
     formats: ["HTML"],
   },
   {

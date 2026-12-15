@@ -18,7 +18,8 @@ export function CompareViewer({ data, onOpenPassage }: ToolViewerProps<CompareDa
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-3xl ring-1 ring-border ring-inset">
       <ScrollArea horizontal className="min-h-0 flex-1">
         <div className="min-w-full">
-          <div className="max-w-3xl px-5 py-5 text-base leading-7 sm:px-7">
+          {/* The model's words follow their own direction, whatever the interface's. */}
+          <div dir="auto" className="max-w-3xl px-5 py-5 text-base leading-7 sm:px-7">
             <Markdown text={data.summary} passages={data.passages} onCite={onOpenPassage} />
           </div>
           <table className="w-full min-w-max border-separate border-spacing-0 text-start">
@@ -34,6 +35,7 @@ export function CompareViewer({ data, onOpenPassage }: ToolViewerProps<CompareDa
                   <th
                     key={source.id}
                     scope="col"
+                    dir="auto"
                     className="w-60 max-w-72 border-y bg-muted px-5 py-3 text-start text-sm font-medium"
                   >
                     {source.title}
@@ -52,6 +54,7 @@ export function CompareViewer({ data, onOpenPassage }: ToolViewerProps<CompareDa
                 <tr key={index}>
                   <th
                     scope="row"
+                    dir="auto"
                     className="max-w-44 border-b px-5 py-4 text-start align-top font-semibold text-wrap"
                   >
                     {row.topic}
@@ -62,11 +65,13 @@ export function CompareViewer({ data, onOpenPassage }: ToolViewerProps<CompareDa
                       className="max-w-72 border-b px-5 py-4 align-top text-sm leading-6 text-wrap"
                     >
                       {row.cells[source.id] ? (
-                        <Markdown
-                          text={row.cells[source.id]}
-                          passages={data.passages}
-                          onCite={onOpenPassage}
-                        />
+                        <div dir="auto">
+                          <Markdown
+                            text={row.cells[source.id]}
+                            passages={data.passages}
+                            onCite={onOpenPassage}
+                          />
+                        </div>
                       ) : (
                         <span className="text-muted-foreground">{t("compare.notAddressed")}</span>
                       )}

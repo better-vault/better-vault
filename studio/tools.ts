@@ -82,7 +82,7 @@ export const studioTools: Record<StudioToolId, StudioToolMeta> = {
   artifact: {
     id: "artifact",
     icon: WebDesign01Icon,
-    tint: "text-chart-1",
+    tint: "text-chart-3",
     available: true,
     isNew: true,
   },

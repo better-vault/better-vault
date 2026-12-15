@@ -39,7 +39,7 @@ export function ArtifactViewer({ title, data, onOpenPassage }: ToolViewerProps<A
                 className="max-w-56 cursor-pointer truncate rounded-full bg-muted px-2 py-0.5 text-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="text-muted-foreground tabular-nums">[{passage.n}]</span>{" "}
-                {passage.title}
+                <bdi>{passage.title}</bdi>
               </button>
             ))}
           </>
