@@ -143,6 +143,7 @@
   },
   "language": {
     "title": "اللغة",
+    "interface": "الواجهة",
     "description": "لغة الواجهة: القوائم والأزرار والرسائل.",
     "helpTranslate": "ساعد في ترجمة better-vault",
     "answers": {

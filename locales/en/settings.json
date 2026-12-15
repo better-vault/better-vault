@@ -123,6 +123,7 @@
   },
   "language": {
     "title": "Language",
+    "interface": "Interface",
     "description": "The language of the interface: menus, buttons and messages.",
     "helpTranslate": "Help translate better-vault",
     "answers": {
