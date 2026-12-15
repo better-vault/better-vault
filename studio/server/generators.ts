@@ -1,5 +1,6 @@
 import type { StudioToolId } from "@/studio/tools";
 import { generateAnatomy } from "@/studio/tools/anatomy/server";
+import { generateArtifact } from "@/studio/tools/artifact/server";
 import { generateAudioOverview } from "@/studio/tools/audio-overview/server";
 import { generateDataTable } from "@/studio/tools/data-table/server";
 import { generateFlashcards } from "@/studio/tools/flashcards/server";
@@ -22,4 +23,5 @@ export const generators: Partial<Record<StudioToolId, Generator<any, any>>> = {
   anatomy: generateAnatomy,
   "slide-deck": generateSlideDeck,
   infographic: generateInfographic,
+  artifact: generateArtifact,
 };

@@ -1,5 +1,6 @@
 import type { StudioToolId } from "./tools";
 import { anatomyTool } from "./tools/anatomy/definition";
+import { artifactTool } from "./tools/artifact/definition";
 import { canvasTool } from "./tools/canvas/definition";
 import { audioOverviewTool } from "./tools/audio-overview/definition";
 import { dataTableTool } from "./tools/data-table/definition";
@@ -23,6 +24,7 @@ export const toolDefinitions: Partial<Record<StudioToolId, AnyToolDefinition>> =
   anatomy: anatomyTool,
   "slide-deck": slideDeckTool,
   infographic: infographicTool,
+  artifact: artifactTool,
   whiteboard: whiteboardTool,
   canvas: canvasTool,
 };

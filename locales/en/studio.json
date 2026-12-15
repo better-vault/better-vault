@@ -51,6 +51,10 @@
       "name": "Infographic",
       "description": "A one-page visual summary."
     },
+    "artifact": {
+      "name": "Artifacts",
+      "description": "An interactive page built from your sources: an explainer, a simulator or practice."
+    },
     "whiteboard": {
       "name": "Whiteboard",
       "description": "A blank board to sketch, diagram and draw on pictures."
@@ -423,6 +427,36 @@
       "prompt": "Prompt"
     }
   },
+  "artifact": {
+    "kind": "What to build",
+    "kinds": {
+      "explainer": {
+        "name": "Explorable explainer",
+        "description": "The key idea, step by step, with controls to play with."
+      },
+      "simulator": {
+        "name": "Simulator",
+        "description": "A process or formula with inputs you change and see live."
+      },
+      "practice": {
+        "name": "Practice activity",
+        "description": "A matching, sorting or scenario exercise with a score."
+      },
+      "custom": {
+        "name": "Build your own",
+        "description": "Describe the interactive page you want."
+      }
+    },
+    "instructions": "Describe the page",
+    "instructionsPlaceholder": "For example: a timeline I can scrub through, with each event's causes",
+    "refine": "Anything to add?",
+    "refinePlaceholder": "For example: focus on chapter 3, and keep it simple for a beginner",
+    "note": "The page runs in a sandbox: it can't reach the internet or your other notebooks.",
+    "viewer": {
+      "sandbox": "Runs in a sandbox, with no internet",
+      "cites": "Cites"
+    }
+  },
   "viewer": {
     "back": "All outputs",
     "download": "Download",
@@ -444,7 +478,8 @@
       "json": "Board file (.json)",
       "image": "Original image",
       "mp3": "Audio (MP3)",
-      "canvas": "JSON Canvas (.canvas)"
+      "canvas": "JSON Canvas (.canvas)",
+      "html": "Web page (.html)"
     },
     "metaLocal": "Edited {{time}}",
     "annotate": "Annotate",

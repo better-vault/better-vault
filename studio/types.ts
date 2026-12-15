@@ -52,7 +52,8 @@ export type ExportFormat =
   | "json"
   | "canvas"
   | "image"
-  | "mp3";
+  | "mp3"
+  | "html";
 
 /** Words written into exported documents, in the UI language. */
 export interface ExportText {

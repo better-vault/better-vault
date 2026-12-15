@@ -9,6 +9,7 @@ import {
   Presentation01Icon,
   GridTableIcon,
   WhiteboardIcon,
+  WebDesign01Icon,
   DashboardSquare02Icon,
   Note01Icon,
 } from "@hugeicons/core-free-icons";
@@ -25,6 +26,7 @@ export const studioToolIds = [
   "anatomy",
   "slide-deck",
   "infographic",
+  "artifact",
   "whiteboard",
   "canvas",
   "notes",
@@ -68,6 +70,13 @@ export const studioTools: Record<StudioToolId, StudioToolMeta> = {
     available: true,
   },
   infographic: { id: "infographic", icon: ChartBarBigIcon, tint: "text-chart-5", available: true },
+  artifact: {
+    id: "artifact",
+    icon: WebDesign01Icon,
+    tint: "text-chart-1",
+    available: true,
+    isNew: true,
+  },
   whiteboard: {
     id: "whiteboard",
     icon: WhiteboardIcon,

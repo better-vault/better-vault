@@ -3,6 +3,8 @@ import type { ToolFormProps, ToolViewerProps } from "./shared/form";
 import type { StudioToolId } from "./tools";
 import { AnatomyForm } from "./tools/anatomy/dialog";
 import { AnatomyViewer } from "./tools/anatomy/viewer";
+import { ArtifactForm } from "./tools/artifact/dialog";
+import { ArtifactViewer } from "./tools/artifact/viewer";
 import { CanvasViewer } from "./tools/canvas/viewer";
 import { AudioOverviewForm } from "./tools/audio-overview/dialog";
 import { AudioOverviewViewer } from "./tools/audio-overview/viewer";
@@ -98,6 +100,15 @@ export const toolClients: Partial<Record<StudioToolId, ToolClient>> = {
     fill: true,
     measured: true,
     canCreate: (options: { imageModel: unknown }) => options.imageModel !== null,
+  },
+  artifact: {
+    Form: ArtifactForm,
+    Viewer: ArtifactViewer,
+    wide: true,
+    fill: true,
+    // "Build your own" needs a description.
+    canCreate: (options: { kind: string; instructions: string }) =>
+      options.kind !== "custom" || options.instructions.trim() !== "",
   },
   whiteboard: { Viewer: WhiteboardViewer, fill: true, bleed: true, immersive: true },
   canvas: { Viewer: CanvasViewer, fill: true, bleed: true, immersive: true },
