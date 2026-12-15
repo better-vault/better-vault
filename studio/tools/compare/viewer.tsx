@@ -9,7 +9,7 @@ const tones = {
   agree: "success",
   differ: "warning",
   conflict: "destructive",
-  "only-one": "muted",
+  "only-one": "secondary",
 } as const;
 
 export function CompareViewer({ data, onOpenPassage }: ToolViewerProps<CompareData>) {
