@@ -7,6 +7,7 @@ import {
   News01Icon,
   Presentation01Icon,
   Table02Icon,
+  WebDesign01Icon,
   WhiteboardIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
@@ -92,6 +93,14 @@ export const tools: SiteTool[] = [
     icon: ChartBarBigIcon,
     tint: "text-chart-5",
     formats: ["PNG"],
+  },
+  {
+    id: "artifact",
+    name: "Artifacts",
+    body: "An interactive page to explore, simulate or practise.",
+    icon: WebDesign01Icon,
+    tint: "text-chart-1",
+    formats: ["HTML"],
   },
   {
     id: "whiteboard",
