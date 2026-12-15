@@ -19,6 +19,16 @@ const text = {
   answer: "Answer",
   answerKey: "Answer key",
   sources: "Sources",
+  compare: {
+    topic: "Topic",
+    verdict: "Verdict",
+    verdicts: {
+      agree: "Agree",
+      differ: "Differ",
+      conflict: "Conflict",
+      "only-one": "Only one source",
+    },
+  },
 };
 const empty = {
   subtitle: "",

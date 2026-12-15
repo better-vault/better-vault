@@ -12,6 +12,7 @@ import {
   WebDesign01Icon,
   DashboardSquare02Icon,
   Note01Icon,
+  ArrowDataTransferHorizontalIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 
@@ -23,6 +24,7 @@ export const studioToolIds = [
   "quiz",
   "mind-map",
   "data-table",
+  "compare",
   "anatomy",
   "slide-deck",
   "infographic",
@@ -62,6 +64,13 @@ export const studioTools: Record<StudioToolId, StudioToolMeta> = {
     available: true,
   },
   "data-table": { id: "data-table", icon: GridTableIcon, tint: "text-chart-2", available: true },
+  compare: {
+    id: "compare",
+    icon: ArrowDataTransferHorizontalIcon,
+    tint: "text-chart-4",
+    available: true,
+    isNew: true,
+  },
   anatomy: { id: "anatomy", icon: CubeIcon, tint: "text-chart-3", available: true, isNew: true },
   "slide-deck": {
     id: "slide-deck",

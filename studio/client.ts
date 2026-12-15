@@ -10,6 +10,8 @@ import { AudioOverviewForm } from "./tools/audio-overview/dialog";
 import { AudioOverviewViewer } from "./tools/audio-overview/viewer";
 import { DataTableForm } from "./tools/data-table/dialog";
 import { DataTableViewer } from "./tools/data-table/viewer";
+import { CompareForm } from "./tools/compare/dialog";
+import { CompareViewer } from "./tools/compare/viewer";
 import { FlashcardsForm } from "./tools/flashcards/dialog";
 import { FlashcardsViewer } from "./tools/flashcards/viewer";
 import { InfographicForm } from "./tools/infographic/dialog";
@@ -77,6 +79,14 @@ export const toolClients: Partial<Record<StudioToolId, ToolClient>> = {
   flashcards: { Form: FlashcardsForm, Viewer: FlashcardsViewer, ground: "sky" },
   quiz: { Form: QuizForm, Viewer: QuizViewer, ground: "pad" },
   "data-table": { Form: DataTableForm, Viewer: DataTableViewer, contained: true },
+  compare: {
+    Form: CompareForm,
+    Viewer: CompareViewer,
+    contained: true,
+    wide: true,
+    canCreate: (options: { sourceIds: string[] }) =>
+      options.sourceIds.length >= 2 && options.sourceIds.length <= 4,
+  },
   "mind-map": {
     Form: MindMapForm,
     Viewer: MindMapViewer,

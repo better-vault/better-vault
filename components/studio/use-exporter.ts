@@ -29,6 +29,16 @@ export function useExporter() {
           answer: t("export.answer"),
           answerKey: t("export.answerKey"),
           sources: t("export.sources"),
+          compare: {
+            topic: t("compare.topic"),
+            verdict: t("compare.verdict"),
+            verdicts: {
+              agree: t("compare.verdicts.agree"),
+              differ: t("compare.verdicts.differ"),
+              conflict: t("compare.verdicts.conflict"),
+              "only-one": t("compare.verdicts.only-one"),
+            },
+          },
         });
         downloadBlob(blob, fileNameFor(title, option.extension?.(data) ?? option.format));
       } catch (error) {
@@ -51,6 +61,16 @@ export function useExporter() {
           answer: t("export.answer"),
           answerKey: t("export.answerKey"),
           sources: t("export.sources"),
+          compare: {
+            topic: t("compare.topic"),
+            verdict: t("compare.verdict"),
+            verdicts: {
+              agree: t("compare.verdicts.agree"),
+              differ: t("compare.verdicts.differ"),
+              conflict: t("compare.verdicts.conflict"),
+              "only-one": t("compare.verdicts.only-one"),
+            },
+          },
         });
         const settings = await getStorageSettings();
         await storageClient(service, settings[service]).upload(

@@ -4,6 +4,7 @@ import { artifactTool } from "./tools/artifact/definition";
 import { canvasTool } from "./tools/canvas/definition";
 import { audioOverviewTool } from "./tools/audio-overview/definition";
 import { dataTableTool } from "./tools/data-table/definition";
+import { compareTool } from "./tools/compare/definition";
 import { flashcardsTool } from "./tools/flashcards/definition";
 import { infographicTool } from "./tools/infographic/definition";
 import { mindMapTool } from "./tools/mind-map/definition";
@@ -20,6 +21,7 @@ export const toolDefinitions: Partial<Record<StudioToolId, AnyToolDefinition>> =
   flashcards: flashcardsTool,
   quiz: quizTool,
   "data-table": dataTableTool,
+  compare: compareTool,
   "mind-map": mindMapTool,
   anatomy: anatomyTool,
   "slide-deck": slideDeckTool,

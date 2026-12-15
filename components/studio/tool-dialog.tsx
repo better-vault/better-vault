@@ -65,6 +65,7 @@ function ToolForm({
   const [sourceIds, setSourceIds] = useState<string[] | null>(null);
   const chosen =
     sourceIds ?? sources?.filter((source) => source.selected).map((source) => source.id) ?? [];
+  const compareIds = toolId === "compare" ? (options as { sourceIds: string[] }).sourceIds : chosen;
   const [busy, setBusy] = useState(false);
 
   if (!definition || !client) return null;
@@ -78,7 +79,11 @@ function ToolForm({
     setBusy(true);
     try {
       await runner.create(toolId, {
-        common: { language, focus: customReport ? "" : focus, sourceIds: chosen },
+        common: {
+          language,
+          focus: customReport || toolId === "compare" ? "" : focus,
+          sourceIds: compareIds,
+        },
         tool: options,
       });
       onDone();
@@ -112,9 +117,11 @@ function ToolForm({
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <LanguageField value={language} onChange={setLanguage} />
-          <SourcesField sources={sources ?? []} value={chosen} onChange={setSourceIds} />
+          {toolId !== "compare" ? (
+            <SourcesField sources={sources ?? []} value={chosen} onChange={setSourceIds} />
+          ) : null}
         </div>
-        {chosen.length === 0 && sources ? (
+        {toolId !== "compare" && chosen.length === 0 && sources ? (
           <p className="text-sm text-destructive">{t("errors.noSources")}</p>
         ) : null}
       </Dialog.Body>
@@ -122,7 +129,7 @@ function ToolForm({
         <Dialog.Close render={<Button variant="secondary" />}>
           {tCommon("actions.cancel")}
         </Dialog.Close>
-        <Button onClick={create} loading={busy} disabled={chosen.length === 0 || incomplete}>
+        <Button onClick={create} loading={busy} disabled={compareIds.length === 0 || incomplete}>
           {t("dialog.create")}
         </Button>
       </Dialog.Footer>

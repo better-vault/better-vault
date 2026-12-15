@@ -61,6 +61,11 @@ export interface ExportText {
   answer: string;
   answerKey: string;
   sources: string;
+  compare: {
+    topic: string;
+    verdict: string;
+    verdicts: Record<"agree" | "differ" | "conflict" | "only-one", string>;
+  };
 }
 
 export type ExportOption<Data> =

@@ -80,6 +80,16 @@ export function OutputViewer({ id }: { id: string }) {
                 answer: t("export.answer"),
                 answerKey: t("export.answerKey"),
                 sources: t("export.sources"),
+                compare: {
+                  topic: t("compare.topic"),
+                  verdict: t("compare.verdict"),
+                  verdicts: {
+                    agree: t("compare.verdicts.agree"),
+                    differ: t("compare.verdicts.differ"),
+                    conflict: t("compare.verdicts.conflict"),
+                    "only-one": t("compare.verdicts.only-one"),
+                  },
+                },
               }),
             ]);
             const data = boardFromImage(await prepareImage(blob), {

@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Artifacts, a new Studio tool: your model builds an interactive page from your sources, an explorable explainer, a simulator or a practice activity, or one you describe. It runs in a sandbox with no internet and no access to your data, follows the light or dark theme, lists the passages it cites, and downloads as a single HTML file.
 - Reports have two new formats: **FAQ**, the questions a newcomer would ask answered from your sources, and **Timeline**, the events in order with their dates, phases and turning points.
 - Choose the language of answers and outputs in Settings → Language, apart from the interface language. Chat answers, bots and automations are written in it, and every Studio tool starts with it.
+- Source compare, a new Studio tool: pick two to four sources and get a cited table of what each says on every topic, marked as agreeing, differing, conflicting or covered by only one. Downloads as CSV or Markdown.
 - Arabic: the whole interface in Arabic, right to left, with every plural form Arabic uses. Thanks to [@assemsabry](https://github.com/assemsabry) ([#3](https://github.com/better-vault/better-vault/pull/3)).
 
 ### Changed

@@ -70,6 +70,10 @@
     "canvas": {
       "name": "Canvas",
       "description": "Lay out notes, ideas and links as cards joined by arrows."
+    },
+    "compare": {
+      "name": "Source compare",
+      "description": "Compare claims across two to four sources, with citations."
     }
   },
   "view": {
@@ -860,5 +864,20 @@
     "title": "Plugins",
     "byline": "{{name}} · {{version}}",
     "tag": "Plugin"
+  },
+  "compare": {
+    "sourcesLabel": "Sources to compare",
+    "sourcesHint": "Choose 2 to 4 of the selected sources.",
+    "aspectsLabel": "What to compare",
+    "aspectsPlaceholder": "For example: methods, results and conclusions",
+    "topic": "Topic",
+    "verdict": "Verdict",
+    "notAddressed": "Not addressed",
+    "verdicts": {
+      "agree": "Agree",
+      "differ": "Differ",
+      "conflict": "Conflict",
+      "only-one": "Only one source"
+    }
   }
 }

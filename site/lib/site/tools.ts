@@ -7,6 +7,7 @@ import {
   News01Icon,
   Presentation01Icon,
   Table02Icon,
+  ArrowDataTransferHorizontalIcon,
   WebDesign01Icon,
   WhiteboardIcon,
 } from "@hugeicons/core-free-icons";
@@ -68,6 +69,15 @@ export const tools: SiteTool[] = [
     icon: Table02Icon,
     tint: "text-chart-2",
     formats: ["Excel", "CSV"],
+  },
+  {
+    id: "compare",
+    name: "Source compare",
+    body: "Compare claims across two to four sources, with cited evidence.",
+    icon: ArrowDataTransferHorizontalIcon,
+    tint: "text-chart-4",
+    formats: ["CSV", "Markdown"],
+    isNew: true,
   },
   {
     id: "anatomy",
