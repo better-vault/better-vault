@@ -3,7 +3,7 @@ import { toPassageRefs } from "@/lib/grounding/passages";
 import { studioSystem, type Generator } from "@/studio/server/shared";
 import type { ReportData, ReportOptions } from "./definition";
 
-const TASKS: Record<Exclude<ReportOptions["template"], "custom">, string> = {
+export const reportTasks: Record<Exclude<ReportOptions["template"], "custom">, string> = {
   briefing: `Write a briefing document for someone who needs to understand the sources quickly.
 Structure:
 - Open with a short paragraph on what the sources are about and why it matters.
@@ -24,6 +24,19 @@ Structure:
 - "##" sections with concrete takeaways, short paragraphs and lists where they help.
 - One or two striking quotes as "> " blockquotes.
 - A short conclusion with a takeaway for the reader.`,
+  faq: `Write a FAQ: the questions a reader new to the sources would ask, answered from them.
+Structure:
+- Open with one short paragraph on what the sources cover.
+- Group the questions by theme, each group under a "##" heading, from the basics to the details.
+- Each question is a "###" heading phrased as the reader would ask it, ending with "?". Its answer comes first in one direct sentence, then any detail, an example or a short list.
+- 10 to 20 questions in all; never invent a question the sources can't answer.`,
+  timeline: `Write a timeline of the events, steps or developments in the sources, in the order they happened.
+Structure:
+- Open with one short paragraph on the period and what changes across it.
+- One "##" section per period or phase, in chronological order, each with a short line on what defines it.
+- Under each, the entries as a list: "- **Date or step** — what happened and why it matters." Use the dates exactly as the sources give them; when a source gives no date, keep the order and say "Undated".
+- "## Key turning points": 3 to 5 bullets on the moments that changed the course of events, and why.
+- "## People and terms": a Markdown table with the columns Name and Role or meaning, when the sources name people, groups or terms.`,
 };
 
 const LENGTH: Record<ReportOptions["length"], string> = {
@@ -54,7 +67,7 @@ export const generateReport: Generator<ReportOptions, ReportData> = async ({
   const task =
     options.template === "custom"
       ? `Write the document the user describes:\n"""${options.instructions.trim() || "A clear overview of the sources."}"""\nUnless they ask for something else, give it sections with "##" headings and end with a short summary.`
-      : TASKS[options.template];
+      : reportTasks[options.template];
   const { text } = await generateText({
     model,
     system: studioSystem(`${task}\n\n${LENGTH[options.length]}\n\n${FORMAT}`, args),

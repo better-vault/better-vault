@@ -1,6 +1,8 @@
 import {
   BookOpen01Icon,
+  Clock01Icon,
   DocumentValidationIcon,
+  HelpCircleIcon,
   News01Icon,
   PencilEdit02Icon,
   SparklesIcon,
@@ -16,6 +18,8 @@ const ICONS = {
   briefing: DocumentValidationIcon,
   "study-guide": BookOpen01Icon,
   "blog-post": News01Icon,
+  faq: HelpCircleIcon,
+  timeline: Clock01Icon,
   custom: PencilEdit02Icon,
 };
 
@@ -45,7 +49,9 @@ export function ReportForm({
             instructions: template === "custom" ? "" : value.instructions,
           })
         }
-        options={(["custom", "briefing", "study-guide", "blog-post"] as const).map((template) => ({
+        options={(
+          ["custom", "briefing", "study-guide", "blog-post", "faq", "timeline"] as const
+        ).map((template) => ({
           value: template,
           title: t(`report.templates.${template}.name`),
           description: t(`report.templates.${template}.description`),

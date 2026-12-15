@@ -3,7 +3,14 @@ import { passageRefSchema } from "@/lib/grounding/passage-schema";
 import { stripCitations } from "@/lib/grounding/passages";
 import { defineTool, textBlob } from "@/studio/types";
 
-export const reportTemplates = ["briefing", "study-guide", "blog-post", "custom"] as const;
+export const reportTemplates = [
+  "briefing",
+  "study-guide",
+  "blog-post",
+  "faq",
+  "timeline",
+  "custom",
+] as const;
 export const reportLengths = ["short", "standard", "long"] as const;
 
 export const reportOptions = z.object({

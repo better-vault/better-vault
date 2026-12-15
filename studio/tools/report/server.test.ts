@@ -17,3 +17,12 @@ describe("splitTitle", () => {
     expect(splitTitle("```markdown\n# T\nBody\n```", "R")).toEqual({ title: "T", body: "Body" });
   });
 });
+
+describe("report formats", () => {
+  it("has a task for every format but custom", async () => {
+    const { reportTemplates } = await import("./definition");
+    const { reportTasks } = await import("./server");
+    for (const template of reportTemplates)
+      if (template !== "custom") expect(reportTasks[template]).toMatch(/Structure:/);
+  });
+});

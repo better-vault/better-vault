@@ -21,7 +21,7 @@
   "tools": {
     "report": {
       "name": "Reports",
-      "description": "Briefing docs, study guides, blog posts or your own format."
+      "description": "Briefing docs, study guides, blog posts, FAQs, timelines or your own format."
     },
     "flashcards": {
       "name": "Flashcards",
@@ -120,6 +120,14 @@
       "blog-post": {
         "name": "Blog post",
         "description": "The most insightful takeaways in a readable article."
+      },
+      "faq": {
+        "name": "FAQ",
+        "description": "The questions a newcomer would ask, answered from your sources."
+      },
+      "timeline": {
+        "name": "Timeline",
+        "description": "Events in order, with dates, phases and turning points."
       },
       "custom": {
         "name": "Create your own",
