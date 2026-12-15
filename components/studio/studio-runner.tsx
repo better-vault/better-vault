@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, type ReactNode } from "react";
+import type { ModelRef } from "@/lib/ai/catalog";
 import { stableContext } from "@/lib/context";
 import { useTranslation } from "react-i18next";
 import type { StudioOutput } from "@/lib/db/database";
@@ -10,7 +11,7 @@ import type { SavedOptions } from "@/studio/types";
 
 interface StudioRunner {
   /** Starts a new output with these options. */
-  create: (toolId: StudioToolId, options: SavedOptions) => Promise<void>;
+  create: (toolId: StudioToolId, options: SavedOptions, model?: ModelRef | null) => Promise<void>;
   /** Runs a failed output again with its saved options. */
   retry: (output: StudioOutput) => Promise<void>;
   /** Saves an output made in the browser (a local tool) and returns its id. */
@@ -38,9 +39,10 @@ export function StudioRunnerProvider({
 
   const value = useMemo<StudioRunner>(() => {
     return {
-      create: async (toolId, options) => {
-        const id = await startOutput(notebookId, toolId, options, t);
-        void generateOutput(id, toolId, options, t);
+      create: async (toolId, options, model) => {
+        // The chosen model, or the prompt bar's when none was chosen or it is gone.
+        const id = await startOutput(notebookId, toolId, options, t, model);
+        void generateOutput(id, toolId, options, t, model);
       },
       createLocal: async (toolId, input) => {
         const definition = toolDefinitions[toolId];
@@ -64,6 +66,7 @@ export function StudioRunnerProvider({
           output.toolId as StudioToolId,
           output.options as SavedOptions,
           t,
+          output.model,
         );
       },
     };

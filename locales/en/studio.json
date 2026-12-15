@@ -72,7 +72,7 @@
       "description": "Lay out notes, ideas and links as cards joined by arrows."
     },
     "compare": {
-      "name": "Source compare",
+      "name": "Compare",
       "description": "Compare claims across two to four sources, with citations."
     }
   },
@@ -93,7 +93,9 @@
     "allSources": "All sources",
     "focus": "Focus",
     "optional": "Optional",
-    "focusPlaceholder": "For example: concentrate on financing a new venture"
+    "focusPlaceholder": "For example: concentrate on financing a new venture",
+    "model": "Model",
+    "noModel": "Set up an AI provider in Settings to choose a model."
   },
   "errors": {
     "noModel": "Set up a model in Settings first.",

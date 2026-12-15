@@ -4,12 +4,13 @@ import { toast } from "sonner";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { Dialog } from "@/components/panelui/dialog";
+import type { ModelRef } from "@/lib/ai/catalog";
 import { useSettings } from "@/lib/db/settings";
 import { useSources } from "@/lib/db/sources";
 import { cn } from "@/lib/utils";
 import { toolClients } from "@/studio/client";
 import { toolDefinitions } from "@/studio/definitions";
-import { LanguageField, SourcesField } from "@/studio/shared/fields";
+import { LanguageField, ModelField, SourcesField } from "@/studio/shared/fields";
 import { studioTools, type StudioToolId } from "@/studio/tools";
 import { useStudioRunner } from "./studio-runner";
 
@@ -61,6 +62,8 @@ function ToolForm({
   const settings = useSettings();
   const [pickedLanguage, setLanguage] = useState<string | null>(null);
   const language = pickedLanguage ?? settings?.answerLanguage ?? "auto";
+  // The prompt bar's model until another is chosen here.
+  const [model, setModel] = useState<ModelRef | null>(null);
   // Starts with the sources selected in the notebook.
   const [sourceIds, setSourceIds] = useState<string[] | null>(null);
   const chosen =
@@ -78,14 +81,18 @@ function ToolForm({
   async function create() {
     setBusy(true);
     try {
-      await runner.create(toolId, {
-        common: {
-          language,
-          focus: customReport || toolId === "compare" ? "" : focus,
-          sourceIds: compareIds,
+      await runner.create(
+        toolId,
+        {
+          common: {
+            language,
+            focus: customReport || toolId === "compare" ? "" : focus,
+            sourceIds: compareIds,
+          },
+          tool: options,
         },
-        tool: options,
-      });
+        model,
+      );
       onDone();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : String(error));
@@ -116,6 +123,8 @@ function ToolForm({
           />
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
+          {/* Tools that choose their own writer (the Audio Overview) show it in their form. */}
+          {definition.textModel ? null : <ModelField value={model} onChange={setModel} />}
           <LanguageField value={language} onChange={setLanguage} />
           {toolId !== "compare" ? (
             <SourcesField sources={sources ?? []} value={chosen} onChange={setSourceIds} />

@@ -7,15 +7,9 @@ import { Alert } from "@/components/panelui/alert";
 import { Button } from "@/components/panelui/button";
 import { Select } from "@/components/panelui/select";
 import { useWorkspace } from "@/components/workspace/workspace-context";
-import { modelKey, parseModelKey, providers } from "@/lib/ai/catalog";
 import type { Voice } from "@/lib/ai/voices";
-import {
-  activeModel,
-  availableModels,
-  speechCredentialsFrom,
-  useSettings,
-} from "@/lib/db/settings";
-import { ChoiceField, OptionCards } from "@/studio/shared/fields";
+import { speechCredentialsFrom, useSettings } from "@/lib/db/settings";
+import { ChoiceField, ModelField, OptionCards } from "@/studio/shared/fields";
 import type { ToolFormProps } from "@/studio/shared/form";
 import {
   audioFormats,
@@ -311,43 +305,13 @@ function WriterField({
   onChange: (writer: AudioOverviewOptions["writer"]) => void;
 }) {
   const { t } = useTranslation("studio");
-  const id = useId();
-  const settings = useSettings();
-  const models = settings ? availableModels(settings) : [];
-  const fallback = settings ? activeModel(settings) : null;
-  const chosen =
-    value && models.some((model) => modelKey(model) === modelKey(value)) ? value : fallback;
-  const items = models.map((model) => ({
-    value: modelKey(model),
-    label: `${providers[model.provider].name} · ${model.modelId}`,
-  }));
   return (
-    <Field label={t("audio-overview.writer")} htmlFor={id} hint={t("audio-overview.writerHint")}>
-      {items.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
-          {t("audio-overview.noWriter")}
-        </p>
-      ) : (
-        <Select
-          items={items}
-          value={chosen ? modelKey(chosen) : null}
-          onValueChange={(next) => {
-            const model = typeof next === "string" ? parseModelKey(next) : null;
-            if (model) onChange(model);
-          }}
-        >
-          <Select.Trigger id={id} className="w-full">
-            <Select.Value />
-          </Select.Trigger>
-          <Select.Content className="max-h-72">
-            {items.map((item) => (
-              <Select.Item key={item.value} value={item.value}>
-                {item.label}
-              </Select.Item>
-            ))}
-          </Select.Content>
-        </Select>
-      )}
-    </Field>
+    <ModelField
+      value={value}
+      onChange={onChange}
+      label={t("audio-overview.writer")}
+      hint={t("audio-overview.writerHint")}
+      emptyText={t("audio-overview.noWriter")}
+    />
   );
 }

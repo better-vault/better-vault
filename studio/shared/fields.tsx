@@ -8,7 +8,9 @@ import { Label } from "@/components/panelui/label";
 import { Menu } from "@/components/panelui/menu";
 import { Select } from "@/components/panelui/select";
 import { Textarea } from "@/components/panelui/textarea";
+import { modelKey, parseModelKey, providers, type ModelRef } from "@/lib/ai/catalog";
 import type { Source } from "@/lib/db/database";
+import { activeModel, availableModels, useSettings } from "@/lib/db/settings";
 import { cn } from "@/lib/utils";
 import { languageName, outputLanguages } from "@/studio/languages";
 
@@ -53,6 +55,67 @@ export function LanguageField({
           ))}
         </Select.Content>
       </Select>
+    </Field>
+  );
+}
+
+/**
+ * The chat model that writes an output: any model of a provider that is set
+ * up, the prompt bar's model until another is chosen.
+ */
+export function ModelField({
+  value,
+  onChange,
+  label,
+  hint,
+  emptyText,
+}: {
+  value: ModelRef | null;
+  onChange: (model: ModelRef) => void;
+  /** Defaults to "Model". */
+  label?: string;
+  hint?: string;
+  /** Shown when no provider is set up. */
+  emptyText?: string;
+}) {
+  const { t } = useTranslation("studio");
+  const id = useId();
+  const settings = useSettings();
+  const models = settings ? availableModels(settings) : [];
+  const fallback = settings ? activeModel(settings) : null;
+  const chosen =
+    value && models.some((model) => modelKey(model) === modelKey(value)) ? value : fallback;
+  const items = models.map((model) => ({
+    value: modelKey(model),
+    label: `${providers[model.provider].name} · ${model.modelId}`,
+  }));
+  return (
+    <Field label={label ?? t("dialog.model")} htmlFor={id} hint={hint}>
+      {items.length === 0 ? (
+        <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
+          {emptyText ?? t("dialog.noModel")}
+        </p>
+      ) : (
+        <Select
+          items={items}
+          value={chosen ? modelKey(chosen) : null}
+          onValueChange={(next) => {
+            const model = typeof next === "string" ? parseModelKey(next) : null;
+            if (model) onChange(model);
+          }}
+        >
+          <Select.Trigger id={id} className="w-full">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Content className="max-h-72">
+            {items.map((item) => (
+              <Select.Item key={item.value} value={item.value}>
+                {item.label}
+              </Select.Item>
+            ))}
+          </Select.Content>
+        </Select>
+      )}
     </Field>
   );
 }
