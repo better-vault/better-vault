@@ -26,7 +26,7 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "i18n:check": "node scripts/check-locales.mjs",
+    "i18n:check": "node scripts/check-locales.mjs --strict",
     "setup": "npm install && npm install --prefix site && npm install --prefix desktop",
     "site:dev": "npm run dev --prefix site",
     "site:build": "npm run build --prefix site",

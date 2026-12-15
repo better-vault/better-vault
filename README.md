@@ -127,10 +127,12 @@ Contributors and AI coding agents should also read [AGENTS.md](AGENTS.md), which
 
 The UI is fully translatable with [i18next](https://www.i18next.com). English is the source language. To add a language:
 
-1. Copy `locales/en/` to `locales/<code>/` (for example `locales/fr/`) and translate the values, not the keys.
+1. Copy `locales/en/` to `locales/<code>/` (for example `locales/fr/`) and translate every value, not the keys. Give each plural key the forms your language uses.
 2. Import the new files in `lib/i18n/resources.ts`.
 3. Add the language to `lib/i18n/config.ts`, with `dir: "rtl"` for right-to-left scripts.
-4. Run `npm run i18n:check` to find missing or extra keys, then open a pull request.
+4. Run `npm run i18n:check`. It finds missing or extra keys, missing plural forms and values still in English. Then open the app in your language and open a pull request.
+
+better-vault ships English and Arabic today. Every language is kept complete: a change that adds an English string adds its translation to every language too.
 
 ## 🐛 Reporting issues
 

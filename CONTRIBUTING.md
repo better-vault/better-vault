@@ -54,10 +54,13 @@ The website and documentation live in `site/`. Run `npm run site:dev` to open it
 
 ## Adding a language
 
-1. Copy `locales/en/` to `locales/<code>/` and translate the values (not the keys). Keep `{{placeholders}}` as they are.
+1. Copy `locales/en/` to `locales/<code>/` and translate every value (not the keys). Keep `{{placeholders}}` and `<tags>` as they are, and give each plural key the forms your language uses: `npm run i18n:check` lists them. Arabic, for example, needs `_zero`, `_one`, `_two`, `_few`, `_many` and `_other`.
 2. Import the files in `lib/i18n/resources.ts`.
 3. Add the language to `lib/i18n/config.ts`; use `dir: "rtl"` for right-to-left scripts.
-4. Run `npm run i18n:check`.
+4. Run `npm run i18n:check`. It fails on a missing key, a missing plural form or a value still in English; names that stay in English, like product and file-format names, are listed in `ALLOWED_SAME` in `scripts/check-locales.mjs`.
+5. Open the app in your language and check that every screen reads well.
+
+Every language stays complete. When you add or change an English string in `locales/en`, add its translation to every other locale in the same pull request; if you can't translate it well, say so in the pull request so a maintainer can.
 
 ## Adding a Studio tool
 
