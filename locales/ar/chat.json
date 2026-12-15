@@ -18,7 +18,7 @@
   "addSource": "أضف مصدرًا",
   "setup": {
     "banner": "أضف مفتاح API أو نموذجًا محليًا للبدء.",
-    "action": "أعدّ"
+    "action": "إعداد"
   },
   "noSources": "حدّد مصدرًا، أو بدّل إلى الويب.",
   "status": {
@@ -28,7 +28,11 @@
   },
   "empty": {
     "title": "تفضل بالسؤال",
+    "body_zero": "لا مصادر محددة.",
     "body_one": "تأتي الأجوبة من مصدرك المحدد، مع الاستشهادات.",
+    "body_two": "تأتي الأجوبة من مصدريك المحددين، مع الاستشهادات.",
+    "body_few": "تأتي الأجوبة من مصادرك الـ{{count}} المحددة، مع الاستشهادات.",
+    "body_many": "تأتي الأجوبة من مصادرك الـ{{count}} المحددة، مع الاستشهادات.",
     "body_other": "تأتي الأجوبة من مصادرك الـ{{count}} المحددة، مع الاستشهادات.",
     "noSources": "يجيب Nib من مصادرك ويعرض المقطع. أضف مصدرًا، أو بدّل إلى الويب.",
     "suggestions": {
@@ -40,10 +44,18 @@
   },
   "sources": {
     "title": "المراجع",
+    "read_zero": "قُرئ {{count}} مصدر",
     "read_one": "قُرئ {{count}} مصدر",
-    "read_other": "قُرئ {{count}} مصدرًا",
+    "read_two": "قُرئ مصدران",
+    "read_few": "قُرئت {{count}} مصادر",
+    "read_many": "قُرئ {{count}} مصدرًا",
+    "read_other": "قُرئ {{count}} مصدر",
+    "searched_zero": "بُحث في {{count}} موقع",
     "searched_one": "بُحث في {{count}} موقع",
-    "searched_other": "بُحث في {{count}} موقعًا",
+    "searched_two": "بُحث في موقعين",
+    "searched_few": "بُحث في {{count}} مواقع",
+    "searched_many": "بُحث في {{count}} موقعًا",
+    "searched_other": "بُحث في {{count}} موقع",
     "searching": "جارٍ البحث في الويب",
     "searchingFor": "جارٍ البحث في الويب عن «{{query}}»",
     "fromSources": "من مصادرك",
@@ -51,7 +63,11 @@
     "showAll": "أظهر الكل ({{count}})",
     "showFewer": "أظهر أقل",
     "openPage": "يُفتح في تبويب جديد",
+    "cited_zero": "لم يُستشهد به",
     "cited_one": "مُستشهد به مرة واحدة",
+    "cited_two": "مُستشهد به مرتين",
+    "cited_few": "مُستشهد به {{count}} مرات",
+    "cited_many": "مُستشهد به {{count}} مرة",
     "cited_other": "مُستشهد به {{count}} مرة"
   },
   "actions": {
@@ -106,8 +122,12 @@
     "conversationTitle": "هذه المحادثة",
     "sent": "أُرسل",
     "received": "استُقبل",
+    "reasoning_zero": "{{tokens}} رمز تفكير في الجواب الأخير",
     "reasoning_one": "{{tokens}} رمز تفكير في الجواب الأخير",
-    "reasoning_other": "{{tokens}} رمزًا من التفكير في الجواب الأخير",
+    "reasoning_two": "{{tokens}} رمز تفكير في الجواب الأخير",
+    "reasoning_few": "{{tokens}} رموز تفكير في الجواب الأخير",
+    "reasoning_many": "{{tokens}} رمزًا من التفكير في الجواب الأخير",
+    "reasoning_other": "{{tokens}} رمز تفكير في الجواب الأخير",
     "estimate": "عند الجواب الأخير. المزوّد هو من يعدّ الرموز؛ وتوزيع الأجزاء تقديري.",
     "empty": "اطرح سؤالًا لترى مقدار ما يستخدمه من سياق النموذج."
   },
@@ -129,7 +149,11 @@
     "menu": "المهارات",
     "none": "لا مهارات في هذه الخزانة بعد",
     "manage": "إدارة المهارات",
+    "attached_zero": "{{count}} مهارة",
     "attached_one": "{{count}} مهارة",
+    "attached_two": "مهارتان",
+    "attached_few": "{{count}} مهارات",
+    "attached_many": "{{count}} مهارة",
     "attached_other": "{{count}} مهارة",
     "clear": "أزل المهارات من هذه المحادثة"
   },
@@ -145,9 +169,17 @@
     "declined": "لم يُنشأ",
     "failed": "تعذّر إنشاؤه: {{error}}",
     "inFolder": "في {{folder}}",
+    "slides_zero": "{{count}} شريحة",
     "slides_one": "{{count}} شريحة",
+    "slides_two": "شريحتان",
+    "slides_few": "{{count}} شرائح",
+    "slides_many": "{{count}} شريحة",
     "slides_other": "{{count}} شريحة",
+    "sheets_zero": "{{count}} ورقة",
     "sheets_one": "{{count}} ورقة",
+    "sheets_two": "ورقتان",
+    "sheets_few": "{{count}} أوراق",
+    "sheets_many": "{{count}} ورقة",
     "sheets_other": "{{count}} ورقة",
     "formats": {
       "pdf": "PDF",

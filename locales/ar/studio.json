@@ -134,7 +134,11 @@
     "loadingSuggestions": "جارٍ إيجاد صيغ تناسب مصادرك…",
     "viewer": {
       "contents": "المحتويات",
+      "progress_zero": "{{percent}}% · {{count}} دقيقة",
       "progress_one": "{{percent}}% · {{count}} دقيقة",
+      "progress_two": "{{percent}}% · دقيقتان",
+      "progress_few": "{{percent}}% · {{count}} دقائق",
+      "progress_many": "{{percent}}% · {{count}} دقيقة",
       "progress_other": "{{percent}}% · {{count}} دقيقة",
       "progressLabel": "تقدّم القراءة"
     }
@@ -156,8 +160,12 @@
       "shuffle": "اخلط",
       "restart": "ابدأ من جديد",
       "finished": "تم! عرفت {{known}} من {{total}}.",
+      "practiceMissed_zero": "تدرّب على البطاقات الـ{{count}} التي أخطأت فيها",
       "practiceMissed_one": "تدرّب على البطاقة التي أخطأت فيها",
-      "practiceMissed_other": "تدرّب على {{count}} التي أخطأت فيها",
+      "practiceMissed_two": "تدرّب على البطاقتين اللتين أخطأت فيهما",
+      "practiceMissed_few": "تدرّب على البطاقات الـ{{count}} التي أخطأت فيها",
+      "practiceMissed_many": "تدرّب على البطاقات الـ{{count}} التي أخطأت فيها",
+      "practiceMissed_other": "تدرّب على البطاقات الـ{{count}} التي أخطأت فيها",
       "flipHint": "انقر أو اضغط مسافة للقلب"
     }
   },
@@ -184,8 +192,12 @@
     "focusLabel": "صِف الجدول",
     "focusPlaceholder": "مثلًا: كل مفهوم مع تعريفه ومثال عليه وموضع ظهوره",
     "viewer": {
+      "rows_zero": "{{count}} صف",
       "rows_one": "{{count}} صف",
-      "rows_other": "{{count}} صفًا",
+      "rows_two": "صفان",
+      "rows_few": "{{count}} صفوف",
+      "rows_many": "{{count}} صفًا",
+      "rows_other": "{{count}} صف",
       "copyMarkdown": "انسخ كـMarkdown",
       "view": "العرض",
       "views": {
@@ -194,15 +206,23 @@
         "chart": "رسم بياني"
       },
       "noNumbers": "لا يوجد في هذا الجدول عمود أرقام لرسمه.",
+      "find_zero": "ابحث في {{count}} صف",
       "find_one": "ابحث في {{count}} صف",
-      "find_other": "ابحث في {{count}} صفًا",
+      "find_two": "ابحث في صفين",
+      "find_few": "ابحث في {{count}} صفوف",
+      "find_many": "ابحث في {{count}} صفًا",
+      "find_other": "ابحث في {{count}} صف",
       "findLabel": "ابحث في الجدول",
       "noRows": "لا صف يحتوي ذلك.",
       "openRow": "افتح {{name}}",
       "sum": "المجموع {{value}}",
       "yes": "{{count}} من {{total}} بنعم",
+      "kinds_zero": "{{count}} نوع",
       "kinds_one": "{{count}} نوع",
-      "kinds_other": "{{count}} نوعًا",
+      "kinds_two": "نوعان",
+      "kinds_few": "{{count}} أنواع",
+      "kinds_many": "{{count}} نوعًا",
+      "kinds_other": "{{count}} نوع",
       "chartOf": "{{column}} حسب {{name}}",
       "rowOf": "الصف {{row}} من {{total}}",
       "previousRow": "الصف السابق",
@@ -603,10 +623,18 @@
     "textLabel": "نص",
     "announce": {
       "tool": "أداة {{tool}}",
+      "selected_zero": "حُدّد {{count}} عنصر",
       "selected_one": "حُدّد {{count}} عنصر",
-      "selected_other": "حُدّد {{count}} عنصرًا",
+      "selected_two": "حُدّد عنصران",
+      "selected_few": "حُدّدت {{count}} عناصر",
+      "selected_many": "حُدّد {{count}} عنصرًا",
+      "selected_other": "حُدّد {{count}} عنصر",
+      "deleted_zero": "حُذف {{count}} عنصر",
       "deleted_one": "حُذف {{count}} عنصر",
-      "deleted_other": "حُذف {{count}} عنصرًا"
+      "deleted_two": "حُذف عنصران",
+      "deleted_few": "حُذفت {{count}} عناصر",
+      "deleted_many": "حُذف {{count}} عنصرًا",
+      "deleted_other": "حُذف {{count}} عنصر"
     },
     "annotateTitle": "{{title}}، مع تدوينات",
     "annotating": "جارٍ فتح سبورة…",
@@ -649,7 +677,7 @@
       "keys": {
         "drag": "سحب",
         "wheel": "عجلة",
-        "space": "Space",
+        "space": "مسافة",
         "arrows": "الأسهم",
         "pinch": "قرص"
       }
@@ -673,11 +701,15 @@
       "voiceError": "تعذّر سماع ذلك: {{error}}",
       "error": "تعذّرت الإجابة: {{error}}",
       "setUp": "أعدّ نموذج محادثة لتسأل اللوحة.",
-      "setUpAction": "أعدّ",
+      "setUpAction": "إعداد",
       "askAbout": "اسأل الذكاء الاصطناعي عن هذا…",
       "quick": "أسئلة سريعة",
+      "about_zero": "عن {{count}} عنصر محدد",
       "about_one": "عن العنصر المحدد",
-      "about_other": "عن {{count}} عناصر محددة",
+      "about_two": "عن العنصرين المحددين",
+      "about_few": "عن {{count}} عناصر محددة",
+      "about_many": "عن {{count}} عنصرًا محددًا",
+      "about_other": "عن {{count}} عنصر محدد",
       "clearAbout": "اسأل عن اللوحة كلها بدلًا من ذلك",
       "presets": {
         "explain": {
@@ -731,7 +763,11 @@
       "medium": "متوسط",
       "long": "طويل"
     },
+    "minutes_zero": "نحو {{count}} دقيقة",
     "minutes_one": "نحو {{count}} دقيقة",
+    "minutes_two": "نحو دقيقتين",
+    "minutes_few": "نحو {{count}} دقائق",
+    "minutes_many": "نحو {{count}} دقيقة",
     "minutes_other": "نحو {{count}} دقيقة",
     "host": "المذيع {{number}}",
     "speechModel": "نموذج الصوت",

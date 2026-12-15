@@ -28,7 +28,11 @@
     "pptx": "PowerPoint",
     "epub": "كتاب EPUB"
   },
+  "words_zero": "{{formattedCount}} كلمة",
   "words_one": "{{formattedCount}} كلمة",
+  "words_two": "{{formattedCount}} كلمة",
+  "words_few": "{{formattedCount}} كلمات",
+  "words_many": "{{formattedCount}} كلمة",
   "words_other": "{{formattedCount}} كلمة",
   "select": "استخدم {{title}}",
   "menu": "خيارات {{title}}",
@@ -69,8 +73,12 @@
     "adding": "جارٍ الإضافة…",
     "youtubeHint": "يُحفظ نص الفيديو المفرّغ كمصدر. ويجب أن يكون الفيديو عامًا وأن يحتوي ترجمة."
   },
+  "added_zero": "أُضيف {{count}} مصدر",
   "added_one": "أُضيف {{count}} مصدر",
-  "added_other": "أُضيف {{count}} مصدرًا",
+  "added_two": "أُضيف مصدران",
+  "added_few": "أُضيفت {{count}} مصادر",
+  "added_many": "أُضيف {{count}} مصدرًا",
+  "added_other": "أُضيف {{count}} مصدر",
   "errors": {
     "empty": "تعذّرت قراءة أي نص من {{name}}.",
     "type": "{{name}} ليس نوع ملف مدعومًا.",
