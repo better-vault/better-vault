@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/panelui/button";
 import { Dialog } from "@/components/panelui/dialog";
+import { useSettings } from "@/lib/db/settings";
 import { useSources } from "@/lib/db/sources";
 import { cn } from "@/lib/utils";
 import { toolClients } from "@/studio/client";
@@ -56,7 +57,10 @@ function ToolForm({
 
   const [options, setOptions] = useState<unknown>(definition?.defaults);
   const [focus, setFocus] = useState("");
-  const [language, setLanguage] = useState("auto");
+  // Starts with the language chosen in Settings → Language, until changed here.
+  const settings = useSettings();
+  const [pickedLanguage, setLanguage] = useState<string | null>(null);
+  const language = pickedLanguage ?? settings?.answerLanguage ?? "auto";
   // Starts with the sources selected in the notebook.
   const [sourceIds, setSourceIds] = useState<string[] | null>(null);
   const chosen =

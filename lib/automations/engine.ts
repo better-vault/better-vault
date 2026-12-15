@@ -7,6 +7,7 @@ import {
   patchRun,
 } from "@/lib/db/automations";
 import { createNote } from "@/lib/db/notes";
+import { getSettings } from "@/lib/db/settings";
 import { store } from "@/lib/db/store";
 import type { Automation, AutomationRun, Notebook, Source } from "@/lib/db/types";
 import { vaultOf } from "@/lib/db/vaults";
@@ -176,7 +177,11 @@ async function performRun(automationId: string, runId: string, t: TFunction<"stu
   if (!automation || !run) return;
   if (run.status !== "running") await patchRun(automationId, runId, { status: "running" });
   const options: SavedOptions = {
-    common: { language: "auto", focus: automation.focus, sourceIds: run.sourceIds },
+    common: {
+      language: (await getSettings()).answerLanguage,
+      focus: automation.focus,
+      sourceIds: run.sourceIds,
+    },
     tool: automation.options,
   };
   let outputId: string;

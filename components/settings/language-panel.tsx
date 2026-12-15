@@ -3,12 +3,15 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
 import { Sheet } from "@/components/panelui/sheet";
 import { saveLanguage } from "@/components/providers/i18n-provider";
+import { updateSettings, useSettings } from "@/lib/db/settings";
 import { languages } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 import { repositoryUrl } from "@/lib/version";
+import { LanguageField } from "@/studio/shared/fields";
 
 export function LanguagePanel() {
   const { t, i18n } = useTranslation("settings");
+  const settings = useSettings();
 
   return (
     <>
@@ -53,6 +56,20 @@ export function LanguagePanel() {
           {t("language.helpTranslate")}
           <Icon icon={ArrowUpRight01Icon} size={14} className="rtl:-scale-x-100" />
         </a>
+
+        <div className="mt-8 flex flex-col gap-2 border-t border-border pt-6">
+          <LanguageField
+            label={t("language.answers.title")}
+            autoLabel={t("language.answers.auto")}
+            value={settings?.answerLanguage ?? "auto"}
+            onChange={(code) =>
+              void updateSettings((next) => {
+                next.answerLanguage = code;
+              })
+            }
+          />
+          <p className="text-xs text-muted-foreground">{t("language.answers.description")}</p>
+        </div>
       </Sheet.Body>
     </>
   );

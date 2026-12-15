@@ -51,6 +51,7 @@ async function requestFor(question: string) {
       query: question,
     }),
     visuals: false,
+    language: settings.answerLanguage,
   };
 }
 

@@ -162,6 +162,7 @@ async function requestBody(botId: string, messages: ChatMessage[]) {
     model,
     credentials: credentialsFor(settings, model.provider),
     effort: effortFor(settings, model.provider),
+    language: settings.answerLanguage,
     bot: { name: bot.name, title: bot.title, instructions: bot.instructions },
     tools: botToolsFor(bot, { handedOver: Boolean(delegatorId) }),
     // A task handed over is not handed on: one level, so bots never loop.

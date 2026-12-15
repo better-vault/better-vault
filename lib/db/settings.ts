@@ -43,6 +43,12 @@ export interface AppSettings {
   favoriteModels: string[];
   /** The character shown beside the notebook chat's finished answers; `null` hides it. */
   answerAvatar: BotAvatar | null;
+  /**
+   * The language answers and Studio outputs are written in: "auto" (the
+   * language of the question, or of the sources) or a BCP 47 code from
+   * `studio/languages.ts`. Separate from the interface language.
+   */
+  answerLanguage: string;
 }
 
 /** The character the notebook chat starts with. */
@@ -74,6 +80,7 @@ export function defaultSettings(): AppSettings {
     model: null,
     favoriteModels: [],
     answerAvatar: { ...defaultAnswerAvatar },
+    answerLanguage: "auto",
   };
 }
 
@@ -87,6 +94,7 @@ function withDefaults(saved: Partial<AppSettings> | undefined): AppSettings {
   base.model = saved.model ?? null;
   base.favoriteModels = saved.favoriteModels ?? [];
   if (saved.answerAvatar !== undefined) base.answerAvatar = saved.answerAvatar;
+  if (typeof saved.answerLanguage === "string") base.answerLanguage = saved.answerLanguage;
   return base;
 }
 

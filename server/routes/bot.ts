@@ -30,6 +30,8 @@ const bodySchema = z.object({
   model: modelRefSchema,
   credentials: credentialsSchema,
   effort: effortSchema,
+  /** "auto" (the question's language) or the language chosen in Settings → Language. */
+  language: z.string().max(20).default("auto"),
   bot: z.object({
     name: z.string().min(1).max(80),
     title: z.string().max(200),

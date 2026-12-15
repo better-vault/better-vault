@@ -52,6 +52,8 @@ const bodySchema = z.object({
     .default([]),
   /** Whether the model may answer with visuals (generative UI). */
   visuals: z.boolean().default(true),
+  /** "auto" (the question's language) or the language chosen in Settings → Language. */
+  language: z.string().max(20).default("auto"),
 });
 
 /** Earlier answers cite passages by numbers that no longer exist; drop them. */
@@ -116,7 +118,7 @@ export async function POST(request: Request) {
   const tools = visuals
     ? { ...searchTools, ...createVisualTools(), ...fileTools }
     : { ...searchTools, ...fileTools };
-  const options = { skills: parsed.data.skills, visuals };
+  const options = { skills: parsed.data.skills, visuals, language: parsed.data.language };
   const system = chatSystemPrompt(mode, passages, options);
   const instructions = chatSystemPrompt(mode, [], options).length;
   const result = streamText({

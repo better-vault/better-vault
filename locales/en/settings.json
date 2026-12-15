@@ -123,8 +123,13 @@
   },
   "language": {
     "title": "Language",
-    "description": "The language of the interface. Answers follow the language you write in, and each Studio tool lets you pick its output language.",
-    "helpTranslate": "Help translate better-vault"
+    "description": "The language of the interface: menus, buttons and messages.",
+    "helpTranslate": "Help translate better-vault",
+    "answers": {
+      "title": "Answers and outputs",
+      "auto": "Same as my question or the sources",
+      "description": "The language chat answers, bots, automations and new Studio outputs are written in. Each Studio tool can still pick another for one output."
+    }
   },
   "data": {
     "title": "Data",

@@ -208,6 +208,7 @@ function ChatRunner({
           .filter((skill) => skills.includes(skill.id))
           .map(({ name, description, body }) => ({ name, description, body })),
         visuals: studio.visuals,
+        language: settings.answerLanguage,
       };
     },
     [notebookId, mode, skills],

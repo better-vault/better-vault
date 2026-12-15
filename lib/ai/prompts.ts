@@ -1,8 +1,18 @@
 import type { ChatMode } from "@/lib/chat/types";
 import { VISUALS_PROMPT } from "@/lib/chat/visuals";
 import { formatPassages, type Passage } from "@/lib/grounding/passages";
+import { languageName, outputLanguages } from "@/studio/languages";
 
-const STYLE = `Write in the language of the user's latest message. Use Markdown: short paragraphs, lists where they help, and **bold** for key terms. Do not start with a heading unless asked.`;
+const FORMAT = `Use Markdown: short paragraphs, lists where they help, and **bold** for key terms. Do not start with a heading unless asked.`;
+
+/** Which language to answer in: the question's, or the one chosen in Settings → Language. */
+export function answerLanguageRule(language = "auto"): string {
+  return (outputLanguages as readonly string[]).includes(language)
+    ? `Always write your answers in ${languageName(language, "en")}, whatever the language of the user's message or of the sources. Keep quotes, names and code as they are.`
+    : "Write in the language of the user's latest message.";
+}
+
+const style = (language?: string) => `${answerLanguageRule(language)} ${FORMAT}`;
 
 export interface ChatSkill {
   name: string;
@@ -14,7 +24,11 @@ export interface ChatSkill {
 export function chatSystemPrompt(
   mode: ChatMode,
   passages: readonly Passage[],
-  { skills = [], visuals = false }: { skills?: readonly ChatSkill[]; visuals?: boolean } = {},
+  {
+    skills = [],
+    visuals = false,
+    language,
+  }: { skills?: readonly ChatSkill[]; visuals?: boolean; language?: string } = {},
 ): string {
   const rules =
     mode === "sources"
@@ -42,7 +56,7 @@ export function chatSystemPrompt(
 
   return `You are better-vault, a research assistant inside the user's notebook.
 ${rules}${empty}
-${STYLE}${visuals ? `\n${VISUALS_PROMPT}` : ""}${skillText}
+${style(language)}${visuals ? `\n${VISUALS_PROMPT}` : ""}${skillText}
 
 ${formatPassages(passages)}`;
 }
@@ -65,6 +79,7 @@ export function botSystemPrompt({
   currentVault,
   scopeVault,
   delegatedBy,
+  language,
 }: {
   bot: BotPersona;
   /** The other bots, when this one may delegate. */
@@ -80,6 +95,8 @@ export function botSystemPrompt({
   scopeVault?: string;
   /** The bot that handed this task over, if any. */
   delegatedBy?: string;
+  /** "auto" or the language chosen in Settings → Language. */
+  language?: string;
 }): string {
   const has = (name: string) => tools?.includes(name) ?? false;
   const areas = [
@@ -127,5 +144,5 @@ export function botSystemPrompt({
 ${bot.instructions.trim()}
 
 ${toolRules}${delegation}${handedOver}
-${STYLE} Keep answers short: lead with the result.${visuals ? `\n${VISUALS_PROMPT}` : ""}`;
+${style(language)} Keep answers short: lead with the result.${visuals ? `\n${VISUALS_PROMPT}` : ""}`;
 }

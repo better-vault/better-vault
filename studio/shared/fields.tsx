@@ -16,9 +16,15 @@ import { languageName, outputLanguages } from "@/studio/languages";
 export function LanguageField({
   value,
   onChange,
+  label,
+  autoLabel,
 }: {
   value: string;
   onChange: (value: string) => void;
+  /** Defaults to the Studio dialog's "Output language". */
+  label?: string;
+  /** Defaults to the Studio dialog's "same as the sources". */
+  autoLabel?: string;
 }) {
   const { t, i18n } = useTranslation("studio");
   const id = useId();
@@ -26,11 +32,11 @@ export function LanguageField({
     const named = outputLanguages
       .map((code) => ({ value: code, label: languageName(code, i18n.language) }))
       .sort((a, b) => a.label.localeCompare(b.label, i18n.language));
-    return [{ value: "auto", label: t("dialog.languageAuto") }, ...named];
-  }, [i18n.language, t]);
+    return [{ value: "auto", label: autoLabel ?? t("dialog.languageAuto") }, ...named];
+  }, [i18n.language, t, autoLabel]);
 
   return (
-    <Field label={t("dialog.language")} htmlFor={id}>
+    <Field label={label ?? t("dialog.language")} htmlFor={id}>
       <Select
         items={items}
         value={value}
