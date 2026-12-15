@@ -32,7 +32,7 @@ export const tools: SiteTool[] = [
   {
     id: "report",
     name: "Report",
-    body: "Briefing doc, study guide, blog post or your own format, with citations.",
+    body: "Briefing doc, study guide, blog post, FAQ, timeline or your own format, with citations.",
     icon: News01Icon,
     tint: "text-chart-2",
     formats: ["Word", "Markdown"],
