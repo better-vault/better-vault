@@ -1,0 +1,84 @@
+{
+  "title": "المصادر",
+  "description": "لا تُستخدم في المحادثة وفي الاستوديو إلا المصادر المحددة.",
+  "selected": "{{selected}} من {{total}} محددة",
+  "selectAll": "حدّد كل المصادر",
+  "add": "أضف مصدرًا",
+  "empty": {
+    "title": "أعطِ Nib شيئًا ليقرأه",
+    "body": "اختر ملفًا، أو ألصق رابطًا، أو أضف نصًا. يستطيع Nib قراءة ملفات PDF والمستندات والجداول وملفات EPUB وصفحات الويب ونصوص YouTube.",
+    "pasteLink": "ألصق رابطًا"
+  },
+  "formats": {
+    "text": "نص",
+    "markdown": "Markdown",
+    "pdf": "PDF",
+    "web": "صفحة ويب",
+    "youtube": "فيديو YouTube",
+    "csv": "CSV",
+    "tsv": "TSV",
+    "json": "JSON",
+    "xml": "XML",
+    "yaml": "YAML",
+    "html": "HTML",
+    "code": "شيفرة",
+    "log": "سجل",
+    "docx": "مستند Word",
+    "xlsx": "جدول Excel",
+    "pptx": "PowerPoint",
+    "epub": "كتاب EPUB"
+  },
+  "words_one": "{{formattedCount}} كلمة",
+  "words_other": "{{formattedCount}} كلمة",
+  "select": "استخدم {{title}}",
+  "menu": "خيارات {{title}}",
+  "read": "قراءة",
+  "openPage": "افتح الصفحة",
+  "openVideo": "افتح على YouTube",
+  "playFrom": "شغّل من {{time}}",
+  "followAlong": "تابع القراءة",
+  "rename": {
+    "title": "أعد تسمية المصدر",
+    "label": "الاسم"
+  },
+  "delete": {
+    "title": "حذف «{{title}}»؟",
+    "body": "سيُزال من هذا الدفتر. وتبقى المحادثات والمخرجات المنشأة منه.",
+    "confirm": "احذف المصدر"
+  },
+  "addDialog": {
+    "title": "أضف مصادر",
+    "description": "تبقى المصادر في هذا المتصفح. ويُرسل نصها إلى نموذجك عندما تطرح أسئلة أو تنشئ شيئًا.",
+    "tabs": {
+      "file": "رفع",
+      "url": "رابط",
+      "text": "ألصق نصًا",
+      "cloud": "من مساحة التخزين"
+    },
+    "drop": "أفلت الملفات هنا",
+    "choose": "اختر ملفات",
+    "fileTypes": "المستندات والجداول والعروض وملفات PDF وEPUB وMarkdown وCSV وملفات النصوص الأخرى، حتى 20 MB لكل ملف.",
+    "urlLabel": "صفحة ويب أو فيديو YouTube",
+    "urlPlaceholder": "https://example.com/article أو رابط YouTube",
+    "urlHint": "يُحفظ النص الرئيسي للصفحة كمصدر.",
+    "textTitle": "العنوان",
+    "textTitlePlaceholder": "نص ملصق",
+    "textLabel": "النص",
+    "textPlaceholder": "ألصق ملاحظات أو مقالًا أو نصًا مفرّغًا",
+    "submit": "أضف",
+    "adding": "جارٍ الإضافة…",
+    "youtubeHint": "يُحفظ نص الفيديو المفرّغ كمصدر. ويجب أن يكون الفيديو عامًا وأن يحتوي ترجمة."
+  },
+  "added_one": "أُضيف {{count}} مصدر",
+  "added_other": "أُضيف {{count}} مصدرًا",
+  "errors": {
+    "empty": "تعذّرت قراءة أي نص من {{name}}.",
+    "type": "{{name}} ليس نوع ملف مدعومًا.",
+    "tooLarge": "{{name}} أكبر من 20 MB.",
+    "read": "تعذّرت قراءة {{name}}: {{error}}",
+    "url": "أدخل عنوانًا كاملًا يبدأ بـ http:// أو https://.",
+    "noCaptions": "لا تحتوي {{name}} على ترجمة، لذا لا يوجد نص مفرّغ لإضافته.",
+    "private": "{{name}} خاص أو مقيّد. ولا يمكن إضافة إلا الفيديوهات العامة."
+  },
+  "picture": "صورة من {{title}}"
+}
