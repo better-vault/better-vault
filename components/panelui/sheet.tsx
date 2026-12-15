@@ -68,6 +68,7 @@
  * scrolls freely, the way a presentation's slide panel does, and pressing
  * one chooses it.
  */
+import { useDirection } from '@base-ui/react/direction-provider';
 import { Drawer } from '@base-ui/react/drawer';
 import { ScrollArea } from '@base-ui/react/scroll-area';
 import {
@@ -251,22 +252,37 @@ const sheetVariants = tv({
           'data-ending-style:[transform:translateY(calc(-100%-var(--sheet-gap)-2rem))]',
         ],
       },
+      /*
+       * better-vault: `left` and `right` are laid out with logical utilities
+       * (justify-start, -ms-*), so in a right-to-left page a `left` sheet sits
+       * on the right. Its movement was physical, so it flew in across the
+       * whole page from the left and was swiped away the wrong way. The rtl:
+       * classes below (and the swipe in SheetRoot) mirror the movement too, so
+       * `left` means the start edge and `right` the end edge in either
+       * direction.
+       */
       left: {
         viewport: 'items-stretch justify-start p-(--sheet-gap)',
         popup: [
-          'h-full w-[min(24rem,calc(100vw-2*var(--sheet-gap)))] origin-[100%_50%] rounded-[28px]',
+          'h-full w-[min(24rem,calc(100vw-2*var(--sheet-gap)))] origin-[100%_50%] rounded-[28px] rtl:origin-[0_50%]',
           '[transform:translateX(calc(var(--drawer-swipe-movement-x,0px)+var(--sheet-push)))_scale(var(--sheet-scale))]',
+          'rtl:[transform:translateX(calc(var(--drawer-swipe-movement-x,0px)-var(--sheet-push)))_scale(var(--sheet-scale))]',
           'data-starting-style:[transform:translateX(calc(-100%-var(--sheet-gap)-2rem))]',
           'data-ending-style:[transform:translateX(calc(-100%-var(--sheet-gap)-2rem))]',
+          'rtl:data-starting-style:[transform:translateX(calc(100%+var(--sheet-gap)+2rem))]',
+          'rtl:data-ending-style:[transform:translateX(calc(100%+var(--sheet-gap)+2rem))]',
         ],
       },
       right: {
         viewport: 'items-stretch justify-end p-(--sheet-gap)',
         popup: [
-          'h-full w-[min(24rem,calc(100vw-2*var(--sheet-gap)))] origin-[0_50%] rounded-[28px]',
+          'h-full w-[min(24rem,calc(100vw-2*var(--sheet-gap)))] origin-[0_50%] rounded-[28px] rtl:origin-[100%_50%]',
           '[transform:translateX(calc(var(--drawer-swipe-movement-x,0px)-var(--sheet-push)))_scale(var(--sheet-scale))]',
+          'rtl:[transform:translateX(calc(var(--drawer-swipe-movement-x,0px)+var(--sheet-push)))_scale(var(--sheet-scale))]',
           'data-starting-style:[transform:translateX(calc(100%+var(--sheet-gap)+2rem))]',
           'data-ending-style:[transform:translateX(calc(100%+var(--sheet-gap)+2rem))]',
+          'rtl:data-starting-style:[transform:translateX(calc(-100%-var(--sheet-gap)-2rem))]',
+          'rtl:data-ending-style:[transform:translateX(calc(-100%-var(--sheet-gap)-2rem))]',
         ],
       },
     },
@@ -314,6 +330,13 @@ const SWIPE: Record<SheetSide, 'down' | 'up' | 'left' | 'right'> = {
   top: 'up',
   left: 'left',
   right: 'right',
+};
+
+/** In a right-to-left page a `left` sheet sits on the right, so it is swiped away to the right. */
+const SWIPE_RTL: Record<SheetSide, 'down' | 'up' | 'left' | 'right'> = {
+  ...SWIPE,
+  left: 'right',
+  right: 'left',
 };
 
 /**
@@ -414,6 +437,7 @@ function SheetFrame({
   dismissible = true,
   handle: drawerHandle,
 }: SheetFrameProps) {
+  const direction = useDirection();
   // A sheet inside another sheet's content finds that sheet's context.
   const parent = useContext(SheetContext);
   const nested = parent !== null && !parent.inline;
@@ -472,7 +496,7 @@ function SheetFrame({
       <Drawer.Root
         open={isOpen}
         handle={drawerHandle}
-        swipeDirection={SWIPE[side]}
+        swipeDirection={(direction === 'rtl' ? SWIPE_RTL : SWIPE)[side]}
         disablePointerDismissal={!dismissible}
         onOpenChange={(next, details) => {
           // The primitive has a switch for a press outside and none for
