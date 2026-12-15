@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Arabic: the whole interface in Arabic, right to left, with every plural form Arabic uses. Thanks to [@assemsabry](https://github.com/assemsabry) ([#3](https://github.com/better-vault/better-vault/pull/3)).
+
+### Changed
+
+- `npm run i18n:check` checks each language's own plural forms and fails on a value left in English, so every language stays complete.
+
 ### Fixed
 
 - Nib's moving pictures, in the app and on the website, no longer flash a faint dashed line beside them while they move.
