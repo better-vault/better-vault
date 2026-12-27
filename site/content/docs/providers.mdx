@@ -1,9 +1,9 @@
 ---
 title: "Providers and models"
-description: "Use better-vault with OpenAI, Anthropic, Gemini, Mistral, Grok, Qwen, Perplexity, OpenRouter, Ollama and more, and ElevenLabs for speech, on your own key."
+description: "Use better-vault with OpenAI, Anthropic, Gemini, Mistral, Grok, Qwen, Perplexity, OpenRouter, Vercel AI Gateway, Ollama and more, on your own key."
 ---
 
-better-vault works with sixteen providers that write and one that speaks: you bring the key or the local server, and you pick the provider and model for each question in the prompt bar.
+better-vault works with seventeen providers that write and one that speaks: you bring the key or the local server, and you pick the provider and model for each question in the prompt bar.
 
 | Provider            | Needs                                     | Web mode | Pictures (Infographic)    |
 | ------------------- | ----------------------------------------- | -------- | ------------------------- |
@@ -11,6 +11,7 @@ better-vault works with sixteen providers that write and one that speaks: you br
 | **Anthropic**       | API key                                   | Yes      | No                        |
 | **Google (Gemini)** | API key                                   | Yes      | Yes (Gemini image models) |
 | **OpenRouter**      | OpenRouter API key                        | No       | No                        |
+| **Vercel AI Gateway** | Vercel AI Gateway API key               | No       | No                        |
 | **Kimi**            | Kimi (Moonshot AI) API key                | No       | No                        |
 | **DeepSeek**        | API key                                   | No       | No                        |
 | **Mistral**         | API key                                   | No       | No                        |
@@ -26,9 +27,9 @@ better-vault works with sixteen providers that write and one that speaks: you br
 
 **ElevenLabs** only makes speech. It needs an API key and reads Audio Overviews aloud; it doesn't appear in the model picker.
 
-**OpenRouter** serves hundreds of models from many makers behind one key; better-vault lists the ones your key may use. **Kimi** is Moonshot AI's own platform for its Kimi models.
+**OpenRouter** serves hundreds of models from many makers behind one key; better-vault lists the ones your key may use. **Vercel AI Gateway** does the same through your Vercel account, paid with its AI Gateway credits. **Kimi** is Moonshot AI's own platform for its Kimi models.
 
-**NVIDIA** serves its Nemotron models, and **Hugging Face** runs open models such as Llama, Qwen and gpt-oss through its inference partners. Meta has no platform of its own here: you can use Llama through Hugging Face, OpenRouter, Ollama or LM Studio. **Perplexity** searches only in Web mode, so its Sources answers keep to your sources.
+**NVIDIA** serves its Nemotron models, and **Hugging Face** runs open models such as Llama, Qwen and gpt-oss through its inference partners. Meta has no platform of its own here: you can use Llama through Hugging Face, OpenRouter, Vercel AI Gateway, Ollama or LM Studio. **Perplexity** searches only in Web mode, so its Sources answers keep to your sources.
 
 **OpenCode** serves many makers' models behind one key. Choose **Zen** to pay as you go with console credits, or **Go** for its monthly plan, in **Settings → AI providers → OpenCode**.
 
@@ -41,7 +42,7 @@ better-vault works with sixteen providers that write and one that speaks: you br
 
 ### Get a key
 
-Create one in the provider's console: [OpenAI](https://platform.openai.com/api-keys), [Anthropic](https://console.anthropic.com/settings/keys) or [Google AI Studio](https://aistudio.google.com/apikey), [OpenRouter](https://openrouter.ai/settings/keys) or [Kimi](https://platform.kimi.ai/console/api-keys).
+Create one in the provider's console: [OpenAI](https://platform.openai.com/api-keys), [Anthropic](https://console.anthropic.com/settings/keys) or [Google AI Studio](https://aistudio.google.com/apikey), [OpenRouter](https://openrouter.ai/settings/keys), [Vercel AI Gateway](https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys) or [Kimi](https://platform.kimi.ai/console/api-keys).
 
 </Step>
 <Step>

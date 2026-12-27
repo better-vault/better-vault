@@ -6,6 +6,7 @@ export function providerOfKey(key: string): ProviderId | undefined {
   const value = key.trim();
   if (value.startsWith("sk-ant-")) return "anthropic";
   if (value.startsWith("sk-or-")) return "openrouter";
+  if (value.startsWith("vck_")) return "vercel";
   if (value.startsWith("AIza")) return "google";
   if (value.startsWith("sk-proj-") || value.startsWith("sk-svcacct-")) return "openai";
   return undefined;

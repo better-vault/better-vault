@@ -35,6 +35,7 @@ export const site = {
     "local LLM",
     "Ollama",
     "OpenRouter",
+    "Vercel AI Gateway",
     "Kimi",
     "Mistral",
     "Grok",

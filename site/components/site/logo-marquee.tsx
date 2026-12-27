@@ -4,7 +4,7 @@ import { BrandLogo } from "./brand-logo";
 
 const providers = [
   ["openai", "OpenAI"], ["claude", "Claude"], ["googlegemini", "Gemini"],
-  ["openrouter", "OpenRouter"], ["kimi", "Kimi"], ["deepseek", "DeepSeek"],
+  ["openrouter", "OpenRouter"], ["vercel", "Vercel AI Gateway"], ["kimi", "Kimi"], ["deepseek", "DeepSeek"],
   ["opencode", "OpenCode"], ["ollama", "Ollama"], ["lmstudio", "LM Studio"],
   ["elevenlabs", "ElevenLabs"],
 ] as const;

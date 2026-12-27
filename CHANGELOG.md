@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Vercel AI Gateway** is a new AI provider: one key for hundreds of models from many makers, listed with their real context windows. Add it in Settings → AI providers.
 - **Back**, in blue at the top of the notebook's menu, returns to the page you came from and names it: your vault, your notes or another notebook.
 
 ### Changed

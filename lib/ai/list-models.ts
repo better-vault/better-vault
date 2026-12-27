@@ -5,6 +5,7 @@ import { NVIDIA_URL } from "./providers";
 import { chatGPTAllowed, localProvidersAllowed, parseBaseURL } from "./server-config";
 
 const TIMEOUT = 10_000;
+const VERCEL_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
 
 async function getJson<T>(url: string, headers: Record<string, string> = {}): Promise<T> {
   let response: Response;
@@ -136,6 +137,25 @@ async function listModelIds(
       );
       for (const model of chat)
         if (model.context_length) contextTokens[model.id] = model.context_length;
+      return chat.map((model) => model.id);
+    }
+    case "vercel": {
+      // The model list is public, so the key is checked by asking for its credits.
+      await getJson(`${VERCEL_GATEWAY_URL}/credits`, {
+        authorization: `Bearer ${credentials.apiKey}`,
+      }).catch((error: unknown) => {
+        if (error instanceof Error && error.message.startsWith("401"))
+          throw new Error("401 Vercel AI Gateway did not accept this key.");
+        throw error;
+      });
+      const body = await getJson<{
+        data: { id: string; type?: string; context_window?: number }[];
+      }>(`${VERCEL_GATEWAY_URL}/models`);
+      const chat = body.data.filter(
+        (model) => model.type === "language" && !model.id.endsWith("-batch"),
+      );
+      for (const model of chat)
+        if (model.context_window) contextTokens[model.id] = model.context_window;
       return chat.map((model) => model.id);
     }
     case "kimi": {

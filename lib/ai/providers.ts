@@ -14,6 +14,7 @@ import { createPerplexity } from "@ai-sdk/perplexity";
 import { createXai } from "@ai-sdk/xai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import {
+  createGateway,
   wrapLanguageModel,
   type ImageModel,
   type LanguageModel,
@@ -81,6 +82,8 @@ async function baseLanguageModel(
         appName: "better-vault",
         appUrl: "https://better-vault.dev",
       })(ref.modelId);
+    case "vercel":
+      return createGateway({ apiKey: credentials.apiKey })(ref.modelId);
     case "kimi":
       return createMoonshotAI({ apiKey: credentials.apiKey })(ref.modelId);
     case "mistral":
