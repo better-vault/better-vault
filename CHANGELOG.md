@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-27
+
 ### Added
 
 - **Vercel AI Gateway** is a new AI provider: one key for hundreds of models from many makers, listed with their real context windows. Add it in Settings → AI providers.
@@ -371,7 +373,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - i18next localisation with typed keys, a language registry ready for right-to-left languages, and `npm run i18n:check`.
 - Project documentation: README, AGENTS.md, CLAUDE.md, contributing guide, code of conduct, security policy, issue and pull request templates, and CI.
 
-[Unreleased]: https://github.com/better-vault/better-vault/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/better-vault/better-vault/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/better-vault/better-vault/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/better-vault/better-vault/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/better-vault/better-vault/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/better-vault/better-vault/compare/v0.11.0...v0.12.0
