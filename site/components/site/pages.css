@@ -208,6 +208,57 @@
 .plan-dash { display: block; width: 15px; height: 3px; background: var(--color-night-line); }
 .pricing-faq { padding-top: 101px; padding-bottom: 108px; }
 
+.compare-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 370px);
+  align-items: center;
+  gap: 36px;
+  padding: 36px var(--page-inset) 72px;
+}
+.compare-hero h1 { max-width: 9.6em; font-size: clamp(46px, 5.2vw, 76px); line-height: .96; }
+.compare-hero > div > p { max-width: 27em; margin: 22px 0 27px; font-size: 18.5px; line-height: 1.5; }
+.compare-hero picture { justify-self: end; }
+.compare-hero img { width: auto; max-width: 100%; max-height: 370px; height: auto; }
+.compare-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; font-weight: 600; }
+.compare-actions > a:last-child:hover, .compare-table > p a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.compare-page h2 { font-size: 42px; text-wrap: initial; }
+.compare-page h3 { font-size: 17.5px; font-weight: 600; letter-spacing: -.01em; }
+.compare-answer {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 24px 50px;
+  margin-inline: var(--page-frame);
+  padding: 56px calc(var(--page-inset) - var(--page-frame));
+  border-radius: 33px;
+  background: var(--color-bird-ice);
+  font-size: 18px;
+  line-height: 1.55;
+}
+.compare-answer p { max-width: 34em; }
+.compare-answer p + p { margin-top: 16px; }
+.compare-table { padding: 90px var(--page-inset) 0; }
+.compare-table table { width: 100%; margin-top: 28px; table-layout: fixed; font-size: 16px; line-height: 1.35; }
+.compare-table :is(th, td) { padding: 14px 18px 14px 0; text-align: start; vertical-align: top; }
+.compare-table thead th { padding-top: 0; font-size: 17px; font-weight: 600; }
+.compare-table tbody :is(th, td) { border-top: 1px solid var(--color-line); }
+.compare-table tbody th { font-weight: 400; }
+.compare-table td:nth-child(2) { font-weight: 600; }
+.compare-table td:nth-child(3), .compare-table > p { color: var(--color-site-muted); }
+.compare-table > p { padding-top: 16px; border-top: 1px solid var(--color-line); font-size: 15px; }
+.compare-table > p a { color: var(--color-bird-blue); font-weight: 500; }
+.compare-choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin: 90px var(--page-frame) 0; }
+.compare-choose section { padding: 46px 52px 52px; border-radius: 33px; background: var(--color-surface); }
+.compare-choose section:first-child { background: var(--color-bird-indigo); color: var(--color-white); }
+.compare-choose h2 { font-size: 32px; }
+.compare-choose ul { display: grid; gap: 12px; margin-top: 22px; font-size: 17px; line-height: 1.45; }
+.compare-steps { padding: 90px var(--page-inset) 0; }
+.compare-steps ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 32px; }
+.compare-page :is(.compare-steps, .compare-faq) p { margin-top: 8px; color: var(--color-site-muted); font-size: 16px; line-height: 1.55; }
+.compare-faq { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px 50px; padding: 90px var(--page-inset) 104px; }
+.compare-faq > div > div { padding-block: 20px; border-top: 1px solid var(--color-line); }
+.compare-faq > div > div:first-child { padding-top: 6px; border: 0; }
+.compare-faq p { max-width: 38em; }
+
 .legal-page { font-size: 16px; line-height: 1.7; }
 .legal-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 302px); gap: 30px; min-height: 360px; padding: 23px 58px 23px 69px; }
 .legal-hero picture { display: grid; justify-items: center; }
@@ -271,6 +322,16 @@
   .pricing-comparison { padding: 84px 40px 0; }
   .pricing-comparison h2, .pricing-faq h2 { font-size: 38px; margin-bottom: 16px; }
 
+  .compare-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); padding: 40px 40px 64px; }
+  .compare-page h2 { font-size: 38px; }
+  .compare-answer { grid-template-columns: 1fr; margin-inline: 20px; padding: 44px 40px; }
+  .compare-table, .compare-steps { padding: 76px 40px 0; }
+  .compare-choose { margin: 76px 20px 0; }
+  .compare-choose section { padding: 38px 36px 42px; }
+  .compare-choose h2 { font-size: 28px; }
+  .compare-steps ol { gap: 28px; }
+  .compare-faq { grid-template-columns: 1fr; padding: 76px 40px 88px; }
+
   .legal-hero { grid-template-columns: minmax(0, 1fr) 227px; min-height: 336px; margin-inline: 20px; padding: 30px 40px; }
   .legal-hero h1 { font-size: 58.5px; }
   .legal-summary, .legal-body { grid-template-columns: 143px minmax(0, 1fr); gap: 36px; padding-inline: 40px; }
@@ -326,6 +387,20 @@
   .plugin-agent-permission i::before { width: 18px; height: 18px; }
   .plugin-access, .pricing-faq { padding: 60px 20px 67px; }
   .plugin-access dl > div { grid-template-columns: 1fr; gap: 4px; padding-block: 16px; }
+
+  .compare-hero { grid-template-columns: 1fr; gap: 30px; padding: 24px 20px 48px; }
+  .compare-hero h1 { font-size: clamp(38px, 11.2vw, 46px); }
+  .compare-hero picture { justify-self: center; }
+  .compare-hero img { max-height: 260px; }
+  .compare-page h2 { font-size: 32px; }
+  .compare-answer { margin-inline: 12px; padding: 32px 24px; font-size: 17px; }
+  .compare-table, .compare-steps { padding: 60px 20px 0; }
+  .compare-table table { font-size: 15px; }
+  .compare-table :is(th, td) { padding-inline-end: 10px; overflow-wrap: break-word; }
+  .compare-choose { grid-template-columns: 1fr; gap: 12px; margin: 60px 12px 0; }
+  .compare-choose section { padding: 30px 24px 34px; }
+  .compare-steps ol { grid-template-columns: 1fr; gap: 24px; }
+  .compare-faq { padding: 60px 20px 68px; }
 
   .pricing-intro { padding: 24px 20px 0; text-align: start; }
   .pricing-intro h1 { font-size: 44px; line-height: .95; text-wrap: initial; }

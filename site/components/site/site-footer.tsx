@@ -48,7 +48,9 @@ const footerLinks = [
   {
     title: "About",
     links: [
-      ["vs NotebookLM", "/docs/comparison"],
+      ["NotebookLM alternative", "/notebooklm-alternative"],
+      ["Run it locally", "/local-notebooklm"],
+      ["vs Open Notebook", "/vs/open-notebook"],
       ["FAQ", "/docs/faq"],
       ["Privacy", "/privacy"],
       ["Terms", "/terms"],

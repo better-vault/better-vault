@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - When a bot wants to change something, its card shows the thing itself: a note, new lines on a note, a day of the calendar, the bot as it will look, or skills. The button says what happens (**Save note**, **Add event**), the eye opens the whole text to read first, several changes of one kind take one answer, and a finished card opens what was made. What a bot read is one quiet line that opens to the list.
 - The sidebar is calmer: one row for each page, the vaults as plain rows under them with **New vault** beside their title, and your profile at the foot, which opens Settings. A vault you choose shows its pinned notebooks, and the whole sidebar folds to a column of icons.
 - The page beside the sidebar is a panel with rounded corners and a soft edge, on every page of the vault, and Home's toolbar has round buttons and no line above the path at the bottom.
+- Website: pages that answer what people search for, [the open-source NotebookLM alternative](https://www.better-vault.dev/notebooklm-alternative), running it locally and better-vault next to Open Notebook, a comparison with NotebookLM brought up to date, and titles that say what each page is about.
 - When an answer fails, the chat shows Nib, what went wrong and Try again on the page itself, without a box round them.
 
 ### Fixed

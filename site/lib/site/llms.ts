@@ -1,5 +1,6 @@
 import type { Item as TreeItem, Node as TreeNode } from "fumadocs-core/page-tree";
 import { faq } from "@/lib/site/copy";
+import { comparePages } from "@/lib/site/compare";
 import { absoluteUrl, site } from "@/lib/site/config";
 import { source } from "@/lib/source";
 
@@ -34,7 +35,7 @@ const KEY_FACTS = [
   "Sources: PDF, Word, Excel, PowerPoint, EPUB, Markdown, CSV and other text files, web pages and YouTube transcripts.",
   "Agents: the desktop app's MCP server lets agents such as Claude Code use notebooks, notes, skills, the calendar and more, and build sandboxed plugins (Creator mode).",
   "Chat answers cite numbered passages from the user's sources; Web mode uses the provider's built-in web search.",
-  "Studio tools: Audio Overview, Report, Flashcards, Quiz, Data table, Mind map (plus 11 diagram kinds), Slide deck, Infographic, Anatomy, Whiteboard, Canvas and Notes.",
+  "Studio tools: Audio Overview, Report, Flashcards, Quiz, Data table, Mind map (plus 11 diagram kinds), Source compare, Slide deck, Infographic, Anatomy, Artifacts, Whiteboard and Canvas.",
   "Notes: Obsidian-style Markdown notes with [[links]], backlinks and a graph; bots that read notebooks, notes and the calendar and ask before changing anything; sandboxed plugins (Studio tools, mods, themes) from a reviewed gallery.",
   "Local-first: notebooks are stored on the device (IndexedDB in the browser, SQLite in the desktop app); no account needed. An optional plan (Dodo Payments) adds Better Vault AI, cloud storage and skill and plugin sync.",
   "Audio Overviews: two hosts discuss the sources, spoken with ElevenLabs voices. No video overviews.",
@@ -52,6 +53,12 @@ export function llmsIndex(): string {
     "## Key facts",
     "",
     ...KEY_FACTS.map((fact) => `- ${fact}`),
+    "",
+    "## Compared with others",
+    "",
+    ...comparePages.map(
+      (page) => `- [${page.title}](${absoluteUrl(page.path)}): ${page.metaDescription}`,
+    ),
   ];
 
   const walk = (nodes: TreeNode[]): void => {

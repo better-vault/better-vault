@@ -64,7 +64,7 @@ export function LandingClosing() {
       <section id="compare" className="landing-split" aria-labelledby="compare-title">
         <div>
           <h2 id="compare-title" className="site-display">{title}</h2>
-          <p>{description}</p>
+          <p>{description} <Link href="/notebooklm-alternative">See the whole comparison</Link></p>
         </div>
         <table aria-label="better-vault compared with NotebookLM">
           <thead><tr><th scope="col"><span className="sr-only">Feature</span></th><th scope="col">better-vault</th><th scope="col">NotebookLM</th></tr></thead>

@@ -20,6 +20,8 @@ export const art = {
   "nib-plugin-blocks": { file: "nib-plugin-blocks.webp", width: 1284, height: 617 },
   "nib-workbench": { file: "nib-workbench.webp", width: 1284, height: 875 },
   "nib-guarding-key": { file: "nib-guarding-key.webp", width: 894, height: 1058 },
+  "nib-reading": { file: "nib-reading.webp", width: 942, height: 910 },
+  "nib-thinking": { file: "nib-thinking.webp", width: 808, height: 1000 },
   "nib-terms": { file: "nib-terms.webp", width: 850, height: 1000 },
   "nib-download": { file: "nib-download.webp", width: 1284, height: 773 },
   "scene-desktop-vault": { file: "scene-desktop-vault.webp", width: 2400, height: 1033 },

@@ -1,5 +1,6 @@
 import { listPlugins } from "@/lib/site/plugins";
 import type { MetadataRoute } from "next";
+import { comparePages } from "@/lib/site/compare";
 import { absoluteUrl } from "@/lib/site/config";
 import { lastModifiedByFile } from "@/lib/site/last-modified";
 import { source } from "@/lib/source";
@@ -11,7 +12,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const privacy = "app/(home)/privacy/page.tsx";
   const terms = "app/(home)/terms/page.tsx";
   const pricing = "app/(home)/pricing/page.tsx";
-  const dates = lastModifiedByFile(["content/docs", home, download, privacy, terms, pricing]);
+  const compare = "lib/site/compare.ts";
+  const dates = lastModifiedByFile([
+    "content/docs",
+    home,
+    download,
+    privacy,
+    terms,
+    pricing,
+    compare,
+  ]);
   const entry = (url: string, file: string) => {
     const lastModified = dates.get(file);
     return lastModified ? { url: absoluteUrl(url), lastModified } : { url: absoluteUrl(url) };
@@ -20,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     entry("/", home),
     entry("/download", download),
+    ...comparePages.map((page) => entry(page.path, compare)),
     { url: absoluteUrl("/plugins") },
     ...(await listPlugins()).map((plugin) => ({
       url: absoluteUrl(`/plugins/${plugin.id}`),
