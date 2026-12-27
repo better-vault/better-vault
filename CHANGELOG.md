@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- A new chat starts with three suggested questions instead of four, on a shelf on top of the prompt, so the page keeps its room and the questions sit where you write.
 - When an answer fails, the chat shows Nib, what went wrong and Try again on the page itself, without a box round them.
 
 ## [0.14.0] - 2026-12-15

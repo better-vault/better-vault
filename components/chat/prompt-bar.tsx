@@ -23,6 +23,7 @@ import { useSkills } from "@/lib/db/skills";
 import { useNavigate } from "react-router";
 import { useChatSession } from "./chat-provider";
 import { ComposerModelPicker } from "./composer-model-picker";
+import { SuggestionShelf } from "./suggestion-shelf";
 
 /** The prompt at the bottom of the notebook: question, mode, model and send. */
 export function PromptBar() {
@@ -51,6 +52,13 @@ export function PromptBar() {
   const needsSource = mode === "sources" && selected === 0;
   const status: PromptState = chat.status === "ready" ? "idle" : chat.status;
 
+  const ask = (text: string) => {
+    setTab("chat");
+    chat.send(text).catch((error: unknown) => {
+      toast.error(t("error", { error: error instanceof Error ? error.message : String(error) }));
+    });
+  };
+
   return (
     <div
       data-bv="prompt"
@@ -75,12 +83,7 @@ export function PromptBar() {
               toast(t("noSources"));
               return;
             }
-            setTab("chat");
-            chat.send(text).catch((error: unknown) => {
-              toast.error(
-                t("error", { error: error instanceof Error ? error.message : String(error) }),
-              );
-            });
+            ask(text);
           }}
         >
           <Prompt.Banner open={settings !== undefined && !model}>
@@ -89,6 +92,10 @@ export function PromptBar() {
               {t("setup.action")}
             </Prompt.BannerAction>
           </Prompt.Banner>
+          <SuggestionShelf
+            open={model !== null && chat.messages.length === 0 && selected > 0}
+            onAsk={ask}
+          />
           <Prompt.Field>
             <Prompt.Textarea
               placeholder={t(`placeholder.${mode}`)}

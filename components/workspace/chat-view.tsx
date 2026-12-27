@@ -1,4 +1,4 @@
-import { Book02Icon, Idea01Icon } from "@hugeicons/core-free-icons";
+import { Book02Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -12,8 +12,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSettings } from "@/lib/db/settings";
 import { useSources } from "@/lib/db/sources";
 import { useWorkspace } from "./workspace-context";
-
-const SUGGESTIONS = ["summary", "questions", "terms", "plan"] as const;
 
 /** The conversation with the notebook. */
 export function ChatView() {
@@ -98,9 +96,9 @@ export function ChatView() {
   );
 }
 
+/** Before the first question; the prompt holds a few to start with. */
 function EmptyChat() {
   const { t } = useTranslation("chat");
-  const chat = useChatSession();
   const { notebook, setAddSourceOpen } = useWorkspace();
   const sources = useSources(notebook.id);
   const selected = sources?.filter((source) => source.selected).length ?? 0;
@@ -112,33 +110,14 @@ function EmptyChat() {
         pose="fetch"
         title={t("empty.title")}
         text={selected === 0 ? t("empty.noSources") : t("empty.body", { count: selected })}
-        className="min-h-full pb-48"
+        className="min-h-full pb-56"
       >
         {selected === 0 ? (
           <Button size="lg" onClick={() => setAddSourceOpen(true)}>
             <Icon icon={Book02Icon} />
             {t("addSource")}
           </Button>
-        ) : (
-          SUGGESTIONS.map((key) => (
-            <Button
-              key={key}
-              shape="pill"
-              variant="outline"
-              disabled={chat.status === "submitted" || chat.status === "streaming"}
-              onClick={() =>
-                chat
-                  .send(t(`empty.suggestions.${key}`))
-                  .catch((error: unknown) =>
-                    toast.error(error instanceof Error ? error.message : String(error)),
-                  )
-              }
-            >
-              <Icon icon={Idea01Icon} size={16} className="text-chart-4" />
-              {t(`empty.suggestions.${key}`)}
-            </Button>
-          ))
-        )}
+        ) : null}
       </NibEmpty>
     </ScrollArea>
   );

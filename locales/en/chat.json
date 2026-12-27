@@ -33,9 +33,9 @@
     "noSources": "Nib answers from your sources and shows the passage. Add a source, or switch to Web.",
     "suggestions": {
       "summary": "Summarize the key ideas",
-      "questions": "What questions do these sources answer?",
-      "terms": "Explain the most important terms",
-      "plan": "Make a study plan from these sources"
+      "terms": "Explain the key terms",
+      "plan": "Make a study plan",
+      "label": "Questions to start with"
     }
   },
   "sources": {
