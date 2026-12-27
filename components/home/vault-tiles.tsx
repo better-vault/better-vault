@@ -44,6 +44,9 @@ export function kindIcon(kind: FileKind): IconSvgElement {
     : kindIcons[kind as keyof typeof kindIcons];
 }
 
+/** The brand mark of a kind of file, if it has one. */
+export const kindMark = (kind: FileKind): string | undefined => marks[kind];
+
 /** A round badge for one kind of file: its brand mark on white, or its icon on ink. */
 export function KindBadge({
   kind,

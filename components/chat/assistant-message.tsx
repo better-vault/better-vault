@@ -1,14 +1,13 @@
-import { Globe02Icon, RepeatIcon } from "@hugeicons/core-free-icons";
+import { RepeatIcon } from "@hugeicons/core-free-icons";
 import { getToolName, isToolUIPart } from "ai";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "@/components/icon";
 import { Message } from "@/components/panelui/message";
-import { sourceFormatIcons } from "@/components/sources/source-format";
 import { sourceFormatOf } from "@/lib/sources/formats";
+import { sourceReferences } from "@/lib/chat/references";
 import type { ChatMessage, PassageRef } from "@/lib/chat/types";
-import { cleanText } from "@/lib/grounding/clean";
-import { citedNumbers, stripCitations } from "@/lib/grounding/passages";
+import { stripCitations } from "@/lib/grounding/passages";
 
 const hostOf = (url: string) => {
   try {
@@ -21,6 +20,7 @@ import { AnswerAvatar } from "@/components/bot/answer-avatar";
 import { FileApprovalCard } from "@/components/files/file-approval-card";
 import type { BotAvatar as BotLook } from "@/lib/db/types";
 import { AnswerReferences, SearchStatus, type Reference } from "./answer-references";
+import { LitSourceProvider } from "./lit-source";
 import { Markdown } from "./markdown";
 import { isVisualPart, VisualPart } from "./visual/visual-part";
 
@@ -91,7 +91,7 @@ export function AssistantMessage({
           numbers: [],
           title: part.title || host,
           place: host,
-          icon: Globe02Icon,
+          format: "web",
           href: part.url,
         });
       }
@@ -113,108 +113,83 @@ export function AssistantMessage({
     };
   }, [message.parts, streaming, text]);
 
-  // Notebook sources: the ones the answer cites, with their numbers; else every one it was given.
-  const notebook = useMemo(() => {
-    const cited = new Set(citedNumbers(text));
-    const bySource = new Map<string, { first: PassageRef; numbers: number[] }>();
-    const read = new Set(passages.map((passage) => passage.sourceId));
-    const citedPassages = passages.filter((passage) => cited.has(passage.n));
-    for (const passage of citedPassages.length > 0 ? citedPassages : passages) {
-      const entry = bySource.get(passage.sourceId);
-      if (entry) {
-        if (cited.has(passage.n)) entry.numbers.push(passage.n);
-      } else {
-        bySource.set(passage.sourceId, {
-          first: passage,
-          numbers: cited.has(passage.n) ? [passage.n] : [],
-        });
-      }
-    }
-    const references = [...bySource.values()].map<Reference>(({ first, numbers }) => ({
-      key: first.sourceId,
-      numbers: numbers.sort((a, b) => a - b),
-      title: first.title,
-      place: tSources(`formats.${sourceFormatOf(first)}`),
-      // Snippets saved with older answers may hold characters no font can draw.
-      snippet: cleanText(first.snippet),
-      icon: sourceFormatIcons[sourceFormatOf(first)],
-      onOpen: () => onOpenPassage(first),
-    }));
-    return { references, read: read.size };
-  }, [passages, text, tSources, onOpenPassage]);
-
-  const showNotebook = notebook.read > 0 && !streaming;
-  const showWeb = message.metadata?.mode === "web" && web.references.length > 0 && !streaming;
-  const summary = [
-    showNotebook ? t("sources.read", { count: notebook.read }) : "",
-    showWeb ? t("sources.searched", { count: web.references.length }) : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const notebook = useMemo(
+    () =>
+      sourceReferences(text, passages).map<Reference>(({ passage, numbers }) => ({
+        key: passage.sourceId,
+        numbers,
+        title: passage.title,
+        place: tSources(`formats.${sourceFormatOf(passage)}`),
+        format: sourceFormatOf(passage),
+        onOpen: () => onOpenPassage(passage),
+      })),
+    [passages, text, tSources, onOpenPassage],
+  );
+  const references = streaming
+    ? []
+    : [...notebook, ...(message.metadata?.mode === "web" ? web.references : [])];
 
   const answer = (
-    <Message from="assistant" streaming={streaming && text !== ""}>
-      <Message.Content className="gap-3">
-        {message.metadata?.mode === "web" && web.searching ? (
-          <SearchStatus
-            label={
-              web.query ? t("sources.searchingFor", { query: web.query }) : t("sources.searching")
-            }
-          />
-        ) : null}
-        {text || hasVisual ? (
-          <Message.Bubble>
-            <Message.BubbleContent className="flex flex-col gap-3">
-              {blocks.map((block, at) =>
-                block.kind === "file" ? null : block.kind === "text" ? (
-                  <Markdown
-                    key={at}
-                    text={block.text}
-                    passages={passages}
-                    onCite={onOpenPassage}
-                    bare
-                  />
-                ) : isToolUIPart(block.part) ? (
-                  <VisualPart key={block.part.toolCallId} part={block.part} />
-                ) : null,
-              )}
-            </Message.BubbleContent>
-          </Message.Bubble>
-        ) : streaming && !web.searching ? (
-          <Message.Status>
-            {passages.length > 0 ? t("status.reading") : t("status.thinking")}
-          </Message.Status>
-        ) : null}
-        {files.map((part) => (
-          <FileApprovalCard
-            key={part.toolCallId}
-            part={part}
-            onAnswer={(approved) => onAnswerFile?.(part.toolCallId, approved) ?? Promise.resolve()}
-          />
-        ))}
-        {text && (showNotebook || showWeb) ? (
-          <AnswerReferences
-            notebook={showNotebook ? notebook.references : []}
-            web={showWeb ? web.references : []}
-            summary={summary}
-          />
-        ) : null}
-        {!streaming && text ? (
-          <Message.Actions aria-label={t("actions.label")} reveal={isLast ? "always" : "hover"}>
-            <Message.Action
-              label={t("actions.copy")}
-              copiedLabel={t("actions.copied")}
-              copy={() => stripCitations(text)}
+    <LitSourceProvider>
+      <Message from="assistant" streaming={streaming && text !== ""}>
+        <Message.Content className="gap-3">
+          {message.metadata?.mode === "web" && web.searching ? (
+            <SearchStatus
+              label={
+                web.query ? t("sources.searchingFor", { query: web.query }) : t("sources.searching")
+              }
             />
-            {isLast ? (
-              <Message.Action label={t("actions.retry")} onClick={onRetry}>
-                <Icon icon={RepeatIcon} />
-              </Message.Action>
-            ) : null}
-          </Message.Actions>
-        ) : null}
-      </Message.Content>
-    </Message>
+          ) : null}
+          {text || hasVisual ? (
+            <Message.Bubble>
+              <Message.BubbleContent className="flex flex-col gap-3">
+                {blocks.map((block, at) =>
+                  block.kind === "file" ? null : block.kind === "text" ? (
+                    <Markdown
+                      key={at}
+                      text={block.text}
+                      passages={passages}
+                      onCite={onOpenPassage}
+                      bare
+                    />
+                  ) : isToolUIPart(block.part) ? (
+                    <VisualPart key={block.part.toolCallId} part={block.part} />
+                  ) : null,
+                )}
+              </Message.BubbleContent>
+            </Message.Bubble>
+          ) : streaming && !web.searching ? (
+            <Message.Status>
+              {passages.length > 0 ? t("status.reading") : t("status.thinking")}
+            </Message.Status>
+          ) : null}
+          {files.map((part) => (
+            <FileApprovalCard
+              key={part.toolCallId}
+              part={part}
+              onAnswer={(approved) =>
+                onAnswerFile?.(part.toolCallId, approved) ?? Promise.resolve()
+              }
+            />
+          ))}
+          {text ? <AnswerReferences references={references} /> : null}
+          {!streaming && text ? (
+            <Message.Actions aria-label={t("actions.label")} reveal={isLast ? "always" : "hover"}>
+              <Message.Action
+                label={t("actions.copy")}
+                copiedLabel={t("actions.copied")}
+                copy={() => stripCitations(text)}
+              />
+              {isLast ? (
+                <Message.Action label={t("actions.retry")} onClick={onRetry}>
+                  <Icon icon={RepeatIcon} />
+                </Message.Action>
+              ) : null}
+            </Message.Actions>
+          ) : null}
+        </Message.Content>
+      </Message>
+    </LitSourceProvider>
   );
   if (avatar === undefined || avatar === null) return answer;
   // The character sits beside the answer, at its top, as in messaging apps;

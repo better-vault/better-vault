@@ -28,7 +28,7 @@ The repository holds the app, the website and a desktop shell. The **app** is th
 - **Bottom centre, in the Chat tab only:** the **prompt bar** (Panel `Prompt`) with the model picker and the Sources/Web switch. It does not appear over the Sources or Studio views.
 - Choosing a tool closes the Studio sheet and opens the tool's Panel `Dialog`. Choosing an output closes the sheet, switches to the Studio tab and shows its viewer.
 - **Rule: a choice in a sheet that opens a dialog closes the sheet first.** Such dialogs are rendered outside the sheet (workspace state in `components/workspace/workspace-context.tsx`, or beside the `<Sheet>`), because closing a sheet unmounts its content.
-- Each assistant answer cites passages with small numbered marks (`components/chat/citation.tsx`, a preview card on hover or focus) and lists its references as footnotes under the answer (`components/chat/answer-references.tsx`), for notebook sources and web results alike.
+- Each assistant answer cites passages with small numbered marks (`components/chat/citation.tsx`, a preview card on hover or focus) and shows its sources as cards under the answer (`components/chat/answer-references.tsx`), notebook sources and web results alike: each looks like what it is and carries the answer's own numbers, and pointing at a card or a number lights the other (`components/chat/lit-source.tsx`). The chat's cards (sources, files, changes waiting for an OK) share the pictures and surface in `components/chat/card-art.tsx`: no borders and no rules.
 
 ## Decisions (do not change without discussing first)
 
