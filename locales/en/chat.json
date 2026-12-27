@@ -133,7 +133,7 @@
     "writing": "Writing…",
     "make": "Make it",
     "notNow": "Not now",
-    "saved": "Saved in your vault",
+    "saved": "saved in your vault",
     "download": "Download",
     "showInVault": "Show in Vault",
     "declined": "Not made",
@@ -145,14 +145,16 @@
     "sheets_other": "{{count}} sheets",
     "formats": {
       "pdf": "PDF",
-      "docx": "Word document",
-      "xlsx": "Excel spreadsheet",
-      "pptx": "PowerPoint presentation",
+      "docx": "Word",
+      "xlsx": "Excel",
+      "pptx": "PowerPoint",
       "csv": "CSV",
       "md": "Markdown",
       "html": "Web page",
       "txt": "Text",
       "json": "JSON"
-    }
+    },
+    "downloaded": "Downloaded",
+    "separator": ", "
   }
 }

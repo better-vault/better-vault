@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - A new chat starts with three suggested questions instead of four, on a shelf on top of the prompt, so the page keeps its room and the questions sit where you write.
 - The sources behind an answer are cards under it instead of a folded list. Each looks like what it is (a page, slides, a web page, a video) with the passage used marked in blue, and carries the same numbers as the answer: point at a card and its numbers light up in the text, and the other way round.
+- A file the AI makes is one row in the chat: a sheet of paper with the format's badge, whose lines fill in while it is written, then **Make it** or **Not now**, and **Download** once it is saved.
 - When an answer fails, the chat shows Nib, what went wrong and Try again on the page itself, without a box round them.
 
 ## [0.14.0] - 2026-12-15

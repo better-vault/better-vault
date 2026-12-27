@@ -1,23 +1,26 @@
-import { CheckmarkCircle02Icon, Download01Icon, FolderOpenIcon } from "@hugeicons/core-free-icons";
-import { useState } from "react";
+import { Download01Icon, FolderOpenIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { KindBadge } from "@/components/home/vault-tiles";
+import { ArtBadge, CardArt, WrittenSheet } from "@/components/chat/card-art";
+import { CardButton, ChatCard, type ChatCardState } from "@/components/chat/chat-card";
 import { Icon } from "@/components/icon";
-import { Button } from "@/components/panelui/button";
 import type { ChatMessage } from "@/lib/chat/types";
 import { downloadVaultFile } from "@/lib/db/files";
 import { store } from "@/lib/db/store";
 import { fileNameFor } from "@/lib/files/build";
 import { fileKindOf } from "@/lib/files/kinds";
 import type { CreateFileInput, CreateFileOutput } from "@/lib/files/tools";
-import { cn } from "@/lib/utils";
 
 type ToolPart = Extract<ChatMessage["parts"][number], { toolCallId: string }>;
 
+/** How long the button says "Downloaded". */
+const DOWNLOADED_MS = 2000;
+
 /**
- * A file the AI wants to make, in the chat and in bot threads: its name and
- * kind, then Make it / Not now. Once made, it can be downloaded or found in
+ * A file the AI makes, in the chat and in bot threads: a sheet of paper with
+ * the format's badge. Its lines fill in while the file is written; then it
+ * asks (Make it / Not now), and once saved it can be downloaded or found in
  * the Vault.
  */
 export function FileApprovalCard({
@@ -29,9 +32,15 @@ export function FileApprovalCard({
 }) {
   const { t } = useTranslation("chat");
   const navigate = useNavigate();
-  const [busy, setBusy] = useState<boolean | null>(null);
+  const [answering, setAnswering] = useState<"make" | "decline" | null>(null);
+  const [downloaded, setDownloaded] = useState(false);
+  useEffect(() => {
+    if (!downloaded) return;
+    const timer = setTimeout(() => setDownloaded(false), DOWNLOADED_MS);
+    return () => clearTimeout(timer);
+  }, [downloaded]);
+
   const input = (part.input ?? {}) as Partial<CreateFileInput>;
-  const streaming = part.state === "input-streaming";
   const pending = part.state === "input-available";
   const output =
     part.state === "output-available"
@@ -41,95 +50,102 @@ export function FileApprovalCard({
         : null;
   const format = input.format ?? "pdf";
   const name = input.name ? fileNameFor({ name: input.name, format }) : "";
-  const kind = fileKindOf(name || `file.${format}`);
-  const detail = [
+  const separator = t("files.separator");
+  const facts = [
     t(`files.formats.${format}`),
     input.slides?.length ? t("files.slides", { count: input.slides.length }) : "",
     input.sheets?.length ? t("files.sheets", { count: input.sheets.length }) : "",
     input.folder ? t("files.inFolder", { folder: input.folder }) : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].filter(Boolean);
+
+  const state: Exclude<ChatCardState, "done"> = output
+    ? output.ok
+      ? "ready"
+      : output.error
+        ? "failed"
+        : "declined"
+    : pending && answering !== "make"
+      ? "ask"
+      : "doing";
+  const detail = {
+    doing: t("files.writing"),
+    ask: facts.join(separator),
+    ready: [t(`files.formats.${format}`), t("files.saved")].join(separator),
+    failed: output && !output.ok ? t("files.failed", { error: output.error ?? "" }) : "",
+    declined: t("files.declined"),
+  }[state];
 
   const answer = async (approved: boolean) => {
-    setBusy(approved);
+    setAnswering(approved ? "make" : "decline");
     try {
       await onAnswer(approved);
     } finally {
-      setBusy(null);
+      setAnswering(null);
     }
   };
 
   const download = async () => {
     if (!output?.ok) return;
     const file = await store().getFile(output.fileId);
-    if (file) await downloadVaultFile(file);
+    if (!file) return;
+    await downloadVaultFile(file);
+    setDownloaded(true);
   };
 
   return (
-    <div className="flex w-full max-w-md flex-col gap-3 rounded-2xl border bg-card p-3.5">
-      <span className="text-xs text-muted-foreground">
-        {pending || streaming ? t("files.needsOk") : t("files.title")}
-      </span>
-      <div className="flex items-center gap-3">
-        <span className="relative flex h-14 w-11 shrink-0 items-end justify-start rounded-md bg-(--vault-sheet) p-1 shadow-sm ring-1 ring-border">
-          <KindBadge kind={kind} className="size-6" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className={cn("truncate text-[0.9375rem] font-medium", streaming && "animate-pulse")}>
-            {name || t("files.writing")}
-          </p>
-          <p className="truncate text-sm text-muted-foreground">{detail}</p>
-        </div>
-      </div>
-      {pending ? (
-        <div className="flex gap-2">
-          <Button
-            size="sm"
-            shape="pill"
-            disabled={busy !== null}
-            aria-busy={busy === true}
-            onClick={() => void answer(true)}
-          >
-            {t("files.make")}
-          </Button>
-          <Button
-            size="sm"
-            shape="pill"
-            variant="outline"
-            disabled={busy !== null}
-            onClick={() => void answer(false)}
-          >
-            {t("files.notNow")}
-          </Button>
-        </div>
-      ) : output ? (
-        output.ok ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="me-auto flex items-center gap-1.5 text-sm">
-              <Icon icon={CheckmarkCircle02Icon} size={15} />
-              {t("files.saved")}
-            </span>
-            <Button size="sm" shape="pill" variant="outline" onClick={() => void download()}>
-              <Icon icon={Download01Icon} size={15} />
-              {t("files.download")}
-            </Button>
-            <Button
-              size="sm"
-              shape="pill"
-              variant="outline"
+    <ChatCard
+      role="group"
+      aria-label={state === "ask" ? t("files.needsOk") : t("files.title")}
+      state={state}
+      name={name || t("files.title")}
+      detail={detail}
+      art={
+        <CardArt>
+          <WrittenSheet className="@max-md:h-40" />
+          <ArtBadge kind={fileKindOf(name || `file.${format}`)} />
+        </CardArt>
+      }
+      actions={
+        state === "ask" ? (
+          <>
+            <CardButton
+              look="text"
+              disabled={answering !== null}
+              onClick={() => void answer(false)}
+            >
+              {t("files.notNow")}
+            </CardButton>
+            <CardButton look="main" disabled={answering !== null} onClick={() => void answer(true)}>
+              {t("files.make")}
+            </CardButton>
+          </>
+        ) : state === "ready" ? (
+          <>
+            <CardButton
+              look="icon"
+              aria-label={t("files.showInVault")}
+              title={t("files.showInVault")}
               onClick={() => navigate("/?view=vault")}
             >
-              <Icon icon={FolderOpenIcon} size={15} />
-              {t("files.showInVault")}
-            </Button>
-          </div>
-        ) : (
-          <p className={cn("text-sm", output.error ? "text-destructive" : "text-muted-foreground")}>
-            {output.error ? t("files.failed", { error: output.error }) : t("files.declined")}
-          </p>
-        )
-      ) : null}
-    </div>
+              <Icon icon={FolderOpenIcon} size={17} />
+            </CardButton>
+            {downloaded ? (
+              <span
+                role="status"
+                className="flex h-9 items-center gap-1.75 ps-2.75 pe-3.5 text-sm font-medium text-success"
+              >
+                <Icon icon={Tick02Icon} size={17} />
+                {t("files.downloaded")}
+              </span>
+            ) : (
+              <CardButton look="main" className="ps-2.75" onClick={() => void download()}>
+                <Icon icon={Download01Icon} size={17} />
+                {t("files.download")}
+              </CardButton>
+            )}
+          </>
+        ) : null
+      }
+    />
   );
 }

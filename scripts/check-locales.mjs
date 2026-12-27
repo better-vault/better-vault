@@ -43,7 +43,7 @@ function expectedKeys(sourceKeys, language) {
  * and strings made only of placeholders and punctuation.
  */
 const ALLOWED_SAME =
-  /^(?:[\s\d{}()[\].,:;·/×%+\-–—…"'«»“”]|\{\{\w+\}\})*$|^(?:better-vault|Better Vault AI|Nib|ChatGPT|MCP|Pro|Max|Geist|DNA|PDF|CSV|TSV|JSON|XML|YAML|HTML|Markdown|PowerPoint|model-id|meeting-notes|npx .*|.*\(\.\w+\))$/;
+  /^(?:[\s\d{}()[\].,:;·/×%+\-–—…"'«»“”]|\{\{\w+\}\})*$|^(?:better-vault|Better Vault AI|Nib|ChatGPT|MCP|Pro|Max|Geist|DNA|PDF|CSV|TSV|JSON|XML|YAML|HTML|Markdown|Word|Excel|PowerPoint|model-id|meeting-notes|npx .*|.*\(\.\w+\))$/;
 
 function flatten(value, prefix = "", out = {}) {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {

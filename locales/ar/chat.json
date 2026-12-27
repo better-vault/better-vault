@@ -169,14 +169,16 @@
     "sheets_other": "{{count}} ورقة",
     "formats": {
       "pdf": "PDF",
-      "docx": "مستند Word",
-      "xlsx": "جدول Excel",
-      "pptx": "عرض PowerPoint",
+      "docx": "Word",
+      "xlsx": "Excel",
+      "pptx": "PowerPoint",
       "csv": "CSV",
       "md": "Markdown",
       "html": "صفحة ويب",
       "txt": "نص",
       "json": "JSON"
-    }
+    },
+    "downloaded": "نُزِّل",
+    "separator": "، "
   }
 }

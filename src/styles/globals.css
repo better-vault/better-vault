@@ -372,6 +372,32 @@ html[data-window-controls]
       transition: none;
     }
   }
+  /* A chat card's picture while the thing is being made: the lines on its page fill in
+     (components/chat/chat-card.tsx). */
+  [data-state="doing"] [data-line] {
+    transform-origin: left;
+    animation: card-line 1.6s ease-in-out infinite;
+  }
+  [data-state="doing"]:dir(rtl) [data-line] {
+    transform-origin: right;
+  }
+  [data-state="doing"] [data-line]:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  [data-state="doing"] [data-line]:nth-child(3) {
+    animation-delay: 300ms;
+  }
+  [data-state="doing"] [data-line]:nth-child(4) {
+    animation-delay: 450ms;
+  }
+  [data-state="doing"] [data-line]:nth-child(5) {
+    animation-delay: 600ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-state="doing"] [data-line] {
+      animation: none;
+    }
+  }
   .note-tab {
     @apply flex h-9 max-w-52 shrink-0 items-center gap-1 rounded-xl px-2.5 text-sm text-muted-foreground transition-colors;
   }
@@ -582,6 +608,15 @@ html[data-window-controls]
   unicode-range: U+300-301, U+303;
 }
 
+@keyframes card-line {
+  0% {
+    transform: scaleX(0.1);
+  }
+  55%,
+  100% {
+    transform: scaleX(1);
+  }
+}
 @keyframes cm-md-menu-in {
   from {
     opacity: 0;
