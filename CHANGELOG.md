@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- When an answer fails, the chat shows Nib, what went wrong and Try again on the page itself, without a box round them.
+
 ## [0.14.0] - 2026-12-15
 
 ### Added

@@ -80,7 +80,7 @@ export function ChatView() {
           </Message>
         ) : null}
         {chat.status === "error" && chat.error ? (
-          <div role="alert" className="rounded-2xl bg-muted/60">
+          <div role="alert">
             <NibEmpty
               pose={navigator.onLine ? "puzzled" : "sleep"}
               size="s"
