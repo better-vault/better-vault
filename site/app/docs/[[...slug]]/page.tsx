@@ -134,7 +134,7 @@ export async function generateMetadata({
   if (!page) notFound();
 
   const url = absoluteUrl(page.url);
-  const title = page.data.title;
+  const title = page.data.searchTitle ?? page.data.title;
   const description = page.data.description ?? site.description;
   const ogImage = ogImageUrl(slug, title, page.data.description);
   const modified = docsLastModified(page.path);

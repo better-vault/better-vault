@@ -6,7 +6,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { buttonVariants } from "@/components/panelui/button";
 import { PluginIcon } from "@/components/site/plugins/plugin-icon";
 import { art } from "@/lib/site/art";
-import { absoluteUrl } from "@/lib/site/config";
+import { JsonLd, breadcrumbs } from "@/components/site/json-ld";
+import { absoluteUrl, site } from "@/lib/site/config";
 import { pluginCovers, pluginShot } from "@/lib/site/plugin-pictures";
 import {
   avatarUrl,
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const plugin = await getPlugin((await params).id);
   if (!plugin) return { title: "Plugin" };
   return {
-    title: `${plugin.name} plugin`,
+    title: { absolute: `${plugin.name}, a plugin for ${site.name}` },
     description: plugin.description.slice(0, 160),
     alternates: { canonical: absoluteUrl(`/plugins/${plugin.id}`) },
   };
@@ -45,6 +46,9 @@ export default async function PluginPage({ params }: Props) {
 
   return (
     <main className="flex flex-1 flex-col px-6 pt-12 pb-20 sm:pt-20">
+      <JsonLd
+        graph={[breadcrumbs([["Plugins", "/plugins"], [plugin.name, `/plugins/${plugin.id}`]])]}
+      />
       <article className="mx-auto flex w-full max-w-3xl flex-col gap-8">
         <Link
           href="/plugins"

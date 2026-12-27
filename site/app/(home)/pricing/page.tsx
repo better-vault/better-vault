@@ -1,19 +1,19 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { BentoCard } from "@/components/site/bento-card";
 import { Faq, faqSchema } from "@/components/site/faq";
+import { JsonLd, breadcrumbs } from "@/components/site/json-ld";
 import { PlanCard } from "@/components/site/plan-card";
-import { absoluteUrl } from "@/lib/site/config";
+import { pageMetadata } from "@/lib/site/metadata";
 import { comparisonGroups, plans, pricingFaq, pricingUsage, type Cell } from "@/lib/site/pricing";
 
-export const metadata: Metadata = {
-  title: "Pricing",
+export const metadata = pageMetadata({
+  title: "better-vault pricing: free with your own API key",
   description:
-    "better-vault is free and open source with your own API keys. Pro and Max add Better Vault AI without a key, monthly AI credits and Better Vault Cloud storage.",
-  alternates: { canonical: absoluteUrl("/pricing") },
-};
+    "Every feature is free with your own API key or a local model. Plans from $4.99 a month add AI without a key, monthly credits and cloud storage for your files.",
+  path: "/pricing",
+});
 
 function PlanFeature({ value }: { value: Cell }) {
   if (typeof value === "string" && value !== "—") return value;
@@ -38,12 +38,7 @@ const privateData = [
 export default function PricingPage() {
   return (
     <main className="pricing">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({ "@context": "https://schema.org", ...faqSchema(pricingFaq) }).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd graph={[breadcrumbs([["Pricing", "/pricing"]]), faqSchema(pricingFaq)]} />
       <header className="pricing-intro">
         <h1 className="site-display">
           <span>Free with your keys.</span>{" "}

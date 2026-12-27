@@ -5,8 +5,10 @@ import { z } from "zod";
 export const docs = defineDocs({
   dir: "content/docs",
   docs: {
-    // `status` puts a small "New" mark beside a page in the sidebar.
+    // `status` puts a small "New" mark beside a page in the sidebar. `searchTitle`
+    // is the page's <title> where its own is too short to say what the page is.
     schema: frontmatterSchema.extend({
+      searchTitle: z.string().optional(),
       status: z.string().optional(),
     }),
     // Plain Markdown of each page, for /llms-full.txt.

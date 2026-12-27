@@ -1,19 +1,20 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Shield01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { JsonLd, breadcrumbs } from "@/components/site/json-ld";
 import { MarketingHero } from "@/components/site/marketing-hero";
 import { PluginCard } from "@/components/site/plugins/plugin-card";
 import { PluginSearch } from "@/components/site/plugins/plugin-search";
 import { absoluteUrl } from "@/lib/site/config";
+import { pageMetadata } from "@/lib/site/metadata";
 import { listPlugins, pluginsRepo } from "@/lib/site/plugins";
 
-export const metadata: Metadata = {
-  title: "Plugins",
+export const metadata = pageMetadata({
+  title: "better-vault plugins: Studio tools, mods and themes",
   description:
-    "Browse better-vault plugins: Studio tools, mods and themes from their creators' repositories, each reviewed before it is listed. Search, sort and install from the app.",
-  alternates: { canonical: absoluteUrl("/plugins") },
-};
+    "Browse better-vault plugins: Studio tools, mods and themes from their creators' repositories, each reviewed before it is listed. Install them from the app.",
+  path: "/plugins",
+});
 
 const access = [
   ["Its own panel", "Runs in a sandbox that loads nothing from the web."],
@@ -34,6 +35,26 @@ export default async function PluginsPage() {
 
   return (
     <main className="plugins-page">
+      <JsonLd
+        graph={[
+          {
+            "@type": "CollectionPage",
+            name: "better-vault plugins",
+            url: absoluteUrl("/plugins"),
+            isPartOf: { "@id": absoluteUrl("/#website") },
+            mainEntity: {
+              "@type": "ItemList",
+              itemListElement: ordered.map((plugin, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: plugin.name,
+                url: absoluteUrl(`/plugins/${plugin.id}`),
+              })),
+            },
+          },
+          breadcrumbs([["Plugins", "/plugins"]]),
+        ]}
+      />
       <MarketingHero
         title="Make it yours"
         description="Tools, mods and themes. Each one is reviewed before it is listed, runs in a sandbox and uses only what you allow."

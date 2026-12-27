@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Download04Icon } from "@hugeicons/core-free-icons";
@@ -6,16 +5,18 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { DownloadButton } from "@/components/site/download-button";
 import { MarketingHero } from "@/components/site/marketing-hero";
 import { SceneArt } from "@/components/site/scene-art";
-import { absoluteUrl } from "@/lib/site/config";
+import { JsonLd, breadcrumbs } from "@/components/site/json-ld";
+import { absoluteUrl, site } from "@/lib/site/config";
+import { pageMetadata } from "@/lib/site/metadata";
 import { formatSize, type Platform } from "@/lib/site/installers";
 import { latestRelease, releasesUrl } from "@/lib/site/releases";
 
-export const metadata: Metadata = {
-  title: "Download",
+export const metadata = pageMetadata({
+  title: "Download better-vault for Mac, Windows and Linux",
   description:
-    "Download the better-vault desktop app for macOS, Windows and Linux: the open-source NotebookLM alternative, with notebooks on your computer and auto-updates.",
-  alternates: { canonical: absoluteUrl("/download") },
-};
+    "A free, open-source NotebookLM alternative for your desktop. Notebooks stay in a file on your computer, and the app updates itself. Mac, Windows and Linux.",
+  path: "/download",
+});
 
 const platforms: { id: Platform; name: string; logo: string; requires: string }[] = [
   { id: "mac", name: "macOS", logo: "apple-light", requires: "macOS 12 Monterey or later" },
@@ -38,6 +39,28 @@ export default async function DownloadPage() {
 
   return (
     <main className="download-page">
+      <JsonLd
+        graph={[
+          {
+            "@type": "SoftwareApplication",
+            "@id": absoluteUrl("/#app"),
+            name: site.name,
+            description: site.definition,
+            url: site.url,
+            downloadUrl: absoluteUrl("/download"),
+            applicationCategory: "EducationalApplication",
+            operatingSystem: "macOS 12 or later, Windows 10 or later, Linux",
+            ...(release
+              ? { softwareVersion: release.version, datePublished: release.publishedAt }
+              : {}),
+            releaseNotes: `${site.repo}/blob/main/CHANGELOG.md`,
+            license: "https://opensource.org/licenses/MIT",
+            isAccessibleForFree: true,
+            offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          },
+          breadcrumbs([["Download", "/download"]]),
+        ]}
+      />
       <MarketingHero
         title="Download better-vault"
         description="The same app as on the web. It keeps your notebooks on your computer and updates itself."

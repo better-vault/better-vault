@@ -59,7 +59,11 @@ export function Hero() {
         <SceneArt name="scene-hero" alt="A blue pixel-art night sky over Nib and the vault" className="hero-sky" preload />
         <HeroFlight />
         <div className="hero-copy">
-          <h1 id="landing-title" className="site-display"><span>{landing.hero.title[0]}</span>{" "}<span>{landing.hero.title[1]}</span></h1>
+          {/* The tagline belongs to the heading, and is shown under the buttons. */}
+          <h1 id="landing-title">
+            <span className="hero-title site-display"><span>{landing.hero.title[0]}</span>{" "}<span>{landing.hero.title[1]}</span></span>{" "}
+            <span className="hero-tagline">{landing.hero.tagline}</span>
+          </h1>
           <p className="hero-description">{landing.hero.description}</p>
           <div className="hero-actions">
             <Link href="/download" className="site-button site-button-large site-button-white">Download for macOS</Link>
@@ -69,7 +73,6 @@ export function Hero() {
               <StarCount className="hero-stars" />
             </a>
           </div>
-          <p className="hero-tagline">{landing.hero.tagline}</p>
         </div>
       </section>
       <NotePreview />
