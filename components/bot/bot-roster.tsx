@@ -49,15 +49,15 @@ export function BotRoster({
     <div className="flex h-full min-h-0 flex-col">
       {/* A window bar on macOS: it moves the window and leaves room for its buttons. */}
       <div
-        data-window-bar
-        className="flex min-h-14 shrink-0 items-center gap-1 border-b py-3 ps-4 pe-3"
+        data-window-bar="beside"
+        className="flex min-h-14 shrink-0 items-center gap-1 ps-4 pe-3 pt-3 pb-1"
       >
         <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{t("roster.label")}</h2>
-        <Button size="sm" onClick={onCreate}>
+        <Button size="sm" shape="pill" onClick={onCreate}>
           {t("roster.newBot")}
         </Button>
       </div>
-      <div className="border-b p-3">
+      <div className="p-3 pb-1">
         <Input.Group size="sm">
           <Input.Addon>
             <Icon icon={Search01Icon} size={14} />

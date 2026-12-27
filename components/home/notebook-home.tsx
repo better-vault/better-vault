@@ -394,7 +394,7 @@ export function NotebookHome() {
 
   return (
     <div
-      className="relative flex h-full"
+      className="relative flex h-full bg-frame max-md:bg-background"
       onDragEnter={(event) => {
         if (!isFileDrag(event)) return;
         event.preventDefault();
@@ -429,43 +429,48 @@ export function NotebookHome() {
         />
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        className={cn(
+          "flex min-w-0 flex-1 flex-col md:my-2 md:me-2",
+          // Skills, bots, automations and the calendar draw panels of their own.
+          (!fullPage || section === "notes") && "md:page-panel",
+        )}
+      >
         {/* The toolbar: history, the title, the view, actions and search. */}
         {/* On the calendar, the calendar's own bar replaces this one (phones keep it for the menus). */}
         <header
-          data-window-bar
+          data-window-bar="beside"
           data-bv="vault-toolbar"
           className={cn(
-            "flex h-16 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8",
+            "flex min-h-16 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-6 md:min-h-17 lg:px-7",
             fullPage && "md:hidden",
-            section === "notes" && "h-12 border-b",
+            section === "notes" && "min-h-12 border-b",
           )}
         >
           <div className="flex items-center gap-2 md:hidden">
             <Logo size={24} />
             {vaults && vault ? <MobileVaults vaults={vaults} current={vault.id} /> : null}
           </div>
-          <Pill className={cn("hidden sm:flex", fullPage && "sm:hidden")}>
-            <ToolButton label={t("toolbar.back")} onClick={() => navigate(-1)}>
+          <div className={cn("-ms-2 hidden sm:flex", fullPage && "sm:hidden")}>
+            <ToolButton plain label={t("toolbar.back")} onClick={() => navigate(-1)}>
               <Icon icon={ArrowLeft01Icon} size={18} className="rtl:rotate-180" />
             </ToolButton>
-            <ToolButton label={t("toolbar.forward")} onClick={() => navigate(1)}>
+            <ToolButton plain label={t("toolbar.forward")} onClick={() => navigate(1)}>
               <Icon icon={ArrowRight01Icon} size={18} className="rtl:rotate-180" />
             </ToolButton>
-          </Pill>
+          </div>
           <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight sm:text-lg md:text-xl">
             {title}
           </h1>
 
-          <Pill className={cn(fullPage && "hidden")}>
+          <div className={cn("flex shrink-0 items-center gap-1.5", fullPage && "hidden")}>
             <Menu>
               <Menu.Trigger
                 aria-label={t("toolbar.view")}
                 title={t("toolbar.view")}
-                className="flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
+                className={roundButton}
               >
                 <Icon icon={view === "grid" ? GridViewIcon : Menu01Icon} size={18} />
-                <Icon icon={ArrowDown01Icon} size={14} className="max-sm:hidden" />
               </Menu.Trigger>
               <Menu.Content align="end">
                 <Menu.Group>
@@ -509,7 +514,7 @@ export function NotebookHome() {
               <Menu.Trigger
                 aria-label={t("toolbar.more")}
                 title={t("toolbar.more")}
-                className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-accent"
+                className={roundButton}
               >
                 <Icon icon={MoreHorizontalIcon} size={18} />
               </Menu.Trigger>
@@ -524,13 +529,14 @@ export function NotebookHome() {
                 </Menu.Item>
               </Menu.Content>
             </Menu>
-          </Pill>
+          </div>
 
           <Button
             size="lg"
             aria-label={t("newNotebook")}
             title={t("newNotebook")}
-            className={cn("h-10 px-2.5 md:px-4", fullPage && "hidden")}
+            shape="pill"
+            className={cn("h-10 px-2.75 md:ps-3.5 md:pe-4.5", fullPage && "hidden")}
             onClick={() => setCreating({ files: [] })}
           >
             <Icon icon={Add01Icon} size={18} />
@@ -563,7 +569,7 @@ export function NotebookHome() {
         </header>
 
         {fullPage ? (
-          <main className={cn("min-h-0 flex-1", section !== "notes" && "px-2 pb-2 md:p-2 md:ps-2")}>
+          <main className={cn("min-h-0 flex-1", section !== "notes" && "max-md:px-2 max-md:pb-2")}>
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -581,7 +587,7 @@ export function NotebookHome() {
               ) : section === "automations" ? (
                 <AutomationsView />
               ) : (
-                <div className="h-full overflow-hidden rounded-3xl bg-card ring-1 ring-border">
+                <div className="h-full page-panel">
                   <CalendarView />
                 </div>
               )}
@@ -593,7 +599,7 @@ export function NotebookHome() {
               <ScrollArea className="min-h-0 flex-1">
                 <main
                   className={cn(
-                    "min-h-full px-4 sm:px-6 lg:px-8",
+                    "min-h-full px-4 sm:px-6 lg:px-7",
                     empty ? "flex flex-col" : "pt-4 pb-10",
                   )}
                 >
@@ -778,7 +784,7 @@ export function NotebookHome() {
         <nav
           aria-label={t("breadcrumbs")}
           className={cn(
-            "flex h-10 shrink-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto border-t px-4 text-sm text-muted-foreground sm:px-6 lg:px-8",
+            "flex h-11 shrink-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto px-2.5 text-[0.8125rem] text-muted-foreground sm:px-4.5 lg:px-5.5",
             fullPage && "hidden",
           )}
         >
@@ -809,7 +815,7 @@ export function NotebookHome() {
               </Crumbs>
             ))
           )}
-          <span className="ms-auto shrink-0 ps-4 text-xs">
+          <span className="ms-auto shrink-0 ps-4 pe-1.5">
             {t("vaults.itemCount", {
               count: shownFolders.length + (shownNotebooks?.length ?? 0) + shownFiles.length,
             })}
@@ -880,27 +886,20 @@ export function NotebookHome() {
   );
 }
 
-/** A rounded group of toolbar buttons. */
-function Pill({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      className={cn(
-        "flex h-10 shrink-0 items-center gap-0.5 rounded-full bg-card px-1 ring-1 ring-border",
-        className,
-      )}
-    >
-      {children}
-    </div>
-  );
-}
+/** A round button of the toolbar; its menus' buttons look the same. */
+const roundButton =
+  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-foreground/8 text-foreground outline-none transition-colors hover:bg-foreground/14 focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-foreground/14";
 
 function ToolButton({
   label,
   onClick,
+  plain = false,
   children,
 }: {
   label: string;
   onClick: () => void;
+  /** With no ground, for back and forward. */
+  plain?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -909,7 +908,11 @@ function ToolButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn(
+        roundButton,
+        plain &&
+          "size-8 bg-transparent text-muted-foreground hover:bg-foreground/8 hover:text-foreground",
+      )}
     >
       {children}
     </button>

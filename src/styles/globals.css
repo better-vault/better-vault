@@ -15,6 +15,16 @@
   --font-pixel: var(--font-pixel-face), var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* A page beside the sidebar, or one half of it: a panel with a soft edge on the
+   frame. What the page draws on `bg-background` is drawn on the panel. */
+@utility page-panel {
+  --background: var(--panel);
+  overflow: hidden;
+  border: 1px solid var(--panel-line);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* Geist, bundled with the app (@fontsource-variable, imported in src/main.tsx). */
@@ -38,6 +48,24 @@ html[data-window-controls]
   [data-window-bar]
   :is(button, a, input, select, [role="tab"], [role="button"]) {
   -webkit-app-region: no-drag;
+}
+/*
+ * The sidebar is under the window's buttons when both are on the same side, so
+ * the bars beside it need no strip. Narrow windows have no sidebar.
+ */
+@media (width >= 48rem) {
+  html:is(
+    [data-window-controls="left"]:not([dir="rtl"]),
+    [data-window-controls="right"][dir="rtl"]
+  ) {
+    & [data-window-bar="beside"] {
+      padding-top: 0;
+    }
+    /* Folded to icons, it is still as wide as the buttons. */
+    & [data-bv="sidebar"][data-size="icons"] {
+      width: 5rem;
+    }
+  }
 }
 /*
  * Drag regions follow layout and ignore stacking: a sheet or dialog portalled
@@ -384,7 +412,7 @@ html[data-window-controls]
     width: 14px;
     height: 18px;
     border-radius: 3.5px;
-    box-shadow: 0 0 0 1.5px var(--card);
+    box-shadow: 0 0 0 1.5px var(--panel);
     transform-origin: 50% 100%;
     rotate: -14deg;
   }

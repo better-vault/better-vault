@@ -98,7 +98,7 @@ export default function BotView() {
     <div className="flex h-full min-h-0 gap-2">
       <aside
         className={cn(
-          "min-h-0 w-full shrink-0 overflow-hidden rounded-3xl bg-card ring-1 ring-border md:block md:w-72",
+          "min-h-0 w-full shrink-0 page-panel md:block md:w-70",
           selected ? "hidden" : "block",
         )}
       >
@@ -111,10 +111,7 @@ export default function BotView() {
         />
       </aside>
       <section
-        className={cn(
-          "min-h-0 min-w-0 flex-1 overflow-hidden rounded-3xl bg-card ring-1 ring-border md:block",
-          selected ? "block" : "hidden",
-        )}
+        className={cn("min-h-0 min-w-0 flex-1 page-panel md:block", selected ? "block" : "hidden")}
       >
         {shown ? (
           <BotThread

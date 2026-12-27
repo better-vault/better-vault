@@ -13,8 +13,9 @@ import {
   PencilEdit01Icon,
   Search01Icon,
   Settings01Icon,
+  SidebarLeftIcon,
 } from "@hugeicons/core-free-icons";
-import { useState, type DragEvent, type ReactNode } from "react";
+import { useState, type DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "@/components/account/avatar";
@@ -49,7 +50,7 @@ import { useVaultName } from "./vault-name";
 /**
  * What the page shows: everything in the vault (by folder), its recent
  * notebooks or the calendar. "vault" is "all" reached by choosing the vault
- * in the sidebar, so the sidebar highlights the vault row, not "All notebooks".
+ * in the sidebar, so the sidebar highlights the vault row, not "Notebooks".
  */
 export type HomeSection =
   "all" | "vault" | "recents" | "calendar" | "bot" | "automations" | "notes" | "skills";
@@ -65,13 +66,27 @@ interface VaultSidebarProps {
   onDropCards: (event: DragEvent) => void;
 }
 
+/** One row: a page, a vault. The one shown is a pill in the page's ink. */
 const row =
-  "relative flex h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-start text-sm text-muted-foreground outline-none transition-colors hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-foreground aria-[current=page]:font-medium aria-[current=page]:text-background aria-[current=page]:hover:bg-foreground [&[aria-current=page]>svg]:text-background";
+  "flex h-8.5 w-full min-w-0 cursor-pointer items-center gap-2.75 rounded-[0.625rem] px-2.25 text-start text-sm font-medium text-foreground/65 outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-foreground aria-[current=page]:text-background";
+const rowFolded = "size-9 justify-center px-0";
+const roundButton =
+  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none transition-colors hover:bg-foreground/9 focus-visible:ring-2 focus-visible:ring-ring";
+
+const foldedKey = "better-vault:sidebar-folded";
+const readFolded = () => {
+  try {
+    return localStorage.getItem(foldedKey) === "1";
+  } catch {
+    return false;
+  }
+};
 
 /**
- * The notebooks page's side panel, laid out like Finder's: the library
- * (recent, everything, pinned notebooks) above the vaults, which work like
- * locations: choose one to see what is in it.
+ * The side panel of the notebooks page: one row for each page, then the vaults,
+ * and the profile at the foot, which opens Settings. The chosen vault shows its
+ * pinned notebooks under it. It stands on the frame, with no edge of its own,
+ * and folds to a column of icons.
  */
 export function VaultSidebar({
   vaults,
@@ -87,167 +102,160 @@ export function VaultSidebar({
   const { t: tAutomations } = useTranslation("automations");
   const profile = useProfile();
   const [creating, setCreating] = useState(false);
+  const [folded, setFolded] = useState(readFolded);
   const drop = useDropTarget(onDropCards);
+
+  const fold = (next: boolean) => {
+    setFolded(next);
+    try {
+      localStorage.setItem(foldedKey, next ? "1" : "0");
+    } catch {
+      // Storage can be blocked; the choice then lasts for this page only.
+    }
+  };
+
+  const pages: { id: HomeSection; label: string; icon: typeof Clock01Icon }[] = [
+    { id: "recents", label: t("vaults.recent"), icon: Clock01Icon },
+    { id: "all", label: t("vaults.all"), icon: GridViewIcon },
+    { id: "notes", label: tNotes("title"), icon: Note01Icon },
+    { id: "skills", label: tNotes("skillsTitle"), icon: MagicWand01Icon },
+    { id: "calendar", label: t("calendar.title"), icon: Calendar03Icon },
+    { id: "bot", label: t("bot.title"), icon: BotIcon },
+    { id: "automations", label: tAutomations("title"), icon: FlashIcon },
+  ];
+  const foldLabel = t(folded ? "vaults.expand" : "vaults.collapse");
 
   return (
     <aside
       data-bv="sidebar"
+      data-size={folded ? "icons" : "full"}
       aria-label={t("vaults.sidebar")}
-      className="hidden w-66 shrink-0 flex-col border-e bg-muted/60 md:flex"
+      className={cn("hidden shrink-0 flex-col md:flex", folded ? "w-15" : "w-64")}
     >
       {/* A minimum height, not a fixed one: on macOS the window buttons' room is added above. */}
-      <div data-window-bar className="flex min-h-14 shrink-0 items-center gap-2.5 px-5">
+      <div
+        data-window-bar
+        className={cn(
+          "flex shrink-0 items-center pt-2",
+          folded ? "flex-col gap-1.5 pt-4.5 pb-4" : "mb-3.5 min-h-13.5 gap-0.5 ps-4 pe-3",
+        )}
+      >
         <Logo size={26} />
-        <span className="truncate text-sm font-semibold">{t("vaults.appTitle")}</span>
-      </div>
-
-      <div className="mx-3 mb-4">
-        <Button
-          variant="outline"
+        {folded ? null : (
+          <span className="ms-2 min-w-0 flex-1 truncate text-[0.9375rem] font-semibold tracking-tight">
+            {t("vaults.appTitle")}
+          </span>
+        )}
+        <button
+          type="button"
           onClick={openCommandPalette}
           aria-label={t("vaults.search")}
-          className="h-10 w-full justify-start rounded-xl px-2.5 text-muted-foreground"
+          title={`${t("vaults.search")} (${shortcutKeys("k").join(" ")})`}
+          className={cn(roundButton, folded && "mt-1.5")}
         >
           <Icon icon={Search01Icon} size={18} />
-          {t("vaults.search")}
-          <kbd dir="ltr" aria-hidden className="ms-auto font-mono text-xs">
-            {shortcutKeys("k").join(" ")}
-          </kbd>
-        </Button>
+        </button>
+        <button
+          type="button"
+          onClick={() => fold(!folded)}
+          aria-expanded={!folded}
+          aria-label={foldLabel}
+          title={foldLabel}
+          className={roundButton}
+        >
+          <Icon icon={SidebarLeftIcon} size={18} className="rtl:-scale-x-100" />
+        </button>
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <nav className="flex flex-col gap-5 px-3 pb-3">
-          <Group title={t("vaults.library")}>
-            <button
-              type="button"
-              aria-current={section === "recents" ? "page" : undefined}
-              onClick={() => onSection("recents")}
-              className={row}
-            >
-              <Icon icon={Clock01Icon} size={18} className="text-muted-foreground" />
-              {t("vaults.recent")}
-            </button>
-            <button
-              type="button"
-              aria-current={section === "all" ? "page" : undefined}
-              onClick={() => onSection("all")}
-              {...drop.props}
-              className={cn(row, drop.over && "ring-1 ring-primary")}
-            >
-              <Icon icon={GridViewIcon} size={18} className="text-muted-foreground" />
-              {t("vaults.all")}
-            </button>
-            <button
-              type="button"
-              aria-current={section === "notes" ? "page" : undefined}
-              onClick={() => onSection("notes")}
-              className={row}
-            >
-              <Icon icon={Note01Icon} size={18} className="text-muted-foreground" />
-              {tNotes("title")}
-            </button>
-            <button
-              type="button"
-              aria-current={section === "skills" ? "page" : undefined}
-              onClick={() => onSection("skills")}
-              className={row}
-            >
-              <Icon icon={MagicWand01Icon} size={18} className="text-muted-foreground" />
-              {tNotes("skillsTitle")}
-            </button>
-            <button
-              type="button"
-              aria-current={section === "calendar" ? "page" : undefined}
-              onClick={() => onSection("calendar")}
-              className={row}
-            >
-              <Icon icon={Calendar03Icon} size={18} className="text-muted-foreground" />
-              {t("calendar.title")}
-            </button>
-            <button
-              type="button"
-              aria-current={section === "bot" ? "page" : undefined}
-              onClick={() => onSection("bot")}
-              className={row}
-            >
-              <Icon icon={BotIcon} size={18} className="text-muted-foreground" />
-              {t("bot.title")}
-            </button>
-            <button
-              type="button"
-              aria-current={section === "automations" ? "page" : undefined}
-              onClick={() => onSection("automations")}
-              className={row}
-            >
-              <Icon icon={FlashIcon} size={18} className="text-muted-foreground" />
-              {tAutomations("title")}
-            </button>
-            {pinned.map((notebook) => (
-              <Link
-                key={notebook.id}
-                to={routes.notebook(notebook.id)}
-                draggable
-                onDragStart={(event) => event.dataTransfer.setData(NOTEBOOK_DRAG, notebook.id)}
-                className={row}
+        <div className={cn("flex flex-col px-2 pb-3", folded && "items-center")}>
+          <nav aria-label={t("vaults.library")} className="flex flex-col gap-0.5">
+            {pages.map((page) => (
+              <button
+                key={page.id}
+                type="button"
+                aria-current={section === page.id ? "page" : undefined}
+                aria-label={folded ? page.label : undefined}
+                title={folded ? page.label : undefined}
+                onClick={() => onSection(page.id)}
+                {...(page.id === "all" ? drop.props : {})}
+                className={cn(
+                  row,
+                  folded && rowFolded,
+                  page.id === "all" && drop.over && "ring-1 ring-primary",
+                )}
               >
-                <Icon
-                  icon={notebookIcon(notebook.icon)}
-                  size={18}
-                  className={cn(
-                    "text-muted-foreground",
-                    notebook.color && itemColor(notebook.color).tile,
-                    "bg-transparent",
-                  )}
-                />
-                <span className="min-w-0 truncate">{notebook.title}</span>
-              </Link>
+                <Icon icon={page.icon} size={folded ? 18 : 17} className="shrink-0" />
+                {folded ? null : <span className="min-w-0 truncate">{page.label}</span>}
+              </button>
             ))}
-          </Group>
+          </nav>
 
-          <Group title={t("vaults.label")}>
-            {vaults.map((each) => (
-              <VaultRow
-                key={each.id}
-                vault={each}
-                current={each.id === vault.id}
-                active={each.id === vault.id && section === "vault"}
-                onChoose={() => {
-                  setCurrentVault(each.id);
-                  onSection("vault");
-                }}
-              />
-            ))}
-            <button
-              type="button"
-              onClick={() => setCreating(true)}
-              className={cn(row, "text-muted-foreground hover:text-foreground")}
-            >
-              <Icon icon={Add01Icon} size={18} />
-              {t("vaults.new")}
-            </button>
-          </Group>
-        </nav>
+          <section
+            aria-label={t("vaults.label")}
+            className={cn("flex flex-col gap-0.5", folded ? "mt-3 border-t pt-3" : "mt-5.5")}
+          >
+            {folded ? null : (
+              <div className="mb-0.5 flex h-7.5 items-center ps-2.25 pe-1.5">
+                <h2 className="flex-1 text-[0.8125rem] text-foreground/65">{t("vaults.label")}</h2>
+                <button
+                  type="button"
+                  onClick={() => setCreating(true)}
+                  aria-label={t("vaults.new")}
+                  title={t("vaults.new")}
+                  className={cn(roundButton, "size-6 bg-foreground/9 hover:bg-foreground/16")}
+                >
+                  <Icon icon={Add01Icon} size={14} />
+                </button>
+              </div>
+            )}
+            {vaults.map((each) => {
+              const active = each.id === vault.id && section === "vault";
+              return (
+                <VaultRow
+                  key={each.id}
+                  vault={each}
+                  current={each.id === vault.id}
+                  active={active}
+                  folded={folded}
+                  pinned={active && !folded ? pinned : []}
+                  onChoose={() => {
+                    setCurrentVault(each.id);
+                    onSection("vault");
+                  }}
+                />
+              );
+            })}
+          </section>
+        </div>
       </ScrollArea>
 
-      <div className="px-3 py-3">
+      <div className={cn("p-2", folded && "flex justify-center")}>
         <SettingsSheet
           trigger={
             <Button
               variant="ghost"
               aria-label={tSettings("title")}
-              className="h-auto min-h-12 w-full justify-start gap-2.5 rounded-xl px-2 py-1.5 text-start"
+              title={folded ? tSettings("title") : undefined}
+              className={cn(
+                "h-12.5 justify-start gap-2.5 rounded-xl text-start hover:bg-foreground/6",
+                folded ? "w-12.5 justify-center px-0" : "w-full ps-1.75 pe-2.75",
+              )}
             >
-              <Avatar profile={profile} size={34} className="rounded-xl bg-sky text-on-pad" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-medium">
-                  {profile?.name || tSettings("title")}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
-                  {t("vaults.onDevice")}
-                </span>
-              </span>
-              <Icon icon={Settings01Icon} size={18} className="text-muted-foreground" />
+              <Avatar profile={profile} size={34} className="bg-sky text-on-pad" />
+              {folded ? null : (
+                <>
+                  <span className="flex min-w-0 flex-1 flex-col leading-tight">
+                    <span className="truncate text-sm font-semibold">
+                      {profile?.name || tSettings("title")}
+                    </span>
+                    <span className="truncate text-xs font-normal text-foreground/65">
+                      {t("vaults.onDevice")}
+                    </span>
+                  </span>
+                  <Icon icon={Settings01Icon} size={18} className="text-foreground/65" />
+                </>
+              )}
             </Button>
           }
         />
@@ -275,27 +283,24 @@ export function VaultSidebar({
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="flex flex-col gap-0.5">
-      <h2 className="px-2.5 pb-1 text-xs font-medium text-muted-foreground">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
-/** A vault in the list, like a location in Finder; the chosen one has its menu. */
+/** A vault: chosen, it is the page shown, with its menu and its pinned notebooks. */
 function VaultRow({
   vault,
   current,
   active,
+  folded,
+  pinned,
   onChoose,
 }: {
   vault: Vault;
-  /** The vault the page is in; its row keeps its menu and bold name. */
+  /** The vault the page is in; its name keeps the page's ink. */
   current: boolean;
   /** The vault itself is the page shown (not a section inside it). */
   active: boolean;
+  /** The sidebar is a column of icons. */
+  folded: boolean;
+  /** The notebooks listed under it. */
+  pinned: Notebook[];
   onChoose: () => void;
 }) {
   const { t } = useTranslation("home");
@@ -305,13 +310,18 @@ function VaultRow({
   const [deleting, setDeleting] = useState(false);
   const name = vaultName(vault);
   const actions: MenuAction[] = [
-    {
-      kind: "item",
-      id: "open",
-      label: tCommon("actions.open"),
-      icon: FolderOpenIcon,
-      onSelect: onChoose,
-    },
+    // The vault that is open already has nothing to open.
+    ...(active
+      ? []
+      : [
+          {
+            kind: "item",
+            id: "open",
+            label: tCommon("actions.open"),
+            icon: FolderOpenIcon,
+            onSelect: onChoose,
+          } satisfies MenuAction,
+        ]),
     {
       kind: "item",
       id: "edit",
@@ -336,41 +346,37 @@ function VaultRow({
   return (
     <>
       <ContextMenu>
-        <ContextMenuTrigger
-          className={cn(
-            "group flex items-center rounded-xl transition-colors",
-            active ? "bg-foreground text-background" : "hover:bg-foreground/5",
-          )}
-        >
+        <ContextMenuTrigger className="relative flex items-center">
           <button
             type="button"
             aria-current={active ? "page" : current ? "location" : undefined}
+            aria-label={folded ? name : undefined}
+            title={folded ? name : undefined}
             onClick={onChoose}
             className={cn(
               row,
-              "hover:bg-transparent",
-              current && "font-medium text-foreground",
-              active && "aria-[current=page]:bg-transparent",
+              folded && rowFolded,
+              current && "text-foreground",
+              active && !folded && "pe-9",
             )}
           >
-            <span
+            <Icon
+              icon={notebookIcon(vault.icon ?? "notebook")}
+              size={folded ? 18 : 17}
               className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-lg",
-                itemColor(vault.color).tile,
+                "shrink-0",
+                // Only a vault that was given a colour has one: nothing else shows it.
+                vault.color && !active && [itemColor(vault.color).tile, "bg-transparent"],
               )}
-            >
-              <Icon icon={notebookIcon(vault.icon ?? "notebook")} size={14} />
-            </span>
-            <span className="min-w-0 truncate">{name}</span>
+            />
+            {folded ? null : <span className="min-w-0 truncate">{name}</span>}
           </button>
-          {current ? (
+          {active && !folded ? (
             <Menu>
               <Menu.Trigger
                 aria-label={t("vaults.menu")}
-                className={cn(
-                  "me-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-background hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                  active && "text-background/70",
-                )}
+                title={t("vaults.menu")}
+                className="absolute end-1.5 flex size-6 cursor-pointer items-center justify-center rounded-full text-background outline-none hover:bg-background/12 focus-visible:ring-2 focus-visible:ring-ring data-popup-open:bg-background/12"
               >
                 <Icon icon={MoreHorizontalIcon} size={16} />
               </Menu.Trigger>
@@ -384,6 +390,23 @@ function VaultRow({
           <MenuActions actions={actions} />
         </Menu.Content>
       </ContextMenu>
+      {pinned.length > 0 ? (
+        <ul aria-label={t("vaults.pinned", { name })} className="mt-0.5 mb-1.5 flex flex-col">
+          {pinned.map((notebook) => (
+            <li key={notebook.id}>
+              <Link
+                to={routes.notebook(notebook.id)}
+                draggable
+                onDragStart={(event) => event.dataTransfer.setData(NOTEBOOK_DRAG, notebook.id)}
+                className={cn(row, "h-8 gap-2.25 ps-9.25")}
+              >
+                <Icon icon={notebookIcon(notebook.icon)} size={16} className="shrink-0" />
+                <span className="min-w-0 truncate">{notebook.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <NotebookDialog
         open={editing}
         onOpenChange={setEditing}

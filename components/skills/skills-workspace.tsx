@@ -74,7 +74,7 @@ export default function SkillsWorkspace() {
   return (
     <div className="flex h-full min-h-0 gap-2">
       {/* Two panels: the vault's skills, and the one open. */}
-      <div className="hidden w-72 shrink-0 flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border md:flex">
+      <div className="hidden w-72 shrink-0 flex-col page-panel md:flex">
         <div className="flex h-14 shrink-0 items-center gap-1 border-b ps-4 pe-3">
           <h2 className="min-w-0 flex-1 truncate text-base font-semibold">{t("skillsTitle")}</h2>
           <button
@@ -141,7 +141,7 @@ export default function SkillsWorkspace() {
         </ScrollArea>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border">
+      <div className="flex min-w-0 flex-1 flex-col page-panel">
         {active ? (
           <SkillEditor key={active.id} skill={active} onDeleted={() => setActiveId(null)} />
         ) : (

@@ -110,8 +110,8 @@ function ThreadHeader({
   const state = useBotActivity(bot.id);
   return (
     <div
-      data-window-bar
-      className="flex min-h-[4.5rem] shrink-0 items-center gap-3 border-b px-3 py-2.5 md:px-6"
+      data-window-bar="beside"
+      className="flex min-h-[4.5rem] shrink-0 items-center gap-3 px-3 py-2.5 md:px-5"
     >
       <button
         type="button"

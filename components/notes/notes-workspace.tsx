@@ -422,7 +422,7 @@ export default function NotesWorkspace() {
   );
 
   return (
-    <div className="flex h-full min-h-0 bg-card">
+    <div className="flex h-full min-h-0 bg-panel">
       <div
         className={cn(
           "hidden min-w-0 flex-1 flex-col overflow-hidden md:w-56 md:flex-none md:border-e xl:w-[17rem]",

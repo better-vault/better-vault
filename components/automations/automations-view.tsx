@@ -151,7 +151,7 @@ export default function AutomationsView() {
   );
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border">
+    <div className="flex h-full flex-col page-panel">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
         <h1 className="text-sm font-semibold">{t("title")}</h1>
         <span className="text-sm text-muted-foreground tabular-nums">{automations.length}</span>

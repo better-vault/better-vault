@@ -283,7 +283,7 @@ function useRequest(part: ToolPart, vault: string | undefined): Request {
 /** The whole text of a change, under its row. */
 function WholeText({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <div id={id} className="overflow-hidden rounded-[0.875rem] bg-card">
+    <div id={id} className="overflow-hidden rounded-[0.875rem] bg-panel">
       <ScrollArea className="[&>[data-slot=scroll-area-viewport]]:max-h-80">
         <div className="px-5 py-4 text-sm">{children}</div>
       </ScrollArea>

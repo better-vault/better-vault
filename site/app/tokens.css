@@ -27,6 +27,9 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-frame: var(--frame);
+  --color-panel: var(--panel);
+  --color-panel-line: var(--panel-line);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -70,6 +73,10 @@
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
+  /* The app's frame: the sidebar's ground, and the page panel with its soft edge. */
+  --frame: oklch(0.973 0 0);
+  --panel: oklch(1 0 0);
+  --panel-line: oklch(0.946 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -127,6 +134,9 @@
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
+  --frame: oklch(0.145 0 0);
+  --panel: oklch(0.178 0 0);
+  --panel-line: oklch(0.218 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
