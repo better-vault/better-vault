@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Back**, in blue at the top of the notebook's menu, returns to the page you came from and names it: your vault, your notes or another notebook.
+
 ### Changed
 
 - When an answer fails, the chat shows Nib, what went wrong and Try again on the page itself, without a box round them.

@@ -59,6 +59,7 @@ import {
 import { useRecentWork, type RecentWork } from "@/lib/db/recent";
 import { formatRelativeTime } from "@/lib/format";
 import { notebookIcon } from "@/lib/notebooks/icons";
+import { usePageTitle } from "@/lib/page-history";
 import { shortcutKeys } from "@/lib/platform";
 import { routes } from "@/lib/routes";
 import { ACCEPTED_FILES, IngestError, ingestFile } from "@/lib/sources/ingest";
@@ -188,9 +189,7 @@ export function NotebookHome() {
                 ? t("vaults.recent")
                 : (currentFolder?.name ?? (vault ? vaultName(vault) : ""));
 
-  useEffect(() => {
-    document.title = title ? `${title} · ${tCommon("appName")}` : tCommon("appName");
-  }, [title, tCommon]);
+  usePageTitle(title);
 
   // The right-click menu of the page's empty space; cards have menus of their own.
   const pageActions: MenuAction[] = [

@@ -13,6 +13,7 @@ import { NibEmpty } from "@/components/nib/nib-empty";
 import { AddSourceDialog } from "@/components/sources/add-source-dialog";
 import { SourceReader } from "@/components/sources/source-reader";
 import { useNotebook } from "@/lib/db/notebooks";
+import { usePageTitle } from "@/lib/page-history";
 import { isStudioToolId } from "@/studio/tools";
 import { ChatView } from "./chat-view";
 import { SourcesView } from "./sources-view";
@@ -55,7 +56,6 @@ function WorkspaceLayout() {
     openAddSource,
   } = useWorkspace();
   const { setMode } = useChatSession();
-  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
 
   // Links from the command palette: open a source at a passage, an output, a tab or Add source.
@@ -92,9 +92,7 @@ function WorkspaceLayout() {
     openAddSource,
   ]);
 
-  useEffect(() => {
-    document.title = `${notebook.title} · ${t("appName")}`;
-  }, [notebook.title, t]);
+  usePageTitle(notebook.title);
 
   return (
     <Tabs

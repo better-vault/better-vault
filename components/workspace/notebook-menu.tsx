@@ -1,5 +1,6 @@
 import {
   ArrowDown01Icon,
+  ArrowLeft02Icon,
   Delete02Icon,
   GridViewIcon,
   NoteAddIcon,
@@ -16,12 +17,14 @@ import { NotebookDialog } from "@/components/home/notebook-dialog";
 import { useFolders } from "@/lib/db/folders";
 import { createNotebook, deleteNotebook, renameNotebook } from "@/lib/db/notebooks";
 import { notebookIcon } from "@/lib/notebooks/icons";
+import { useBack } from "@/lib/page-history";
 import { useWorkspace } from "./workspace-context";
 import { routes } from "@/lib/routes";
 
-/** The notebook's name, opening a menu to switch, rename or delete it. */
+/** The notebook's name, opening a menu to go back, switch, rename or delete it. */
 export function NotebookMenu() {
   const { t } = useTranslation("workspace");
+  const { t: tCommon } = useTranslation();
   const { t: tHome } = useTranslation("home");
   const { notebook } = useWorkspace();
   const navigate = useNavigate();
@@ -29,6 +32,7 @@ export function NotebookMenu() {
   const [deleting, setDeleting] = useState(false);
   const [creating, setCreating] = useState(false);
   const folders = useFolders() ?? [];
+  const { previous, back } = useBack();
 
   return (
     <>
@@ -45,7 +49,19 @@ export function NotebookMenu() {
           <span className="truncate text-[0.9375rem] font-semibold">{notebook.title}</span>
           <Icon icon={ArrowDown01Icon} size={16} className="shrink-0 text-muted-foreground" />
         </Menu.Trigger>
-        <Menu.Content align="center">
+        <Menu.Content align="center" className="min-w-60">
+          {/* The way back is the one blue row, so it is found at a glance. */}
+          <Menu.Item
+            onClick={back}
+            className="bg-info/12 font-medium text-[color-mix(in_oklab,var(--info)_80%,var(--foreground))] data-highlighted:bg-info/20 data-highlighted:text-[color-mix(in_oklab,var(--info)_80%,var(--foreground))] [&>svg:first-child]:text-current"
+          >
+            <Icon icon={ArrowLeft02Icon} className="rtl:rotate-180" />
+            {tCommon("actions.back")}
+            <span className="ms-auto max-w-40 truncate ps-4 text-[0.8125rem] font-normal">
+              {previous()?.title}
+            </span>
+          </Menu.Item>
+          <Menu.Separator />
           <Menu.Item onClick={() => navigate(routes.home)}>
             <Icon icon={GridViewIcon} />
             {t("allNotebooks")}
