@@ -1,6 +1,7 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { Icon } from "@/components/icon";
 import { NibEmpty } from "@/components/nib/nib-empty";
 import { Button } from "@/components/panelui/button";
@@ -17,6 +18,7 @@ import {
   type CalEvent,
   type PersistenceAdapter,
 } from "@/components/kloq";
+import { toTime } from "@/lib/calendar/entries";
 import { hour12Of, useCalendarSettings } from "@/lib/calendar/settings";
 import { CALENDAR_RELOAD, refreshStaleSubscriptions } from "@/lib/calendar/subscriptions";
 import { calendarStore } from "@/lib/db/calendar";
@@ -48,6 +50,9 @@ function dismissHint() {
  */
 export default function CalendarView() {
   const settings = useCalendarSettings();
+  // `?date=2026-12-31` opens on that day (a bot's "Open day"); today otherwise.
+  const [params] = useSearchParams();
+  const wanted = toTime(params.get("date") ?? "");
   // kloq loads entries once; a new key reloads it after a subscription changes them.
   const [revision, setRevision] = useState(0);
   const [loadedRevision, setLoadedRevision] = useState(-1);
@@ -76,7 +81,8 @@ export default function CalendarView() {
   return (
     <div className="relative h-full min-h-0">
       <Kloq
-        key={revision}
+        key={`${revision}:${wanted}`}
+        defaultDate={Number.isNaN(wanted) ? undefined : new Date(wanted)}
         defaultEvents={[]}
         persistence={persistence}
         storage="better-vault-calendar"

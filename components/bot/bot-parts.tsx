@@ -1,265 +1,166 @@
-import {
-  BotIcon,
-  Calendar03Icon,
-  MagicWand01Icon,
-  CheckmarkCircle02Icon,
-  Note01Icon,
-  Search01Icon,
-} from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { getToolName, isToolUIPart } from "ai";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { CardButton, ChatCard } from "@/components/chat/chat-card";
 import { Icon } from "@/components/icon";
-import { Button } from "@/components/panelui/button";
-import { accessSummary } from "@/lib/bot/access";
-import type { BotToolInput, BotToolName } from "@/lib/bot/tools";
+import type { BotToolName } from "@/lib/bot/tools";
+import { outputOf, readTotals, type ToolPart } from "@/lib/bot/turn";
 import type { ChatMessage } from "@/lib/chat/types";
 import type { Bot } from "@/lib/db/types";
+import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
-import { BotAvatar } from "./bot-avatar";
-
-export type ToolPart = Extract<ChatMessage["parts"][number], { toolCallId: string }>;
+import { BotArt } from "./approval-card";
+import { useBotActivity } from "./bot-runtime";
 
 export function isToolPart(part: ChatMessage["parts"][number]): part is ToolPart {
   return isToolUIPart(part);
 }
 
-/** A tool's output, when it ran: what it said, or that it failed. */
-function outputOf(part: ToolPart): Record<string, unknown> | null {
-  if (part.state === "output-error") return { error: part.errorText };
-  if (part.state !== "output-available") return null;
-  return (part.output && typeof part.output === "object" ? part.output : {}) as Record<
-    string,
-    unknown
-  >;
+const failed = (part: ToolPart) => typeof outputOf(part)?.error === "string";
+
+/** One step in words: "Searched sources for …", "Read Cell biology, chapter 9". */
+function useStepText() {
+  const { t } = useTranslation("bot");
+  return (part: ToolPart) => {
+    const name = getToolName(part) as BotToolName;
+    const input = (part.input ?? {}) as Record<string, string | undefined>;
+    const title = outputOf(part)?.title;
+    const text =
+      (name === "read_source" || name === "read_note") && typeof title === "string"
+        ? t(`tools.${name}_titled`, { title })
+        : t(`tools.${name}` as "tools.list_notebooks", {
+            query: input.query ?? "",
+            name: input.name ?? "",
+            source: input.source ?? "",
+          });
+    return failed(part) ? `${text} · ${t("tools.failed")}` : text;
+  };
 }
 
 /**
- * One quiet line for a read or a hand-over: "Searched sources for …",
- * "Asked Planner". It shimmers while the tool runs.
+ * What the bot read before it answered, as one quiet line with no card,
+ * since nothing here needs an answer: "Read 1 source and 2 notes". It opens
+ * to the list of steps, and names the step at work while they run.
  */
-export function ToolEvent({ part, bots }: { part: ToolPart; bots: Bot[] }) {
-  const { t } = useTranslation("bot");
-  const name = getToolName(part) as BotToolName;
-  const input = (part.input ?? {}) as Record<string, string | undefined>;
-  const output = outputOf(part);
-  const running = output === null;
-  const failed = typeof output?.error === "string";
+export function StepsRow({ parts }: { parts: ToolPart[] }) {
+  const { t, i18n } = useTranslation("bot");
+  const stepText = useStepText();
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const working = parts.findLast((part) => outputOf(part) === null);
+  const totals = readTotals(parts);
+  const read = (["sources", "notes", "skills"] as const)
+    .filter((kind) => totals[kind] > 0)
+    .map((kind) => t(`steps.${kind}`, { count: totals[kind] }));
+  const summary = working
+    ? stepText(working)
+    : read.length > 0
+      ? t("steps.read", {
+          list: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(read),
+        })
+      : parts.length === 1
+        ? stepText(parts[0])
+        : t("steps.looked", { count: parts.length });
+  const single = parts.length === 1 && summary === stepText(parts[0]);
 
-  if (name === "ask_bot") {
-    const target = bots.find((bot) => bot.name === input.bot);
-    const waiting = output?.pendingApproval === true;
-    return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        {target ? (
-          <BotAvatar
-            avatar={target.avatar}
-            size={40}
-
-            mood={running ? "thinking" : "idle"}
-          />
-        ) : null}
-        <span className={cn(running && "animate-pulse motion-reduce:animate-none")}>
-          {waiting
-            ? t("tools.askedWaiting", { bot: input.bot ?? "" })
-            : t("tools.ask_bot", { bot: input.bot ?? "" })}
-        </span>
-        {failed ? <span className="text-destructive">· {t("tools.failed")}</span> : null}
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Icon icon={Search01Icon} size={14} className="shrink-0" />
-      <span className={cn("truncate", running && "animate-pulse motion-reduce:animate-none")}>
-        {t(`tools.${name}` as "tools.list_notebooks", {
-          query: input.query ?? "",
-          name: input.name ?? "",
-          source: input.source ?? "",
-        })}
+  const line = (
+    <>
+      <span aria-hidden data-working={working ? "" : undefined} className="steps-fan">
+        <span className="bg-peach" />
+        <span className="bg-sky" />
+        <span className="bg-pad-deep" />
       </span>
-      {failed ? <span className="text-destructive">· {t("tools.failed")}</span> : null}
+      <span className="truncate">{summary}</span>
+    </>
+  );
+  const row = "flex h-8 max-w-full items-center gap-2.25 text-sm text-muted-foreground";
+  if (working || single)
+    return (
+      <p role={working ? "status" : undefined} className={row}>
+        {line}
+      </p>
+    );
+  return (
+    <div className="max-w-full">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen((value) => !value)}
+        className={cn(
+          row,
+          "cursor-pointer rounded-lg pe-1.5 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        )}
+      >
+        {line}
+        <Icon
+          icon={ArrowDown01Icon}
+          size={15}
+          className={cn(
+            "-ms-0.75 shrink-0 transition-transform motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      {open ? (
+        <ul id={listId} className="flex flex-col gap-1 ps-10.25 pb-1 text-sm text-muted-foreground">
+          {parts.map((part) => (
+            <li key={part.toolCallId} className="wrap-anywhere">
+              {stepText(part)}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }
 
-/** When an event happens, in the user's words: "Fri 20 Nov, 09:00–10:00". */
-function eventWhen(input: BotToolInput<"add_calendar_event">, allDay: string, language: string) {
-  const day = /^\d{4}-\d{2}-\d{2}$/;
-  const date = (value: string) =>
-    day.test(value)
-      ? new Date(`${value}T00:00`)
-      : new Date(value.length === 16 ? `${value}:00` : value);
-  const start = date(input.start);
-  if (Number.isNaN(start.getTime())) return input.start;
-  const dayText = start.toLocaleDateString(language, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  if (day.test(input.start)) return `${dayText} · ${allDay}`;
-  const time = (value: Date) =>
-    value.toLocaleTimeString(language, { hour: "numeric", minute: "2-digit" });
-  const end = input.end ? date(input.end) : new Date(start.getTime() + 60 * 60 * 1000);
-  return `${dayText}, ${time(start)}–${Number.isNaN(end.getTime()) ? "" : time(end)}`;
-}
-
-/**
- * A change the bot wants to make: what it is, and Do it / Not now. Once
- * answered, it keeps showing what happened.
- */
-export function ApprovalCard({
-  part,
-  onAnswer,
-}: {
-  part: ToolPart;
-  onAnswer: (approved: boolean) => Promise<void>;
-}) {
-  const { t, i18n } = useTranslation("bot");
-  const [busy, setBusy] = useState<boolean | null>(null);
-  const name = getToolName(part) as
-    | "create_note"
-    | "append_to_note"
-    | "add_calendar_event"
-    | "create_bot"
-    | "add_skills"
-    | "create_skill";
-  const input = (part.input ?? {}) as Record<string, string | undefined>;
+/** A task handed to another bot: that bot, what it is doing, and a way to its chat. */
+export function AskedBotCard({ part, bots }: { part: ToolPart; bots: Bot[] }) {
+  const { t } = useTranslation("bot");
+  const navigate = useNavigate();
+  const name = ((part.input ?? {}) as { bot?: string }).bot ?? "";
   const output = outputOf(part);
-  const pending = part.state === "input-available";
-  const streaming = part.state === "input-streaming";
-
-  const newBot =
-    name === "create_bot" ? (part.input as BotToolInput<"create_bot"> | undefined) : undefined;
-  const skillsToAdd =
-    name === "add_skills" ? (part.input as BotToolInput<"add_skills"> | undefined) : undefined;
-  const title =
-    (newBot
-      ? newBot.name
-      : skillsToAdd
-        ? skillsToAdd.names?.join(", ")
-        : name === "create_skill"
-          ? input.name
-          : input.title) ?? "";
-  const detail = skillsToAdd
-    ? t("approval.skillsFrom", { source: skillsToAdd.source ?? "" })
-    : name === "create_skill"
-      ? (input.description ?? "")
-      : newBot
-        ? [
-            newBot.title,
-            accessSummary({
-              notebooks: newBot.notebooks ?? true,
-              notes: newBot.notes ?? "read",
-              calendar: newBot.calendar ?? "read",
-              skills: newBot.skills ?? "read",
-            })
-              .map((key) => t(`access.summary.${key}` as "access.summary.notes"))
-              .join(", ") || t("access.summary.nothing"),
-          ]
-            .filter(Boolean)
-            .join(" · ")
-        : name === "add_calendar_event"
-          ? [
-              input.start
-                ? eventWhen(
-                    input as BotToolInput<"add_calendar_event">,
-                    t("approval.allDay"),
-                    i18n.language,
-                  )
-                : "",
-              input.location ?? "",
-            ]
-              .filter(Boolean)
-              .join(" · ")
-          : ((name === "create_note" ? input.body : input.text) ?? "")
-              .replace(/[#*_>`-]+/g, " ")
-              .replace(/\s+/g, " ")
-              .trim();
-
-  const answer = async (approved: boolean) => {
-    setBusy(approved);
-    try {
-      await onAnswer(approved);
-    } finally {
-      setBusy(null);
-    }
-  };
-
+  const target = bots.find((bot) => bot.name.toLowerCase() === name.trim().toLowerCase());
+  const activity = useBotActivity(target?.id);
+  const error = typeof output?.error === "string" ? output.error : null;
+  // Its own chat keeps the question; once answered there, this only says that it asked.
+  const asked = output?.pendingApproval === true;
+  const state = !output ? "doing" : error ? "failed" : asked ? "ready" : "done";
   return (
-    <div className="flex w-full max-w-md flex-col gap-1 rounded-2xl border bg-card px-4 py-3.5">
-      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon
-          icon={
-            name === "add_calendar_event"
-              ? Calendar03Icon
-              : newBot
-                ? BotIcon
-                : skillsToAdd || name === "create_skill"
-                  ? MagicWand01Icon
-                  : Note01Icon
-          }
-          size={13}
-        />
-        {pending || streaming ? t("approval.label") : t(`approval.${name}`)}
-      </span>
-      <div className="flex items-center gap-3">
-        {newBot ? (
-          <BotAvatar
-            avatar={{
-              color: newBot.color ?? "chart-2",
-              head: newBot.head,
-              face: newBot.face,
-              neck: newBot.neck,
-            }}
-            size={44}
-
-            mood={pending ? "idle" : "happy"}
-          />
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[0.9375rem] font-medium">{title || t(`approval.${name}`)}</p>
-          {detail ? <p className="line-clamp-2 text-sm text-muted-foreground">{detail}</p> : null}
-        </div>
-      </div>
-      {pending ? (
-        <div className="mt-2 flex gap-2">
-          <Button
-            size="sm"
-            shape="pill"
-            disabled={busy !== null}
-            aria-busy={busy === true}
-            onClick={() => void answer(true)}
+    <ChatCard
+      state={state}
+      name={target?.name ?? name}
+      detail={
+        !output
+          ? t("asked.working")
+          : error
+            ? t("approval.failed", { error })
+            : asked
+              ? activity === "waiting"
+                ? t("asked.waiting")
+                : t("asked.waited")
+              : t("asked.answered")
+      }
+      art={
+        target ? (
+          <BotArt avatar={target.avatar} mood={state === "doing" ? "thinking" : "idle"} />
+        ) : (
+          <span className="w-4" />
+        )
+      }
+      actions={
+        target && output ? (
+          <CardButton
+            look="quiet"
+            onClick={() => navigate(`${routes.home}?view=bot&bot=${encodeURIComponent(target.id)}`)}
           >
-            {t("approval.approve")}
-          </Button>
-          <Button
-            size="sm"
-            shape="pill"
-            variant="outline"
-            disabled={busy !== null}
-            onClick={() => void answer(false)}
-          >
-            {t("approval.decline")}
-          </Button>
-        </div>
-      ) : output ? (
-        <p
-          className={cn(
-            "mt-1 flex items-center gap-1.5 text-sm",
-            output.ok === true ? "text-foreground" : "text-muted-foreground",
-            typeof output.error === "string" && "text-destructive",
-          )}
-        >
-          {output.ok === true ? <Icon icon={CheckmarkCircle02Icon} size={15} /> : null}
-          {typeof output.error === "string"
-            ? t("approval.failed", { error: output.error })
-            : output.ok === true
-              ? t("approval.approved")
-              : t("approval.declined")}
-        </p>
-      ) : null}
-    </div>
+            {t("approval.open.create_bot")}
+          </CardButton>
+        ) : null
+      }
+    />
   );
 }

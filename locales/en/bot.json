@@ -40,26 +40,87 @@
     "list_calendar": "Checked the calendar",
     "list_skills": "Looked at your skills",
     "read_skill": "Read the skill “{{name}}”",
-    "ask_bot": "Asked {{bot}}",
-    "askedWaiting": "{{bot}} is waiting for your OK",
     "failed": "Failed",
-    "find_skills": "Looked for skills in {{source}}"
+    "find_skills": "Looked for skills in {{source}}",
+    "read_source_titled": "Read {{title}}",
+    "read_note_titled": "Read the note {{title}}"
   },
   "approval": {
     "label": "Needs your OK",
-    "approve": "Do it",
     "decline": "Not now",
-    "approved": "Done",
-    "declined": "Declined",
     "failed": "Didn't work: {{error}}",
     "create_note": "New note",
     "append_to_note": "Add to a note",
     "add_calendar_event": "New calendar event",
-    "allDay": "All day",
+    "allDay": "all day",
     "create_bot": "New bot",
     "add_skills": "Add skills",
     "create_skill": "New skill",
-    "skillsFrom": "From {{source}}, into your skills"
+    "readFirst": "Read it first",
+    "writing": "Writing…",
+    "separator": ", ",
+    "chosen": "{{chosen}} of {{total}} chosen",
+    "detail": {
+      "create_note": "New note in {{vault}}",
+      "append_to_note_one": "Adds {{count}} line at the end",
+      "append_to_note_other": "Adds {{count}} lines at the end",
+      "create_bot": "Can use: {{access}}",
+      "add_skills_one": "{{count}} skill from {{source}}",
+      "add_skills_other": "{{count}} skills from {{source}}"
+    },
+    "do": {
+      "create_note": "Save note",
+      "append_to_note": "Add to note",
+      "add_calendar_event": "Add event",
+      "create_bot": "Create bot",
+      "add_skills": "Add skills",
+      "create_skill": "Save skill"
+    },
+    "doing": {
+      "create_note": "Saving…",
+      "append_to_note": "Adding…",
+      "add_calendar_event": "Adding…",
+      "create_bot": "Creating…",
+      "add_skills": "Adding…",
+      "create_skill": "Saving…"
+    },
+    "made": {
+      "create_note": "Saved in {{vault}}",
+      "append_to_note": "Added to the end",
+      "add_calendar_event": "In your calendar, {{when}}",
+      "create_bot": "Ready in your bots",
+      "add_skills": "Added to your skills",
+      "create_skill": "Saved in your skills"
+    },
+    "open": {
+      "create_note": "Open note",
+      "append_to_note": "Open note",
+      "add_calendar_event": "Open day",
+      "create_bot": "Open chat",
+      "add_skills": "Open skills",
+      "create_skill": "Open skills"
+    },
+    "not": {
+      "create_note": "Not saved",
+      "append_to_note": "Not added",
+      "add_calendar_event": "Not added",
+      "create_bot": "Not created",
+      "add_skills": "Not added",
+      "create_skill": "Not saved"
+    },
+    "many": {
+      "create_note_one": "Save {{count}} note",
+      "create_note_other": "Save {{count}} notes",
+      "append_to_note_one": "Add {{count}} text",
+      "append_to_note_other": "Add {{count}} texts",
+      "add_calendar_event_one": "Add {{count}} event",
+      "add_calendar_event_other": "Add {{count}} events",
+      "create_bot_one": "Create {{count}} bot",
+      "create_bot_other": "Create {{count}} bots",
+      "create_skill_one": "Save {{count}} skill",
+      "create_skill_other": "Save {{count}} skills",
+      "add_skills": "Add skills"
+    }
   },
   "menu": {
     "label": "Bot options",
@@ -193,5 +254,22 @@
       "collar": "Collar",
       "neckerchief": "Neckerchief"
     }
+  },
+  "steps": {
+    "read": "Read {{list}}",
+    "sources_one": "{{count}} source",
+    "sources_other": "{{count}} sources",
+    "notes_one": "{{count}} note",
+    "notes_other": "{{count}} notes",
+    "skills_one": "{{count}} skill",
+    "skills_other": "{{count}} skills",
+    "looked_one": "Looked in {{count}} place",
+    "looked_other": "Looked in {{count}} places"
+  },
+  "asked": {
+    "working": "Working on it…",
+    "waiting": "Waiting for your OK",
+    "waited": "Asked for your OK in its own chat",
+    "answered": "Answered"
   }
 }

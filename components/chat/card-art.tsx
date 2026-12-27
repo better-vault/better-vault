@@ -19,7 +19,7 @@ export function CardArt({ className, ...props }: ComponentProps<"span">) {
   return (
     <span
       aria-hidden
-      className={cn("relative block w-23 shrink-0 self-stretch", className)}
+      className={cn("relative block w-23 shrink-0 self-stretch overflow-hidden", className)}
       {...props}
     />
   );

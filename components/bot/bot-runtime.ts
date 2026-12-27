@@ -281,6 +281,8 @@ export async function answerApproval(
     ? await runBotTool(name, part.input, await toolContext(botId, chat.messages))
     : { ok: false, declined: true, note: "The user said no. Do not try again unless asked." };
   await chat.addToolOutput({ tool: name as never, toolCallId, output: output as never });
+  // Other changes may still need an answer; the bot goes on only after the last one.
+  if (pendingTools(chat.messages.at(-1)).approvals.length > 0) setActivity(botId, "waiting");
   // Saved now, so a change that was made is never offered again, even if the bot's reply fails.
   await saveBotThread(botId, chat.messages);
 }

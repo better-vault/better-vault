@@ -24,7 +24,8 @@ import { Prompt, type PromptState } from "@/components/panelui/prompt";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { providers } from "@/lib/ai/catalog";
 import { accessSummary, botAccess } from "@/lib/bot/access";
-import { botWriteTools, isBotTool } from "@/lib/bot/tools";
+import { isBotTool } from "@/lib/bot/tools";
+import { turnBlocks } from "@/lib/bot/turn";
 import type { ChatMessage } from "@/lib/chat/types";
 import { updateBot } from "@/lib/db/bots";
 import { activeModel, availableModels, useSettings } from "@/lib/db/settings";
@@ -32,7 +33,8 @@ import type { Bot } from "@/lib/db/types";
 import { cn } from "@/lib/utils";
 import { AnswerAvatar } from "./answer-avatar";
 import { BotAvatar } from "./bot-avatar";
-import { ApprovalCard, isToolPart, ToolEvent } from "./bot-parts";
+import { ApprovalCard, ApprovalGroup } from "./approval-card";
+import { AskedBotCard, StepsRow } from "./bot-parts";
 import { moodOf } from "./bot-roster";
 import { answerApproval, botChat, NoModelError, sendToBot, useBotActivity } from "./bot-runtime";
 
@@ -269,6 +271,7 @@ function ThreadBody({
                 <BotTurn
                   message={message}
                   bots={bots}
+                  vault={botAccess(bot).vault}
                   avatar={
                     (!busy || at < messages.length - 1) &&
                     (at === messages.length - 1 || messages[at + 1]?.role === "user")
@@ -404,39 +407,37 @@ function UserTurn({ message, bots }: { message: ChatMessage; bots: Bot[] }) {
   );
 }
 
-type Block =
-  | { kind: "text"; text: string }
-  | { kind: "part"; part: Extract<ChatMessage["parts"][number], { toolCallId: string }> };
-
 /** A bot's turn: its text in bubbles, the tools it used, and the changes waiting for an OK. */
 function BotTurn({
   message,
   bots,
+  vault,
   avatar,
   fresh,
   onAnswer,
 }: {
   message: ChatMessage;
   bots: Bot[];
+  /** The one vault the bot is limited to, if any. */
+  vault: string | undefined;
   /** The bot's face, shown under a finished turn. */
   avatar: Bot["avatar"] | null;
   fresh: boolean;
   onAnswer: (toolCallId: string, approved: boolean) => Promise<void>;
 }) {
-  const blocks = useMemo(() => {
-    const out: Block[] = [];
-    for (const part of message.parts) {
-      if (part.type === "text") {
-        if (!part.text.trim()) continue;
-        const last = out.at(-1);
-        if (last?.kind === "text") last.text += `\n\n${part.text}`;
-        else out.push({ kind: "text", text: part.text });
-      } else if (isToolPart(part)) {
-        out.push({ kind: "part", part });
-      }
+  // The changes just answered: they show their work at once, apart from the rest.
+  const [answering, setAnswering] = useState<ReadonlySet<string>>(new Set());
+  const blocks = useMemo(() => turnBlocks(message.parts, answering), [message.parts, answering]);
+  /** Carries out the answers one after the other; the bot goes on once all are given. */
+  const answer = async (answers: { toolCallId: string; approved: boolean }[]) => {
+    const ids = answers.map(({ toolCallId }) => toolCallId);
+    setAnswering((before) => new Set([...before, ...ids]));
+    try {
+      for (const { toolCallId, approved } of answers) await onAnswer(toolCallId, approved);
+    } finally {
+      setAnswering((before) => new Set([...before].filter((id) => !ids.includes(id))));
     }
-    return out;
-  }, [message.parts]);
+  };
 
   const finished = avatar !== null && blocks.some((block) => block.kind === "text");
   return (
@@ -463,6 +464,17 @@ function BotTurn({
                 </Message>
               </div>
             );
+          if (block.kind === "steps")
+            return <StepsRow key={block.parts[0].toolCallId} parts={block.parts} />;
+          if (block.kind === "requests")
+            return (
+              <ApprovalGroup
+                key={block.parts[0].toolCallId}
+                parts={block.parts}
+                vault={vault}
+                onAnswer={(answers) => void answer(answers)}
+              />
+            );
           const part = block.part;
           if (isVisualPart(part))
             return (
@@ -480,15 +492,17 @@ function BotTurn({
                 onAnswer={(approved) => onAnswer(part.toolCallId, approved)}
               />
             );
-          if (botWriteTools.has(name))
-            return (
-              <ApprovalCard
-                key={part.toolCallId}
-                part={part}
-                onAnswer={(approved) => onAnswer(part.toolCallId, approved)}
-              />
-            );
-          return <ToolEvent key={part.toolCallId} part={part} bots={bots} />;
+          if (name === "ask_bot")
+            return <AskedBotCard key={part.toolCallId} part={part} bots={bots} />;
+          return (
+            <ApprovalCard
+              key={part.toolCallId}
+              part={part}
+              vault={vault}
+              answering={answering.has(part.toolCallId)}
+              onAnswer={(approved) => void answer([{ toolCallId: part.toolCallId, approved }])}
+            />
+          );
         })}
       </div>
     </div>

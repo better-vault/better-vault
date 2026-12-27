@@ -372,6 +372,49 @@ html[data-window-controls]
       transition: none;
     }
   }
+  /* What a bot read (components/bot/bot-parts.tsx): three small sheets in a fan, which
+     hop one after the other while it reads. */
+  .steps-fan {
+    @apply relative h-5.5 w-8 shrink-0;
+  }
+  .steps-fan > span {
+    position: absolute;
+    top: 3px;
+    inset-inline-start: 2px;
+    width: 14px;
+    height: 18px;
+    border-radius: 3.5px;
+    box-shadow: 0 0 0 1.5px var(--card);
+    transform-origin: 50% 100%;
+    rotate: -14deg;
+  }
+  .steps-fan > span:nth-child(2) {
+    inset-inline-start: 9px;
+    rotate: 0deg;
+    animation-delay: 150ms;
+  }
+  .steps-fan > span:nth-child(3) {
+    inset-inline-start: 16px;
+    rotate: 14deg;
+    animation-delay: 300ms;
+  }
+  .steps-fan:dir(rtl) > span:first-child {
+    rotate: 14deg;
+  }
+  .steps-fan:dir(rtl) > span:nth-child(3) {
+    rotate: -14deg;
+  }
+  .steps-fan[data-working] > span {
+    animation-name: steps-hop;
+    animation-duration: 1.2s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .steps-fan[data-working] > span {
+      animation-name: none;
+    }
+  }
   /* A chat card's picture while the thing is being made: the lines on its page fill in
      (components/chat/chat-card.tsx). */
   [data-state="doing"] [data-line] {
@@ -608,6 +651,11 @@ html[data-window-controls]
   unicode-range: U+300-301, U+303;
 }
 
+@keyframes steps-hop {
+  50% {
+    translate: 0 -3px;
+  }
+}
 @keyframes card-line {
   0% {
     transform: scaleX(0.1);
