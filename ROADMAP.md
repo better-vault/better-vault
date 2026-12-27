@@ -20,6 +20,7 @@ This page lists what better-vault has shipped, what comes next and what is out o
 | **v0.12.0**        | A new look with Nib, a pixel-art first run, new Studio pages, notes that say who wrote them, seated bots, and seven more AI providers                                                                                                                        |
 | **v0.13.0**        | Automations that make Studio outputs on a schedule, for new sources or before exams, a command menu that runs tools and asks your whole vault, YouTube transcripts that follow along, and an MCP Automations area                                            |
 | **v0.14.0**        | Artifacts, interactive pages built from your sources, Source compare, FAQ and timeline reports, a language for answers and outputs, a model choice for each Studio output, and Arabic                                                                        |
+| **v0.15.0**        | A calmer sidebar with soft-edged pages, Back in the notebook menu, new cards in the chat for sources, files and the changes bots ask for, three suggested questions, and Vercel AI Gateway                                                                   |
 
 ## Understand your notebook
 
