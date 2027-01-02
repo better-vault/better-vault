@@ -137,5 +137,8 @@
   "overrides": {
     "image-size": "^2.0.4"
   },
-  "type": "module"
+  "type": "module",
+  "optionalDependencies": {
+    "longmemory": "^2.1.6"
+  }
 }
